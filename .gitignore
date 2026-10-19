@@ -1,0 +1,72 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# Hostinger Web App deployment/runtime artifacts (local to this hosting
+# account, regenerated on every deploy from GitHub — see docs/deployment.md)
+/nodejs/
+/public_html/
+DO_NOT_UPLOAD_HERE
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# ZCode internal
+.zcode/
+
+# Playwright test output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+migration_seoul_*.dump
+
+# AI QA scratch space (screenshots, throwaway evidence — see docs/ai/PROTOCOL.md)
+scratch/
+
+# Production backup dumps & snapshots (never commit database dumps) —
+# backups/ and scratch/ above already recursively exclude everything inside
+# them, .sql/.dump included. A bare *.sql/*.dump pattern here would ALSO match
+# legitimate tracked files anywhere else in the repo — confirmed the hard way:
+# it silently shadowed a new Prisma migration.sql that every sibling
+# migration's own migration.sql file did not have a problem with, only
+# because those were committed before this line existed.
+backups/
+# ...but the backup scheduler/health API route SOURCE folder is code, not dumps.
+!src/app/api/internal/backups/

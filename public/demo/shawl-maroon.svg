@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Demo shawl placeholder, Maroon">
+<title>Demo shawl placeholder — Maroon</title>
+<rect width="400" height="400" fill="#f5f1ea"/>
+<path d="M60 110 L340 110 L350 300 L50 300 Z" fill="#8c1d3b"/>
+<path d="M60 150 H340 M58 190 H342 M56 230 H344 M54 270 H346" stroke="#b8465f" stroke-width="10" fill="none"/>
+<path d="M50 300 V330 M70 300 V326 M90 300 V330 M110 300 V326 M130 300 V330 M150 300 V326 M170 300 V330 M190 300 V326 M210 300 V330 M230 300 V326 M250 300 V330 M270 300 V326 M290 300 V330 M310 300 V326 M330 300 V330 M350 300 V326" stroke="#8c1d3b" stroke-width="3"/>
+<rect x="14" y="14" width="64" height="24" rx="12" fill="#fde68a"/>
+<text x="46" y="31" font-family="Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#78350f">DEMO</text>
+</svg>

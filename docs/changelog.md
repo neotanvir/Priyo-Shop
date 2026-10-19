@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachangelog.com/), SemVer.
+
+## [Unreleased]
+
+### Added
+- Priyo Shop storefront: Bengali hero ("শীতের সঙ্গী, সাশ্রয়ী শাল"), category cards,
+  *Under BDT 500* grid, *New Arrivals* (hidden when empty) / featured fallback, benefits strip, footer.
+- Server-rendered listings with category / price / colour / in-stock filters, sorting and pagination:
+  `/products`, `/categories/[slug]`, `/collections/under-500`, `/collections/new-arrivals`, `/search`.
+- Mobile bottom navigation (Home, Categories, Search, Cart, Account).
+- Delivery and Returns pages; rewritten About, Contact, Terms, Privacy.
+- MySQL baseline migration, seed with two categories and a clearly labelled demo catalogue (`Product.isDemo`).
+
+### Changed
+- Database: PostgreSQL → MySQL (Prisma + Better Auth).
+- Standard retail pricing only; orders no longer involve deposits, wallets or profit sharing.
+- Branding, colours and icons; storage keys and media folder prefix renamed.
+
+### Removed
+- All reseller functionality, the Backup & Recovery Center, Bitoron demo catalogue/images, homepage CMS.
