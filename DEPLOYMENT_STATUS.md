@@ -1,0 +1,112 @@
+# Priyo Shop Deployment Status
+
+- **Last updated:** 2026-10-19 21:20 UTC
+- **Repository:** neotanvir/Priyo-Shop
+- **Branch:** main
+- **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
+- **Status file commit:** the commit that last touched this file (`git log -1 -- DEPLOYMENT_STATUS.md`); a file cannot contain its own commit SHA
+- **Overall status:** In progress — site reachable over HTTPS, one known defect open (plain HTTP)
+- **Production app restarted:** Yes — once, by touching `tmp/restart.txt` at 2026-10-19 21:16 UTC (03:16 server time, UTC+6)
+
+> Evidence rule: everything under "Verified" was run by Claude Code during the milestone it names. Items copied from earlier hand-over notes are labelled **reported** and are not current facts.
+
+## Latest Milestone
+
+**2026-10-19 21:16 UTC — Production restart and first live checks.** The Passenger app was restarted once and `https://priyo-shop.xyz` serves the Priyo Shop storefront from the production database.
+
+## Verified Results
+
+### Local (Windows, dummy database URL) — commit `dcb805a`
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | pass, no errors |
+| `npm run lint` | pass, 0 errors, 0 warnings |
+| `npm run test:regression` | pass — 286 PASS, 0 failures |
+| `npm run build` (Turbopack) and `npx next build` (webpack) | both compile; 6/6 static pages |
+
+### Disposable database rehearsal (separate test DB, run on the production host, MariaDB 11.4)
+| Check | Result |
+| --- | --- |
+| `prisma migrate deploy` | pass — 38 application tables + migrations table |
+| Seed run twice | pass, stable counts: 2 categories, 10 demo products, 20 variants, 20 stock rows, 4 roles, 1 admin |
+| HTTP smoke test | 43/43 pass (home, filters incl. colour JSON filter, sorting, search, collections, 404s, contact, sitemap, robots, manifest, OG image) |
+| Order pipeline script | stock deducted/restored, oversell rejected, duplicate idempotency key recognised, 200-char address stored — pass. One assertion failed only because the test expected a dash in the order number; the real format is `YYMMDD` + 5 digits (e.g. `26102000001`), no dash |
+| Sign-up / sign-in / admin pages script | pass (customer sign-up, sign-in, wrong-password rejected, seeded admin sign-in, 5 admin pages) |
+
+### Server build (production host, commit `dcb805a`)
+| Check | Result |
+| --- | --- |
+| Source files vs commit | 506/506 files identical (checksum compare) |
+| First production build (Turbopack) | **failed** — CloudLinux thread/process limit (`Resource temporarily unavailable`) |
+| Second production build (webpack, 1 CPU, 1 Rayon/Tokio thread) | pass, 42 s compile, 6/6 pages, `.next/BUILD_ID` present (`QKysBACC-NYH4WAa-nAKX`) |
+
+### Production (live domain), checked 2026-10-19 ~21:17–21:19 UTC
+| Check | Result |
+| --- | --- |
+| DNS `priyo-shop.xyz` | resolves to the hosting server |
+| TLS | valid Let's Encrypt certificate (verify result 0), expires 2027-01-14; wildcard SAN covers the domain; HTTP/1.1 |
+| `https://priyo-shop.xyz/` and `https://www.priyo-shop.xyz/` | 200 |
+| `/`, `/products`, `/collections/under-500`, `/contact`, `/delivery`, `/sitemap.xml`, `/robots.txt`, `/api/version` | 200 |
+| `/admin` (not signed in) | 307 redirect to `/login?redirect=%2Fadmin` |
+| Compression | `content-encoding: br` on HTML/XML/JSON responses (applied by the web-server layer, not Node) |
+| `/products` renders products from the production database | 10 distinct demo products found |
+| `/api/auth/get-session` | 200 (auth initialised) |
+| `https://` response stability | 3/3 requests 200 |
+
+## Current Server State
+
+- Application files uploaded to the Node.js app root; identical to commit `dcb805a` (506 files).
+- Dependencies installed with `npm ci --include=dev` (the host's npm omits dev dependencies by default).
+- Production build present (`.next/BUILD_ID` exists, server output and manifests present).
+- A production `.env` exists with owner-only permissions (mode 600) and was confirmed to contain the four required variable names (database URL, auth secret, auth URL, public site URL) plus a build-concurrency setting. **Values are never recorded here.**
+- cPanel → Setup Node.js App → Environment variables list is **empty** (reported by the owner). The app does not need them: Next.js loads `.env` from the app root at process start, and after the restart the live site reads the production database and initialises authentication, which proves `.env` is being loaded. Caveat: `.env` is read only when the process starts — a process started before `.env` existed (this happened once earlier, before the restart) fails with "DATABASE_URL not configured" until restarted.
+- Passenger started the real `server.js` after the 21:16 UTC restart. The original cPanel placeholder is preserved in the app's `tmp/` folder as a backup.
+- SMTP and Cloudinary are **not configured** (email and admin image upload unavailable; demo images are local files).
+
+## Database Safety
+
+- **Production database (`bytemart_priyoshop`):** a dedicated user was created for it; the database was verified empty and identity-checked, set to utf8mb4, migrated (`20261020000000_init`, 38 tables) and seeded (2 categories, 10 demo products, 20 variants, 4 roles, 1 admin). Seed first panicked on a host thread limit with nothing inserted, then succeeded on one approved retry with a single DB connection. Row counts after seeding were verified: Category 2, Product 10 (all demo), Variant 20, Inventory 20, Role 4, Permission 8, EmailTemplate 6, User 1, Order 0.
+- No production-database changes were made during the restart/verification milestone (HTTP GET requests only; no sign-in, no orders).
+- **Disposable test database (`bytemart_priyotest`)** was used for the rehearsal and is still present; it contains test accounts and an order from the rehearsal and can be deleted when no longer needed.
+- Schema backups (and one with seeded rows) are stored outside the web root with owner-only permissions.
+- The original Bitoron repository, site and databases were not touched.
+
+## Known Issues and Unverified Items
+
+**Open defect — plain HTTP returns 500.** `http://priyo-shop.xyz/` (and `www`) returns HTTP 500 for page routes instead of redirecting to HTTPS (`/api/version` over HTTP returns 200). HTTPS works. Cause not yet diagnosed. A redirect to HTTPS at the hosting layer is the intended fix (see Next Recommended Action).
+
+**Access issue.** SSH connections to the server started to be reset by the peer at about 21:18 UTC, after many sessions; cause unknown (likely a login/connection throttle). Application error logs have therefore not been re-read since the restart.
+
+**Not verified:**
+- Customer checkout and a cash-on-delivery order in a real browser (only a script on the disposable database)
+- Admin sign-in on production (the generated admin password has not been used or retrieved by Claude Code)
+- Email sending (SMTP not configured)
+- Behaviour under sustained use, Passenger auto-restart, and the application error log after the restart
+- Security headers, caching headers and Core Web Vitals on the live site
+- Real delivery charges (checkout falls back to built-in default charges until the owner saves real ones in Admin → Settings → Delivery)
+- Owner confirmation of the address, phone and email shown in the footer/contact page (taken from the owner's Facebook page screenshot)
+- Terms, privacy and returns wording (generic Bengali text, needs owner/legal review)
+
+**Corrections to earlier hand-over notes:** commits `2e3a5a5` and `dcb805a` *are* pushed to GitHub (`main` = `dcb805a`); the server *does* now have a production `.env`, a production build and a restart.
+
+## Blockers and Required Approval
+
+1. Owner action in cPanel: enable **Force HTTPS Redirect** for `priyo-shop.xyz` (or approve me to add an HTTPS redirect rule) so plain-HTTP visitors are not shown a 500.
+2. Owner decision when SSH access is restored: approve a read-only look at the application error log to diagnose the HTTP 500.
+3. Owner action: retrieve the generated admin credential file from the server over a secure channel (SFTP / File Manager), sign in, and change the password.
+4. Owner decision: whether to keep the 10 labelled demo products on the live site.
+
+## Next Recommended Action
+
+Enable "Force HTTPS Redirect" for `priyo-shop.xyz` in cPanel → Domains, then re-test `http://priyo-shop.xyz/` (expected: 301 to HTTPS).
+
+## Milestone History
+
+- **2026-10-19 21:20 UTC** — Status file created. Code state `dcb805a`. Live HTTPS checks pass; plain-HTTP 500 and SSH resets recorded as open items. Owner approval needed for the HTTPS redirect.
+- **2026-10-19 21:16 UTC** — Passenger restarted once (`tmp/restart.txt`). `https://priyo-shop.xyz` serves the storefront; compression `br`; TLS valid; 10 demo products read from the production database. Needed approval: given.
+- **2026-10-19 ≈21:10–21:13 UTC** — Production build succeeded (webpack, low concurrency) after a Turbopack build failed on host thread limits; 43/43 read-only smoke checks passed on a temporary port against the production database. Approval: given.
+- **2026-10-19 ≈21:05–21:09 UTC** — Production database seeded (one approved retry after an initial engine panic); counts verified; backups taken. Approval: given.
+- **2026-10-19 ≈21:03 UTC** — Production `.env` (mode 600) created; production database migrated (38 tables) and set to utf8mb4. Approval: given.
+- **2026-10-19 ≈20:30–20:55 UTC** — Disposable-database rehearsal: migration, seed ×2, 43/43 site checks, order and sign-in scripts passed on the production host. Content fixes found by the rehearsal (old reseller SEO text, share image) committed as `dcb805a` and pushed. Approval: given.
+- **2026-10-19 ≈20:20–20:30 UTC** — Code uploaded to the server (commit `5d9c020`, later `dcb805a`), checksum-verified. Dedicated deploy SSH key authorised by the owner. Approval: given.
+- **2026-10-19 (earlier)** — Application converted from the Bitoron codebase: MySQL schema and migration, reseller/backup features removed, Bengali-first storefront, filters, pagination, contact details and Facebook link; commits pushed to `main`. Local checks passed (see above).
