@@ -26,12 +26,12 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      aria-label="Mobile"
+      aria-label="মোবাইল মেনু"
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden"
     >
       <Link href="/" className={`${itemClass} ${tone(pathname === "/")}`} aria-current={pathname === "/" ? "page" : undefined}>
         <Home className="size-5" aria-hidden="true" />
-        Home
+        হোম
       </Link>
       <Link
         href="/categories"
@@ -39,7 +39,7 @@ export default function MobileBottomNav() {
         aria-current={pathname.startsWith("/categories") ? "page" : undefined}
       >
         <LayoutGrid className="size-5" aria-hidden="true" />
-        Categories
+        ক্যাটাগরি
       </Link>
       <Link
         href="/search"
@@ -47,12 +47,12 @@ export default function MobileBottomNav() {
         aria-current={pathname.startsWith("/search") ? "page" : undefined}
       >
         <Search className="size-5" aria-hidden="true" />
-        Search
+        খুঁজুন
       </Link>
       <button
         type="button"
         onClick={openCart}
-        aria-label={`Open cart (${count} ${count === 1 ? "item" : "items"})`}
+        aria-label={`কার্ট খুলুন (${count.toLocaleString("bn-BD")}টি পণ্য)`}
         className={`${itemClass} ${tone(pathname.startsWith("/cart"))}`}
       >
         <span className="relative">
@@ -66,14 +66,14 @@ export default function MobileBottomNav() {
             </span>
           )}
         </span>
-        Cart
+        কার্ট
       </button>
       <Link
         href={accountHref}
         className={`${itemClass} ${tone(pathname.startsWith("/profile") || pathname.startsWith("/login"))}`}
       >
         <User className="size-5" aria-hidden="true" />
-        Account
+        অ্যাকাউন্ট
       </Link>
     </nav>
   );

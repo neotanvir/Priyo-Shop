@@ -86,7 +86,7 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="en">
+    <html lang="bn">
       <head>
         <style
           id="priyo-theme-variables"

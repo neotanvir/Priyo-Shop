@@ -90,7 +90,7 @@ export default function ProductCard({
         {/* Sample-data marker: demo products are always clearly labelled. */}
         {product.isDemo && (
           <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900 shadow-sm">
-            Demo
+            ডেমো
           </span>
         )}
 

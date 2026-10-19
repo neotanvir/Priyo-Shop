@@ -9,7 +9,7 @@ import { primaryNavLinks } from "@/data/navigation";
  */
 export default function NavBar() {
   return (
-    <nav aria-label="Primary" className="border-b border-gray-100 bg-white">
+    <nav aria-label="প্রধান মেনু" lang="bn" className="border-b border-gray-100 bg-white">
       <Container>
         <ul className="flex items-center gap-1 overflow-x-auto py-2 text-sm font-medium text-ink-800 sm:gap-2 lg:gap-4">
           {primaryNavLinks.map((link) => (

@@ -307,7 +307,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
               {
                 id: "standard",
                 label: deliveryInfo.label,
-                description: "Doorstep delivery to your address",
+                description: "ঠিকানায় ডেলিভারি",
                 fee: deliveryInfo.charge,
                 etaDays: deliveryInfo.eta,
               },

@@ -9,9 +9,9 @@ import type { DeliveryConfig } from "@/lib/admin/store/types";
  * `DeliveryInfo` component consumes the shape, not the source.
  */
 export const DEFAULT_DELIVERY_CONFIG: DeliveryConfig = {
-  insideDhaka: { charge: 70, eta: "1–2 days" },
-  dhakaPeripheral: { charge: 100, eta: "2–3 days" },
-  outsideDhaka: { charge: 130, eta: "3–5 days" },
-  sameDayAvailable: true,
-  sameDayEta: "Today (order before 12 PM)",
+  insideDhaka: { charge: 70, eta: "" },
+  dhakaPeripheral: { charge: 100, eta: "" },
+  outsideDhaka: { charge: 130, eta: "" },
+  sameDayAvailable: false,
+  sameDayEta: "",
 };

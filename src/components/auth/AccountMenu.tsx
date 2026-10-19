@@ -248,7 +248,7 @@ export default function AccountMenu() {
     if (dashboardHref === "/profile") {
       return (
         <AccountMenuDropdown
-          topText="Account"
+          topText="অ্যাকাউন্ট"
           nameLine={`Hi, ${firstName}`}
           links={CUSTOMER_LINKS}
           logout={logout}
@@ -261,7 +261,7 @@ export default function AccountMenu() {
     // dashboard's own topbar renders its instance via AdminTopbar.
     return (
       <AccountMenuDropdown
-        topText="Account"
+        topText="অ্যাকাউন্ট"
         nameLine={`Hi, ${firstName}`}
         links={ADMIN_ACCOUNT_LINKS}
         logout={logout}

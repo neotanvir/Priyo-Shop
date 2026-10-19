@@ -9,7 +9,7 @@ export default function AnnouncementBar({ phone }: { phone?: string }) {
       <Container className="flex h-9 items-center justify-between gap-4 text-xs">
         <p className="flex min-w-0 items-center gap-1.5 truncate">
           <Truck className="size-3.5 shrink-0 text-primary-700" aria-hidden="true" />
-          <span className="truncate">Cash on delivery available at checkout</span>
+          <span lang="bn" className="truncate">চেকআউটে ক্যাশ অন ডেলিভারি বেছে নেওয়া যায়</span>
         </p>
         {helpline && (
           <a

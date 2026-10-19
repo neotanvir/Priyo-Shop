@@ -5,33 +5,33 @@ import Button from "@/components/ui/Button";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "About Us | Priyo Shop",
-  description: "Priyo Shop is a Bangladeshi online shop for affordable shawls for men and women.",
+  title: "আমাদের সম্পর্কে | প্রিয় শপ (Priyo Shop)",
+  description: "প্রিয় শপ (Priyo Shop) বাংলাদেশের একটি অনলাইন দোকান, যেখানে মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল পাওয়া যায়।",
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
-    <div className="pb-16">
+    <div className="pb-16" lang="bn">
       <PageHeader
-        title="About Priyo Shop"
-        description="An online shop for affordable shawls in Bangladesh."
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "About Us" }]}
+        title="আমাদের সম্পর্কে"
+        description="প্রিয় শপ (Priyo Shop)—সাশ্রয়ী দামের শালের অনলাইন দোকান।"
+        breadcrumb={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]}
       />
 
       <Container className="mt-10">
         <div className="flex max-w-3xl flex-col gap-4 text-sm leading-relaxed text-ink-600">
           <p>
-            Priyo Shop sells shawls for men and women at affordable prices, with a dedicated collection of shawls
-            priced below BDT 500. You can order as a guest or create an account to track your orders, and pay with
-            cash on delivery at checkout.
+            প্রিয় শপ মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল বিক্রি করে। ৫০০ টাকার নিচের শালের জন্য আলাদা একটি সংগ্রহ আছে।
+            অতিথি হিসেবে অর্ডার করা যায়, চাইলে অ্যাকাউন্ট খুলে অর্ডার ট্র্যাক করা যায়, আর চেকআউটে ক্যাশ অন ডেলিভারি বেছে
+            নেওয়া যায়।
           </p>
           <p>
-            Our shawls are organised into Kashmiri shawls and wool &amp; winter shawls. Each product page shows the
-            price, available options and stock so you can decide before you order.
+            আমাদের শাল দুটি ক্যাটাগরিতে সাজানো: কাশ্মিরি শাল এবং উল ও শীতের শাল। প্রতিটি পণ্যের পাতায় দাম, বিকল্প ও স্টকের
+            তথ্য দেখে সিদ্ধান্ত নিতে পারবেন।
           </p>
           <div className="pt-2">
-            <Button href="/products">Browse all shawls</Button>
+            <Button href="/products">সব শাল দেখুন</Button>
           </div>
         </div>
       </Container>

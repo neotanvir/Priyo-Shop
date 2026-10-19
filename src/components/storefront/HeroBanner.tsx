@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Container from "@/components/ui/Container";
-import { COLLECTION_SLUGS, UNDER_PRICE_LIMIT } from "@/lib/storefront/constants";
-import { formatTaka } from "@/lib/format";
+import { COLLECTION_SLUGS } from "@/lib/storefront/constants";
 
 /**
  * Lightweight homepage hero: pure CSS (no images, no carousel, no client JS).
@@ -10,10 +9,10 @@ import { formatTaka } from "@/lib/format";
  */
 export default function HeroBanner() {
   return (
-    <section aria-labelledby="hero-heading" className="bg-gradient-to-br from-primary-50 via-white to-primary-100">
+    <section aria-labelledby="hero-heading" className="bg-gradient-to-br from-primary-50 via-[#fdf8f1] to-primary-100">
       <Container className="flex flex-col items-start gap-5 py-10 sm:py-14 lg:py-16">
-        <p className="rounded-full bg-primary-600/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-700">
-          Shawls for men &amp; women
+        <p lang="bn" className="rounded-full bg-primary-600/10 px-3 py-1 text-sm font-semibold text-primary-700">
+          প্রিয় শপ · Priyo Shop
         </p>
         <h1
           id="hero-heading"
@@ -22,22 +21,25 @@ export default function HeroBanner() {
         >
           শীতের সঙ্গী, সাশ্রয়ী শাল
         </h1>
-        <p className="max-w-xl text-base text-ink-600">
-          Affordable shawls for the winter season, with prices below {formatTaka(UNDER_PRICE_LIMIT)}. Pay on delivery
-          at checkout.
+        <p lang="bn" className="max-w-xl text-base leading-relaxed text-ink-600">
+          মহিলা ও পুরুষ—দুজনের জন্য সাশ্রয়ী দামের শাল। ৫০০ টাকার নিচের শালের আলাদা সংগ্রহ আছে। চেকআউটে ক্যাশ অন
+          ডেলিভারি বেছে নেওয়া যায়।
         </p>
+        <p className="text-sm text-ink-600">Affordable shawls for women and men.</p>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/products"
+            lang="bn"
             className="inline-flex h-12 items-center rounded-full bg-primary-600 px-6 text-base font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
-            Shop all shawls
+            সব শাল দেখুন
           </Link>
           <Link
             href={`/collections/${COLLECTION_SLUGS.UNDER_500}`}
+            lang="bn"
             className="inline-flex h-12 items-center rounded-full border border-primary-600 px-6 text-base font-semibold text-primary-700 transition-colors hover:bg-primary-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
-            Under BDT {UNDER_PRICE_LIMIT}
+            ৫০০ টাকার নিচে
           </Link>
         </div>
       </Container>

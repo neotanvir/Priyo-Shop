@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/layout/PageHeader";
 import { DEFAULT_DELIVERY_CONFIG } from "@/lib/delivery";
-import { getDeliveryCharges } from "@/lib/delivery/settings";
+import { DELIVERY_CHARGES_SETTING_KEY, getDeliveryCharges } from "@/lib/delivery/settings";
+import { PrismaSystemSettingRepository } from "@/lib/repositories/prisma";
 import { formatTaka } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo";
 
@@ -10,67 +11,68 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Delivery Information | Priyo Shop",
-  description: "Delivery charges and estimated delivery times for Priyo Shop orders.",
+  title: "ডেলিভারি তথ্য | Priyo Shop",
+  description: "Priyo Shop-এর অর্ডারের ডেলিভারি চার্জ সম্পর্কে তথ্য।",
   path: "/delivery",
 });
 
 export default async function DeliveryPage() {
-  // Charges come from the admin-managed delivery settings, so this page never
-  // disagrees with what checkout actually charges.
-  const charges = await getDeliveryCharges();
-  const rows = [
-    { zone: DEFAULT_DELIVERY_CONFIG.insideDhaka.name, charge: charges.insideDhaka, eta: DEFAULT_DELIVERY_CONFIG.insideDhaka.eta },
-    {
-      zone: DEFAULT_DELIVERY_CONFIG.dhakaPeripheral.name,
-      charge: charges.dhakaPeripheral,
-      eta: DEFAULT_DELIVERY_CONFIG.dhakaPeripheral.eta,
-    },
-    { zone: DEFAULT_DELIVERY_CONFIG.outsideDhaka.name, charge: charges.outsideDhaka, eta: DEFAULT_DELIVERY_CONFIG.outsideDhaka.eta },
-  ];
+  // Charges are shown only once the store owner has saved them in the admin
+  // delivery settings, so this page can never disagree with — or invent —
+  // what the shop actually charges. No delivery-time promise is made.
+  const configured = await new PrismaSystemSettingRepository().findByKey(DELIVERY_CHARGES_SETTING_KEY);
+  const charges = configured ? await getDeliveryCharges() : null;
+  const rows = charges
+    ? [
+        { zone: DEFAULT_DELIVERY_CONFIG.insideDhaka.name, charge: charges.insideDhaka },
+        { zone: DEFAULT_DELIVERY_CONFIG.dhakaPeripheral.name, charge: charges.dhakaPeripheral },
+        { zone: DEFAULT_DELIVERY_CONFIG.outsideDhaka.name, charge: charges.outsideDhaka },
+      ]
+    : [];
 
   return (
     <div className="pb-16">
       <PageHeader
-        title="Delivery Information"
-        description="What delivery costs and how long it usually takes."
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "Delivery Information" }]}
+        title="ডেলিভারি তথ্য"
+        description="ডেলিভারি চার্জ ও অর্ডার সম্পর্কে প্রয়োজনীয় তথ্য।"
+        breadcrumb={[{ label: "Home", href: "/" }, { label: "ডেলিভারি তথ্য" }]}
       />
 
-      <Container className="mt-10 flex max-w-3xl flex-col gap-6">
-        <div className="overflow-x-auto rounded-2xl border border-gray-100">
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">Delivery charge and estimated time by area</caption>
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-ink-600">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  Area
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Delivery charge
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Estimated time
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {rows.map((row) => (
-                <tr key={row.zone}>
-                  <th scope="row" className="px-4 py-3 font-medium text-ink-900">
-                    {row.zone}
+      <Container className="mt-10 flex max-w-3xl flex-col gap-6" >
+        {rows.length > 0 ? (
+          <div className="overflow-x-auto rounded-2xl border border-gray-100">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">এলাকাভেদে ডেলিভারি চার্জ</caption>
+              <thead className="bg-gray-50 text-xs text-ink-600">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    এলাকা
                   </th>
-                  <td className="px-4 py-3 text-ink-800">{formatTaka(row.charge)}</td>
-                  <td className="px-4 py-3 text-ink-600">{row.eta}</td>
+                  <th scope="col" className="px-4 py-3">
+                    ডেলিভারি চার্জ
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-600">
-          <li>The delivery charge for your address is shown at checkout before you confirm your order.</li>
-          <li>Estimated times are a guide and may vary by area and courier.</li>
-          <li>You can pay with cash on delivery when your order arrives.</li>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {rows.map((row) => (
+                  <tr key={row.zone}>
+                    <th scope="row" className="px-4 py-3 font-medium text-ink-900">
+                      {row.zone}
+                    </th>
+                    <td className="px-4 py-3 text-ink-800">{formatTaka(row.charge)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-gray-50 p-5 text-sm text-ink-600" lang="bn">
+            এলাকাভেদে ডেলিভারি চার্জের তালিকা শীঘ্রই এখানে প্রকাশ করা হবে।
+          </p>
+        )}
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-600" lang="bn">
+          <li>আপনার ঠিকানার জন্য ডেলিভারি চার্জ চেকআউটে অর্ডার নিশ্চিত করার আগেই দেখানো হয়।</li>
+          <li>চেকআউটে ক্যাশ অন ডেলিভারি বেছে নেওয়া যায়।</li>
         </ul>
       </Container>
     </div>

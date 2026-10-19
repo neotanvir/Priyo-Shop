@@ -36,16 +36,16 @@ export default function ListingPagination({ basePath, query, page, totalPages }:
   const hrefFor = (target: number) => listingHref(basePath, { ...query, page: target });
 
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-2">
+    <nav aria-label="পৃষ্ঠা" className="flex flex-wrap items-center justify-center gap-2">
       {page > 1 ? (
         <Link href={hrefFor(page - 1)} rel="prev" className={linkClass}>
           <ChevronLeft className="size-4" aria-hidden="true" />
-          Previous
+          আগের
         </Link>
       ) : (
         <span className={disabledClass} aria-disabled="true">
           <ChevronLeft className="size-4" aria-hidden="true" />
-          Previous
+          আগের
         </span>
       )}
 
@@ -60,12 +60,12 @@ export default function ListingPagination({ basePath, query, page, totalPages }:
               <Link
                 href={hrefFor(item)}
                 aria-current={item === page ? "page" : undefined}
-                aria-label={`Page ${item}`}
+                aria-label={`পৃষ্ঠা ${item.toLocaleString("bn-BD")}`}
                 className={`flex size-10 items-center justify-center rounded-lg text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                   item === page ? "bg-primary-600 text-white" : "text-ink-800 hover:bg-gray-50"
                 }`}
               >
-                {item}
+                {item.toLocaleString("bn-BD")}
               </Link>
             </li>
           ),
@@ -74,12 +74,12 @@ export default function ListingPagination({ basePath, query, page, totalPages }:
 
       {page < totalPages ? (
         <Link href={hrefFor(page + 1)} rel="next" className={linkClass}>
-          Next
+          পরের
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       ) : (
         <span className={disabledClass} aria-disabled="true">
-          Next
+          পরের
           <ChevronRight className="size-4" aria-hidden="true" />
         </span>
       )}

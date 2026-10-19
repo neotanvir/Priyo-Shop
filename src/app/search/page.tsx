@@ -9,8 +9,8 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   ...buildMetadata({
-    title: "Search | Priyo Shop",
-    description: "Search Priyo Shop for shawls.",
+    title: "খুঁজুন | প্রিয় শপ (Priyo Shop)",
+    description: "শাল খুঁজুন।",
     path: "/search",
   }),
   // Search result pages should not be indexed.
@@ -24,16 +24,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     return (
       <div className="py-8">
         <Container className="flex max-w-xl flex-col gap-4">
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Search</h1>
+          <h1 lang="bn" className="text-2xl font-bold text-ink-900 sm:text-3xl">
+            শাল খুঁজুন
+          </h1>
           <form action="/search" method="get" role="search" className="flex gap-2">
             <label htmlFor="search-page-q" className="sr-only">
-              Search shawls
+              শাল খুঁজুন
             </label>
             <input
               id="search-page-q"
               name="q"
               type="search"
-              placeholder="Search shawls"
+              placeholder="শাল খুঁজুন"
               maxLength={60}
               className="h-12 min-w-0 flex-1 rounded-full border border-gray-200 px-4 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             />
@@ -42,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               className="inline-flex h-12 items-center gap-2 rounded-full bg-primary-600 px-5 text-sm font-semibold text-on-primary hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               <Search className="size-4" aria-hidden="true" />
-              Search
+              খুঁজুন
             </button>
           </form>
         </Container>
@@ -52,10 +54,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <ListingPage
-      title={`Search results`}
-      description={`Shawls matching your search.`}
+      title="অনুসন্ধানের ফলাফল"
+      description="আপনার অনুসন্ধানের সাথে মেলে এমন শাল।"
       basePath="/search"
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "Search" }]}
+      breadcrumb={[{ label: "হোম", href: "/" }, { label: "খুঁজুন" }]}
       scope={{ kind: "all" }}
       query={query}
       showCategoryFilter

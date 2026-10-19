@@ -229,7 +229,9 @@ export default function OrderSuccess() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Delivery</p>
           <p className="text-sm font-medium text-ink-900">{order.deliveryMethod.label}</p>
-          <p className="text-xs text-ink-500">Estimated {order.deliveryMethod.etaDays}</p>
+          {order.deliveryMethod.etaDays && (
+            <p className="text-xs text-ink-500">Estimated {order.deliveryMethod.etaDays}</p>
+          )}
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Payment</p>

@@ -7,7 +7,7 @@ import { ShoppingBag } from "lucide-react";
 
 export default function Logo({
   name = "Priyo Shop",
-  tagline = "শীতের সঙ্গী, সাশ্রয়ী শাল",
+  tagline = "প্রিয় শপ",
   logoUrl,
 }: {
   name?: string;

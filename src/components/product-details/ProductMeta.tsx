@@ -24,7 +24,7 @@ export default function ProductMeta({ name, brand, categoryLabel, rating, review
 
       {isDemo && (
         <p className="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-900">
-          Demo sample product — not real stock
+          ডেমো নমুনা পণ্য — বিক্রির জন্য নয়
         </p>
       )}
 
@@ -39,7 +39,7 @@ export default function ProductMeta({ name, brand, categoryLabel, rating, review
           <span>({reviewCount} reviews)</span>
         </div>
       ) : (
-        <p className="pt-1 text-sm text-ink-600">No reviews yet</p>
+        <p className="pt-1 text-sm text-ink-600">এখনো কোনো রিভিউ নেই</p>
       )}
     </div>
   );

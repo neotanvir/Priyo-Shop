@@ -47,7 +47,7 @@ export default function DeliveryMethodSelector({
               <span className="flex flex-1 flex-col">
                 <span className="text-sm font-semibold text-ink-900">{method.label}</span>
                 <span className="text-xs text-ink-500">
-                  {method.description} · {method.etaDays}
+                  {method.etaDays ? `${method.description} · ${method.etaDays}` : method.description}
                 </span>
               </span>
               <span className="text-sm font-bold text-ink-900">

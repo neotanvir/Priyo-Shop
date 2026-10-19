@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   if (!collection) return { title: "Collection not found | Priyo Shop" };
   const meta = COLLECTION_META[collection.slug];
   return buildMetadata({
-    title: `${meta.title} | Priyo Shop`,
+    title: `${meta.title} (${meta.titleEn}) | প্রিয় শপ`,
     description: meta.description,
     path: `/collections/${collection.slug}`,
   });
@@ -48,9 +48,10 @@ export default async function CollectionPage({ params, searchParams }: Collectio
   return (
     <ListingPage
       title={meta.title}
+      titleEn={meta.titleEn}
       description={meta.description}
       basePath={`/collections/${collection.slug}`}
-      breadcrumb={[{ label: "Home", href: "/" }, { label: meta.title }]}
+      breadcrumb={[{ label: "হোম", href: "/" }, { label: meta.title }]}
       scope={collection.scope}
       query={isUnder ? { ...query, maxPrice: null } : query}
       showCategoryFilter

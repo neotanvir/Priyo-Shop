@@ -7,8 +7,8 @@ export function runSeoUnitTests() {
 
   // 1. Fallback default metadata when no options/config provided
   const meta = buildMetadata();
-  assert.strictEqual(meta.title, "Priyo Shop | Affordable Shawls in Bangladesh");
-  assert.strictEqual(typeof meta.description === "string" && meta.description.includes("affordable shawls"), true);
+  assert.strictEqual(meta.title, "প্রিয় শপ | Priyo Shop — সাশ্রয়ী শাল");
+  assert.strictEqual(typeof meta.description === "string" && meta.description.includes("সাশ্রয়ী দামের শাল"), true);
   assert.strictEqual(meta.alternates?.canonical, "/");
   console.log("  ✅ PASS: 1. Default fallback metadata generation");
 

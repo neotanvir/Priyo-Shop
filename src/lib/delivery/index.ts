@@ -18,20 +18,20 @@ export const DEFAULT_DELIVERY_CONFIG: DeliveryConfig = {
   insideDhaka: {
     name: "Inside Dhaka City",
     charge: 70,
-    eta: "1–2 days",
+    eta: "",
   },
   dhakaPeripheral: {
     name: "Dhaka Surrounding Area (Savar, Keraniganj, Narayanganj)",
     charge: 100,
-    eta: "2–3 days",
+    eta: "",
   },
   outsideDhaka: {
     name: "Outside Dhaka",
     charge: 130,
-    eta: "3–5 days",
+    eta: "",
   },
-  sameDayAvailable: true,
-  sameDayEta: "Today (order before 12 PM)",
+  sameDayAvailable: false,
+  sameDayEta: "",
 };
 
 const STORAGE_KEY = "priyo_delivery_config_v1";

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const category = PRIMARY_CATEGORIES.find((item) => item.slug === slug);
   if (!category) return { title: "Category not found | Priyo Shop" };
   return buildMetadata({
-    title: `${category.name} | Priyo Shop`,
+    title: `${category.name} (${category.nameEn}) | প্রিয় শপ`,
     description: category.description,
     path: `/categories/${category.slug}`,
   });
@@ -33,9 +33,10 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   return (
     <ListingPage
       title={category.name}
+      titleEn={category.nameEn}
       description={category.description}
       basePath={`/categories/${category.slug}`}
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "Categories", href: "/categories" }, { label: category.name }]}
+      breadcrumb={[{ label: "হোম", href: "/" }, { label: "ক্যাটাগরি", href: "/categories" }, { label: category.name }]}
       scope={{ kind: "category", slug: category.slug }}
       query={{ ...query, category: "" }}
       showCategoryFilter={false}

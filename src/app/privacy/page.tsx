@@ -4,45 +4,42 @@ import PageHeader from "@/components/layout/PageHeader";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Privacy Policy | Priyo Shop",
-  description: "What personal information Priyo Shop collects, why, and how it is used.",
+  title: "গোপনীয়তা নীতি | প্রিয় শপ (Priyo Shop)",
+  description: "Priyo Shop কোন তথ্য সংগ্রহ করে, কেন করে এবং কীভাবে ব্যবহার করে।",
   path: "/privacy",
 });
 
 const sections = [
   {
-    heading: "Information we collect",
-    body: "When you order or create an account we collect your name, phone number, delivery address and, optionally, your email address. We also keep your order history and basic technical information needed to run the website.",
+    heading: "আমরা কোন তথ্য সংগ্রহ করি",
+    body: "অর্ডার করলে বা অ্যাকাউন্ট খুললে আমরা আপনার নাম, ফোন নম্বর, ডেলিভারির ঠিকানা এবং ঐচ্ছিকভাবে ইমেইল ঠিকানা সংগ্রহ করি। এছাড়া অর্ডারের ইতিহাস এবং ওয়েবসাইট চালানোর জন্য প্রয়োজনীয় প্রাথমিক প্রযুক্তিগত তথ্য রাখা হয়।",
   },
   {
-    heading: "How we use it",
-    body: "We use this information to process and deliver your orders, contact you about them, provide your account, and respond to your questions.",
+    heading: "তথ্য কীভাবে ব্যবহার করি",
+    body: "অর্ডার প্রক্রিয়া ও ডেলিভারি, অর্ডার সম্পর্কে যোগাযোগ, আপনার অ্যাকাউন্ট পরিচালনা এবং প্রশ্নের উত্তর দিতে আমরা এই তথ্য ব্যবহার করি।",
   },
   {
-    heading: "Sharing",
-    body: "We share your name, phone number and delivery address with the courier delivering your order. We do not sell your personal information.",
+    heading: "তথ্য শেয়ার",
+    body: "আপনার অর্ডার পৌঁছে দেওয়ার জন্য কুরিয়ারকে আপনার নাম, ফোন নম্বর ও ঠিকানা জানানো হয়। আমরা আপনার ব্যক্তিগত তথ্য বিক্রি করি না।",
   },
   {
-    heading: "Cookies and local storage",
-    body: "The website uses cookies for sign-in sessions and browser storage to remember the contents of your cart.",
+    heading: "কুকি ও স্থানীয় সংরক্ষণ",
+    body: "সাইন-ইন সেশনের জন্য কুকি এবং আপনার কার্টের পণ্য মনে রাখতে ব্রাউজারের স্থানীয় সংরক্ষণ ব্যবহার করা হয়।",
   },
   {
-    heading: "Your choices",
-    body: "You can ask us to correct or delete your account information by contacting us through the Contact Us page.",
+    heading: "আপনার সিদ্ধান্ত",
+    body: "অ্যাকাউন্টের তথ্য সংশোধন বা মুছে ফেলতে চাইলে যোগাযোগ পাতার মাধ্যমে আমাদের জানান।",
   },
   {
-    heading: "Changes to this policy",
-    body: "We may update this policy from time to time. The latest version is always published on this page.",
+    heading: "নীতি পরিবর্তন",
+    body: "আমরা সময়ে সময়ে এই নীতি হালনাগাদ করতে পারি। সর্বশেষ সংস্করণ সবসময় এই পাতায় প্রকাশ করা হয়।",
   },
 ];
 
 export default function PrivacyPage() {
   return (
-    <div className="pb-16">
-      <PageHeader
-        title="Privacy Policy"
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]}
-      />
+    <div className="pb-16" lang="bn">
+      <PageHeader title="গোপনীয়তা নীতি" breadcrumb={[{ label: "হোম", href: "/" }, { label: "গোপনীয়তা নীতি" }]} />
 
       <Container className="mt-10">
         <div className="flex max-w-3xl flex-col gap-8">

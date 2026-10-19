@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #1f2937;
+  --background: #fdf8f1; /* cream / off-white */
+  --foreground: #2b2b30; /* dark charcoal */
 
   /* Theme & Branding Custom Properties */
   --color-primary: #A61E4D;
@@ -32,9 +32,9 @@
   --color-success-500: #16a34a;
   --color-success-600: #15803d;
 
-  --color-ink-900: #14181f;
-  --color-ink-800: #1f2937;
-  --color-ink-600: #4b5563;
+  --color-ink-900: #26262b;
+  --color-ink-800: #2f2f35;
+  --color-ink-600: #55555d;
   --color-ink-400: #9ca3af;
   --color-ink-950: #0b0e13;
 }

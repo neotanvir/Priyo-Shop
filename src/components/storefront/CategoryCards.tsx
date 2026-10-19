@@ -9,8 +9,8 @@ export default function CategoryCards({ counts }: { counts: Record<string, numbe
   return (
     <section aria-labelledby="categories-heading" className="py-6 sm:py-8">
       <Container className="flex flex-col gap-4">
-        <h2 id="categories-heading" className="text-xl font-bold text-ink-900 sm:text-2xl">
-          Shop by category
+        <h2 id="categories-heading" lang="bn" className="text-xl font-bold text-ink-900 sm:text-2xl">
+          ক্যাটাগরি অনুযায়ী কিনুন
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {PRIMARY_CATEGORIES.map((category) => {
@@ -30,11 +30,16 @@ export default function CategoryCards({ counts }: { counts: Record<string, numbe
                     className="size-20 shrink-0 rounded-xl bg-primary-50 sm:size-24"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-bold text-ink-900">{category.name}</span>
-                    <span className="mt-0.5 block text-sm text-ink-600">{category.description}</span>
+                    <span lang="bn" className="block text-lg font-bold text-ink-900">
+                      {category.name}
+                    </span>
+                    <span className="block text-xs text-ink-600">{category.nameEn}</span>
+                    <span lang="bn" className="mt-1 block text-sm text-ink-600">
+                      {category.description}
+                    </span>
                     {typeof count === "number" && (
-                      <span className="mt-1 block text-xs font-medium text-ink-600">
-                        {count} {count === 1 ? "product" : "products"}
+                      <span lang="bn" className="mt-1 block text-xs font-medium text-ink-600">
+                        {count.toLocaleString("bn-BD")}টি পণ্য
                       </span>
                     )}
                   </span>

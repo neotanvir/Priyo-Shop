@@ -44,10 +44,10 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     // constants rather than the DB-backed SEO settings: an installed PWA's
     // name is baked in at install time, so it should not drift when an admin
     // edits an SEO field. Colours are cosmetic and safe to track live.
-    name: "Priyo Shop — Affordable Shawls",
+    name: "প্রিয় শপ — Priyo Shop",
     short_name: SITE_NAME,
     description:
-      "Shop affordable shawls for men and women at Priyo Shop. Cash on delivery.",
+      "মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল।",
     // `source=pwa` lets analytics separate installed-app launches from normal
     // web visits. The homepage sets its own canonical, so SEO is unaffected.
     start_url: "/?source=pwa",
@@ -59,7 +59,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: theme.primaryColor,
     background_color: "#ffffff",
     categories: ["shopping"],
-    lang: "en",
+    lang: "bn",
     dir: "ltr",
     icons: MANIFEST_ICONS,
   };

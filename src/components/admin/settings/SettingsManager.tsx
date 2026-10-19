@@ -84,7 +84,7 @@ export default function SettingsManager({
         insideDhaka: { name: "Inside Dhaka City", ...draft.delivery.insideDhaka },
         dhakaPeripheral: draft.delivery.dhakaPeripheral
           ? { name: "Dhaka Surrounding Area", ...draft.delivery.dhakaPeripheral }
-          : { name: "Dhaka Surrounding Area (Savar, Keraniganj, Narayanganj)", charge: 100, eta: "2–3 days" },
+          : { name: "Dhaka Surrounding Area (Savar, Keraniganj, Narayanganj)", charge: 100, eta: "" },
         outsideDhaka: { name: "Outside Dhaka", ...draft.delivery.outsideDhaka },
         sameDayAvailable: draft.delivery.sameDayAvailable,
         sameDayEta: draft.delivery.sameDayEta,
@@ -176,7 +176,7 @@ export default function SettingsManager({
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <TextField
             label="Inside Dhaka City — ETA"
-            value={draft.delivery.insideDhaka?.eta ?? "1–2 days"}
+            value={draft.delivery.insideDhaka?.eta ?? ""}
             onChange={(v) =>
               patch({
                 delivery: {
@@ -201,7 +201,7 @@ export default function SettingsManager({
 
           <TextField
             label="Dhaka Surrounding Area — ETA"
-            value={draft.delivery.dhakaPeripheral?.eta ?? "2–3 days"}
+            value={draft.delivery.dhakaPeripheral?.eta ?? ""}
             onChange={(v) =>
               patch({
                 delivery: {
@@ -214,7 +214,7 @@ export default function SettingsManager({
 
           <TextField
             label="Outside Dhaka — ETA"
-            value={draft.delivery.outsideDhaka?.eta ?? "3–5 days"}
+            value={draft.delivery.outsideDhaka?.eta ?? ""}
             onChange={(v) =>
               patch({
                 delivery: {

@@ -1,19 +1,18 @@
 import type { DeliveryMethod, DeliveryMethodId } from "./types";
 
+/**
+ * Fallback delivery method used only for the client-side order snapshot shown
+ * if the database lookup on the success page is unavailable. The real delivery
+ * charge is always resolved server-side from the admin delivery settings, and
+ * no delivery-time promise is made here.
+ */
 export const deliveryMethods: DeliveryMethod[] = [
   {
     id: "standard",
     label: "Standard Delivery",
-    description: "Delivered to your door across Bangladesh",
-    fee: 60,
-    etaDays: "3-5 days",
-  },
-  {
-    id: "express",
-    label: "Express Delivery",
-    description: "Priority handling and faster dispatch",
-    fee: 120,
-    etaDays: "1-2 days",
+    description: "ঠিকানায় ডেলিভারি",
+    fee: 0,
+    etaDays: "",
   },
 ];
 

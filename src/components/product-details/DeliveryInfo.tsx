@@ -42,12 +42,14 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
         </span>
         <span className="flex items-center gap-1.5 text-right">
           <span className="font-semibold text-ink-800">{formatTaka(insideCharge)}</span>
-          <span className="text-xs text-ink-400">· {DEFAULT_DELIVERY_CONFIG.insideDhaka.eta}</span>
+          {DEFAULT_DELIVERY_CONFIG.insideDhaka.eta && (
+            <span className="text-xs text-ink-400">· {DEFAULT_DELIVERY_CONFIG.insideDhaka.eta}</span>
+          )}
         </span>
       </div>
 
       {/* Same-day (only when eligible & enabled in admin settings) */}
-      {sameDayAvailable && (
+      {sameDayAvailable && sameDayEta && (
         <div className="flex items-center justify-between gap-2 text-ink-600">
           <span className="flex items-center gap-2">
             <Zap className="size-4 shrink-0 text-primary-600" aria-hidden="true" />
@@ -65,7 +67,9 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
         </span>
         <span className="flex items-center gap-1.5 text-right">
           <span className="font-semibold text-ink-800">{formatTaka(outsideCharge)}</span>
-          <span className="text-xs text-ink-400">· {DEFAULT_DELIVERY_CONFIG.outsideDhaka.eta}</span>
+          {DEFAULT_DELIVERY_CONFIG.outsideDhaka.eta && (
+            <span className="text-xs text-ink-400">· {DEFAULT_DELIVERY_CONFIG.outsideDhaka.eta}</span>
+          )}
         </span>
       </div>
 
@@ -79,7 +83,7 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
       {lowStock && (
         <p className="flex items-center gap-2 font-semibold text-accent-500">
           <AlertTriangle className="size-4" aria-hidden="true" />
-          Only {stock} left — order soon!
+          মাত্র {stock}টি অবশিষ্ট আছে
         </p>
       )}
     </div>

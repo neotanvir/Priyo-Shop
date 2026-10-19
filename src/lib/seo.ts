@@ -6,10 +6,10 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://priyo-shop.
 
 export const SITE_NAME = "Priyo Shop";
 
-const DEFAULT_TITLE = "Priyo Shop | Affordable Shawls in Bangladesh";
+const DEFAULT_TITLE = "প্রিয় শপ | Priyo Shop — সাশ্রয়ী শাল";
 
 const DEFAULT_DESCRIPTION =
-  "Shop affordable shawls for men and women at Priyo Shop. Kashmiri shawls and wool & winter shawls, with a collection under BDT 500. Cash on delivery.";
+  "মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল। কাশ্মিরি শাল, উল ও শীতের শাল এবং ৫০০ টাকার নিচের সংগ্রহ। Affordable shawls in Bangladesh.";
 
 interface BuildMetadataOptions {
   title?: string;

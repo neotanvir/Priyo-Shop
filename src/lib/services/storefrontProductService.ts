@@ -27,7 +27,7 @@ function getTone(slug: string, categorySlug: string): Product["tone"] {
 }
 
 const DEFAULT_DELIVERY = {
-  estimate: "Nationwide delivery",
+  estimate: "",
   cashOnDelivery: true,
   lowStockThreshold: 10,
 };
@@ -35,18 +35,18 @@ const DEFAULT_DELIVERY = {
 const DEFAULT_FAQS = [
   {
     id: "delivery",
-    question: "How long does delivery take?",
-    answer: "Standard delivery takes 2–3 business days within Dhaka, and 3–5 business days nationwide.",
+    question: "ডেলিভারি চার্জ কত?",
+    answer: "আপনার ঠিকানা অনুযায়ী ডেলিভারি চার্জ চেকআউটে অর্ডার নিশ্চিত করার আগেই দেখানো হয়।",
   },
   {
     id: "cod",
-    question: "Is Cash on Delivery available?",
-    answer: "Yes, we support Cash on Delivery across all 64 districts in Bangladesh.",
+    question: "ক্যাশ অন ডেলিভারিতে অর্ডার করা যায় কি?",
+    answer: "হ্যাঁ, চেকআউটে ক্যাশ অন ডেলিভারি বেছে নিয়ে অর্ডার করা যায়।",
   },
   {
-    id: "return",
-    question: "What is your return policy?",
-    answer: "We offer a 7-day hassle-free return/replacement policy for any defective or damaged items.",
+    id: "problem",
+    question: "পণ্যে সমস্যা থাকলে কী করব?",
+    answer: "অর্ডার নম্বরসহ আমাদের সাথে যোগাযোগ করুন। \"রিটার্ন ও রিফান্ড\" পাতায় বিস্তারিত দেখুন।",
   },
 ];
 
@@ -401,7 +401,6 @@ export class StorefrontProductService {
       { label: "SKU", value: baseProduct.sku },
       { label: "Rating", value: `${baseProduct.rating} / 5 (${baseProduct.reviewCount} reviews)` },
       { label: "Availability", value: baseProduct.inStock ? "In Stock" : "Out of Stock" },
-      { label: "Delivery", value: "Nationwide, 2–5 days" },
     ];
 
     // Build Reviews
@@ -431,7 +430,7 @@ export class StorefrontProductService {
 
     return {
       ...baseProduct,
-      description: record.description || baseProduct.name,
+      description: record.description || "এই পণ্যের বিস্তারিত বিবরণ শীঘ্রই যোগ করা হবে।",
       gallery,
       specifications,
       reviews,

@@ -13,10 +13,10 @@ export interface SiteFooterContactInfo {
 }
 
 export const DEFAULT_SITE_FOOTER_CONTACT_INFO: SiteFooterContactInfo = {
-  phone: "",
+  phone: "01875-452231",
   whatsapp: "",
-  email: "support@priyo-shop.xyz",
-  address: "",
+  email: "hello.priyoshop@gmail.com",
+  address: "Jahanara Kamaruzzaman (JK) Degree College Gate, Duspanchia, Bogura, Bangladesh, 5880",
 };
 
 export async function getSiteFooterContactInfo(): Promise<SiteFooterContactInfo> {
@@ -61,7 +61,7 @@ export interface SiteIdentityInfo {
 
 export const DEFAULT_SITE_IDENTITY_INFO: SiteIdentityInfo = {
   storeName: "Priyo Shop",
-  tagline: "Affordable shawls",
+  tagline: "প্রিয় শপ",
 };
 
 export async function getSiteIdentityInfo(): Promise<SiteIdentityInfo> {

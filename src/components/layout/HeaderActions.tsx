@@ -42,7 +42,7 @@ export default function HeaderActions() {
   return (
     <div className="flex w-full items-center gap-5">
       <InstallAppHeaderButton />
-      <IconLink href="/wishlist" label="Wishlist" count={count} icon={Heart} />
+      <IconLink href="/wishlist" label="পছন্দের তালিকা" count={count} icon={Heart} />
       <CartHeaderButton />
       <div className="ml-auto flex items-center justify-end">
         <AccountMenu />

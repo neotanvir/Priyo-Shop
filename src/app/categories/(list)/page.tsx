@@ -9,8 +9,8 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Shawl Categories | Priyo Shop",
-  description: "Shop Priyo Shop by category: Kashmiri shawls and wool & winter shawls.",
+  title: "শালের ক্যাটাগরি | প্রিয় শপ (Priyo Shop)",
+  description: "কাশ্মিরি শাল এবং উল ও শীতের শাল—ক্যাটাগরি অনুযায়ী কিনুন।",
   path: "/categories",
 });
 
@@ -20,9 +20,9 @@ export default async function CategoriesPage() {
   return (
     <div className="pb-12">
       <PageHeader
-        title="Shop by Category"
-        description="Choose a shawl category to start browsing."
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "Categories" }]}
+        title="ক্যাটাগরি"
+        description="একটি ক্যাটাগরি বেছে নিয়ে শাল দেখা শুরু করুন।"
+        breadcrumb={[{ label: "হোম", href: "/" }, { label: "ক্যাটাগরি" }]}
       />
       <CategoryCards counts={counts} />
     </div>

@@ -10,15 +10,14 @@ import {
   COLLECTION_SLUGS,
   HOME_GRID_SIZE,
   PRIMARY_CATEGORIES,
-  UNDER_PRICE_LIMIT,
 } from "@/lib/storefront/constants";
 import { buildMetadata } from "@/lib/seo";
 import type { Product } from "@/lib/types";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Priyo Shop | Affordable Shawls in Bangladesh",
+  title: "প্রিয় শপ | Priyo Shop — সাশ্রয়ী শাল",
   description:
-    "Shop affordable shawls for men and women. Browse Kashmiri shawls and wool & winter shawls, with a collection priced under ৳500. Cash on delivery.",
+    "মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল। কাশ্মিরি শাল, উল ও শীতের শাল এবং ৫০০ টাকার নিচের সংগ্রহ। Affordable shawls in Bangladesh.",
   path: "/",
 });
 
@@ -47,15 +46,15 @@ export default async function Home() {
     newArrivals.length > 0
       ? {
           id: "new-arrivals-heading",
-          title: "New Arrivals",
-          subtitle: "Recently added to the shop",
+          title: "নতুন সংযোজন",
+          subtitle: "সম্প্রতি দোকানে যোগ হয়েছে",
           href: `/collections/${COLLECTION_SLUGS.NEW_ARRIVALS}`,
           products: newArrivals,
         }
       : {
           id: "featured-heading",
-          title: "Featured Shawls",
-          subtitle: "Picked by the Priyo Shop team",
+          title: "বাছাই করা শাল",
+          subtitle: "Priyo Shop-এর পছন্দের সংগ্রহ",
           href: "/products",
           products: await getFeaturedFallback(),
         };
@@ -66,8 +65,8 @@ export default async function Home() {
       <CategoryCards counts={counts} />
       <ProductSection
         id="under-500-heading"
-        title={`Under BDT ${UNDER_PRICE_LIMIT}`}
-        subtitle="Shawls priced below ৳500"
+        title="৫০০ টাকার নিচে"
+        subtitle="যেসব শালের দাম ৫০০ টাকার কম"
         viewAllHref={`/collections/${COLLECTION_SLUGS.UNDER_500}`}
         products={underProducts}
         eagerCount={4}

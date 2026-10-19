@@ -7,8 +7,8 @@ import { buildMetadata } from "@/lib/seo";
 export const revalidate = 0;
 
 export const metadata: Metadata = buildMetadata({
-  title: "All Shawls | Priyo Shop",
-  description: "Browse all shawls for men and women. Filter by category, price, colour and availability.",
+  title: "সব শাল | প্রিয় শপ (Priyo Shop)",
+  description: "মহিলা ও পুরুষের সব শাল দেখুন। ক্যাটাগরি, দাম, রং ও স্টক অনুযায়ী ফিল্টার করুন।",
   path: "/products",
 });
 
@@ -22,10 +22,11 @@ export default async function ProductsPage({
 
   return (
     <ListingPage
-      title="All Shawls"
-      description="Shawls for men and women. Use the filters to narrow by category, price, colour or availability."
+      title="সব শাল"
+      titleEn="All Shawls"
+      description="মহিলা ও পুরুষের শাল। ক্যাটাগরি, দাম, রং বা স্টক অনুযায়ী ফিল্টার করুন।"
       basePath="/products"
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "All Shawls" }]}
+      breadcrumb={[{ label: "হোম", href: "/" }, { label: "সব শাল" }]}
       scope={category ? { kind: "category", slug: category } : { kind: "all" }}
       query={{ ...query, category }}
       showCategoryFilter

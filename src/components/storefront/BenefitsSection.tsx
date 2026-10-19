@@ -1,43 +1,42 @@
 import { Banknote, MapPin, ShoppingBag, UserCheck } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { UNDER_PRICE_LIMIT } from "@/lib/storefront/constants";
-import { formatTaka } from "@/lib/format";
 
 /**
  * Concise benefits strip. Every item describes behaviour the checkout
  * actually implements (cash on delivery, guest checkout, delivery charge
  * shown before ordering) or a fact about the catalogue — no unverifiable
- * claims about materials, origin, ratings, sales volume or return terms.
+ * claims about materials, origin, ratings, sales volume, delivery times or
+ * return terms.
  */
 const BENEFITS = [
   {
     icon: Banknote,
-    title: "Cash on delivery",
-    description: "Pay when your order arrives.",
+    title: "ক্যাশ অন ডেলিভারি",
+    description: "চেকআউটে ক্যাশ অন ডেলিভারি বেছে নেওয়া যায়।",
   },
   {
     icon: UserCheck,
-    title: "No account needed",
-    description: "Order as a guest, or sign in to track orders.",
+    title: "অ্যাকাউন্ট ছাড়াই অর্ডার",
+    description: "অতিথি হিসেবে অর্ডার করুন, চাইলে অ্যাকাউন্ট খুলে অর্ডার ট্র্যাক করুন।",
   },
   {
     icon: MapPin,
-    title: "Delivery charge shown upfront",
-    description: "See the charge for your district before you confirm.",
+    title: "ডেলিভারি চার্জ আগেই জানুন",
+    description: "অর্ডার নিশ্চিত করার আগে আপনার ঠিকানার ডেলিভারি চার্জ দেখানো হয়।",
   },
   {
     icon: ShoppingBag,
-    title: "Affordable prices",
-    description: `A dedicated collection priced below ${formatTaka(UNDER_PRICE_LIMIT)}.`,
+    title: "সাশ্রয়ী দাম",
+    description: "৫০০ টাকার নিচের শালের জন্য আলাদা সংগ্রহ আছে।",
   },
 ] as const;
 
 export default function BenefitsSection() {
   return (
-    <section aria-labelledby="benefits-heading" className="py-6 sm:py-8">
+    <section aria-labelledby="benefits-heading" className="py-6 sm:py-8" lang="bn">
       <Container className="flex flex-col gap-4">
         <h2 id="benefits-heading" className="text-xl font-bold text-ink-900 sm:text-2xl">
-          Why shop with us
+          কেন Priyo Shop
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {BENEFITS.map(({ icon: Icon, title, description }) => (

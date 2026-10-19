@@ -8,6 +8,8 @@ import {
   type SiteIdentityInfo,
 } from "@/lib/homepage/cmsSettings";
 import { CATEGORY_SLUGS, COLLECTION_SLUGS } from "@/lib/storefront/constants";
+import { SOCIAL_LINKS } from "@/lib/storefront/social";
+import FacebookIcon from "@/components/ui/FacebookIcon";
 
 interface FooterLink {
   label: string;
@@ -15,28 +17,28 @@ interface FooterLink {
 }
 
 const shopLinks: FooterLink[] = [
-  { label: "All Shawls", href: "/products" },
-  { label: "Kashmiri Shawls", href: `/categories/${CATEGORY_SLUGS.KASHMIRI}` },
-  { label: "Wool/Winter Shawls", href: `/categories/${CATEGORY_SLUGS.WOOL_WINTER}` },
-  { label: "Under BDT 500", href: `/collections/${COLLECTION_SLUGS.UNDER_500}` },
+  { label: "সব শাল", href: "/products" },
+  { label: "কাশ্মিরি শাল", href: `/categories/${CATEGORY_SLUGS.KASHMIRI}` },
+  { label: "উল ও শীতের শাল", href: `/categories/${CATEGORY_SLUGS.WOOL_WINTER}` },
+  { label: "৫০০ টাকার নিচে", href: `/collections/${COLLECTION_SLUGS.UNDER_500}` },
 ];
 
 const customerServiceLinks: FooterLink[] = [
-  { label: "Contact Us", href: "/contact" },
-  { label: "My Orders", href: "/profile?tab=orders" },
-  { label: "Delivery Information", href: "/delivery" },
-  { label: "Returns & Refunds", href: "/returns" },
+  { label: "যোগাযোগ", href: "/contact" },
+  { label: "আমার অর্ডার", href: "/profile?tab=orders" },
+  { label: "ডেলিভারি তথ্য", href: "/delivery" },
+  { label: "রিটার্ন ও রিফান্ড", href: "/returns" },
 ];
 
 const policyLinks: FooterLink[] = [
-  { label: "Terms & Conditions", href: "/terms" },
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "About Us", href: "/about" },
+  { label: "শর্তাবলি", href: "/terms" },
+  { label: "গোপনীয়তা নীতি", href: "/privacy" },
+  { label: "আমাদের সম্পর্কে", href: "/about" },
 ];
 
 function LinkColumn({ title, links }: { title: string; links: FooterLink[] }) {
   return (
-    <div>
+    <div lang="bn">
       <h2 className="text-sm font-bold text-ink-900">{title}</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {links.map((link) => (
@@ -49,6 +51,11 @@ function LinkColumn({ title, links }: { title: string; links: FooterLink[] }) {
       </ul>
     </div>
   );
+}
+
+/** Digits only (plus a leading +) — for tel: links. */
+function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
 }
 
 export default function SiteFooter({
@@ -67,27 +74,29 @@ export default function SiteFooter({
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Logo name={identity?.storeName} tagline={identity?.tagline} logoUrl={identity?.logoUrl} />
-            <p className="mt-4 max-w-xs text-sm text-ink-600">
-              Affordable shawls for men and women, delivered across Bangladesh.
+            <p lang="bn" className="mt-4 max-w-xs text-sm text-ink-600">
+              মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল।
             </p>
           </div>
 
-          <LinkColumn title="Shop" links={shopLinks} />
-          <LinkColumn title="Customer service" links={customerServiceLinks} />
+          <LinkColumn title="কেনাকাটা" links={shopLinks} />
+          <LinkColumn title="গ্রাহক সেবা" links={customerServiceLinks} />
 
           <div>
-            <h2 className="text-sm font-bold text-ink-900">Contact</h2>
+            <h2 lang="bn" className="text-sm font-bold text-ink-900">
+              যোগাযোগ
+            </h2>
             <ul className="mt-3 flex flex-col gap-3 text-sm text-ink-600">
               {contact.address && (
                 <li className="flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden="true" />
-                  {contact.address}
+                  <span>{contact.address}</span>
                 </li>
               )}
               {contact.phone && (
                 <li className="flex items-start gap-2">
                   <Phone className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden="true" />
-                  <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="transition-colors hover:text-primary-700">
+                  <a href={telHref(contact.phone)} className="transition-colors hover:text-primary-700">
                     {contact.phone}
                   </a>
                 </li>
@@ -95,18 +104,34 @@ export default function SiteFooter({
               {contact.email && (
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden="true" />
-                  <a href={`mailto:${contact.email}`} className="transition-colors hover:text-primary-700">
+                  <a href={`mailto:${contact.email}`} className="break-all transition-colors hover:text-primary-700">
                     {contact.email}
                   </a>
                 </li>
               )}
             </ul>
+            <ul className="mt-4 flex gap-3" aria-label="সোশ্যাল মিডিয়া">
+              {SOCIAL_LINKS.map((social) => (
+                <li key={social.id}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-medium text-ink-800 transition-colors hover:bg-primary-50 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                  >
+                    <FacebookIcon className="size-4" />
+                    {social.label}
+                    <span className="sr-only"> (নতুন ট্যাবে খুলবে)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-6 sm:flex-row">
-          <p className="text-xs text-ink-600">© {year} Priyo Shop. All rights reserved.</p>
-          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <p className="text-xs text-ink-600">© {year} Priyo Shop (প্রিয় শপ)</p>
+          <ul lang="bn" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {policyLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-xs font-medium text-ink-600 transition-colors hover:text-primary-700">

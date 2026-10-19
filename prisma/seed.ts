@@ -27,6 +27,7 @@ const prisma = new PrismaClient();
 
 interface DemoVariant {
   colour: string;
+  code: string;
   image: string;
   quantity: number;
 }
@@ -43,33 +44,34 @@ interface DemoProduct {
   variants: DemoVariant[];
 }
 
-const COLOUR_IMAGES: Record<string, string> = {
-  Maroon: "/demo/shawl-maroon.svg",
-  Navy: "/demo/shawl-navy.svg",
-  Grey: "/demo/shawl-grey.svg",
-  Beige: "/demo/shawl-beige.svg",
-  Olive: "/demo/shawl-olive.svg",
+/** Colour key → Bengali display name (stored as the variant "Colour" attribute), SKU code and placeholder image. */
+const COLOURS: Record<string, { bn: string; code: string; image: string }> = {
+  Maroon: { bn: "মেরুন", code: "MAR", image: "/demo/shawl-maroon.svg" },
+  Navy: { bn: "নেভি ব্লু", code: "NAV", image: "/demo/shawl-navy.svg" },
+  Grey: { bn: "ধূসর", code: "GRY", image: "/demo/shawl-grey.svg" },
+  Beige: { bn: "বেইজ", code: "BEI", image: "/demo/shawl-beige.svg" },
+  Olive: { bn: "জলপাই", code: "OLV", image: "/demo/shawl-olive.svg" },
 };
 
 function variants(spec: Array<[string, number]>): DemoVariant[] {
-  return spec.map(([colour, quantity]) => ({ colour, image: COLOUR_IMAGES[colour], quantity }));
+  return spec.map(([key, quantity]) => ({ colour: COLOURS[key].bn, code: COLOURS[key].code, image: COLOURS[key].image, quantity }));
 }
 
 const DEMO_PRODUCTS: DemoProduct[] = [
-  { slug: "demo-kashmiri-style-01", name: "Demo Shawl K1", category: "kashmiri-shawls", price: 450, compareAtPrice: 550, cost: 300, createdDaysAgo: 2, variants: variants([["Maroon", 20], ["Navy", 15]]) },
-  { slug: "demo-kashmiri-style-02", name: "Demo Shawl K2", category: "kashmiri-shawls", price: 480, cost: 320, createdDaysAgo: 5, variants: variants([["Beige", 12], ["Olive", 0]]) },
-  { slug: "demo-kashmiri-style-03", name: "Demo Shawl K3", category: "kashmiri-shawls", price: 520, compareAtPrice: 650, cost: 350, createdDaysAgo: 9, variants: variants([["Maroon", 8], ["Grey", 10]]) },
-  { slug: "demo-kashmiri-style-04", name: "Demo Shawl K4", category: "kashmiri-shawls", price: 650, cost: 430, createdDaysAgo: 40, variants: variants([["Navy", 6], ["Beige", 9]]) },
-  { slug: "demo-kashmiri-style-05", name: "Demo Shawl K5", category: "kashmiri-shawls", price: 790, compareAtPrice: 950, cost: 520, createdDaysAgo: 60, variants: variants([["Olive", 5], ["Maroon", 7]]) },
-  { slug: "demo-winter-01", name: "Demo Shawl W1", category: "wool-winter-shawls", price: 320, cost: 200, createdDaysAgo: 1, variants: variants([["Grey", 25], ["Navy", 18]]) },
-  { slug: "demo-winter-02", name: "Demo Shawl W2", category: "wool-winter-shawls", price: 390, compareAtPrice: 450, cost: 250, createdDaysAgo: 4, variants: variants([["Beige", 14], ["Olive", 11]]) },
-  { slug: "demo-winter-03", name: "Demo Shawl W3", category: "wool-winter-shawls", price: 450, cost: 290, createdDaysAgo: 12, variants: variants([["Maroon", 10], ["Grey", 10]]) },
-  { slug: "demo-winter-04", name: "Demo Shawl W4", category: "wool-winter-shawls", price: 590, cost: 380, createdDaysAgo: 45, variants: variants([["Navy", 7], ["Olive", 4]]) },
-  { slug: "demo-winter-05", name: "Demo Shawl W5", category: "wool-winter-shawls", price: 720, compareAtPrice: 850, cost: 470, createdDaysAgo: 70, variants: variants([["Grey", 6], ["Beige", 6]]) },
+  { slug: "demo-kashmiri-style-01", name: "ডেমো শাল ক১", category: "kashmiri-shawls", price: 450, compareAtPrice: 550, cost: 300, createdDaysAgo: 2, variants: variants([["Maroon", 20], ["Navy", 15]]) },
+  { slug: "demo-kashmiri-style-02", name: "ডেমো শাল ক২", category: "kashmiri-shawls", price: 480, cost: 320, createdDaysAgo: 5, variants: variants([["Beige", 12], ["Olive", 0]]) },
+  { slug: "demo-kashmiri-style-03", name: "ডেমো শাল ক৩", category: "kashmiri-shawls", price: 520, compareAtPrice: 650, cost: 350, createdDaysAgo: 9, variants: variants([["Maroon", 8], ["Grey", 10]]) },
+  { slug: "demo-kashmiri-style-04", name: "ডেমো শাল ক৪", category: "kashmiri-shawls", price: 650, cost: 430, createdDaysAgo: 40, variants: variants([["Navy", 6], ["Beige", 9]]) },
+  { slug: "demo-kashmiri-style-05", name: "ডেমো শাল ক৫", category: "kashmiri-shawls", price: 790, compareAtPrice: 950, cost: 520, createdDaysAgo: 60, variants: variants([["Olive", 5], ["Maroon", 7]]) },
+  { slug: "demo-winter-01", name: "ডেমো শাল শ১", category: "wool-winter-shawls", price: 320, cost: 200, createdDaysAgo: 1, variants: variants([["Grey", 25], ["Navy", 18]]) },
+  { slug: "demo-winter-02", name: "ডেমো শাল শ২", category: "wool-winter-shawls", price: 390, compareAtPrice: 450, cost: 250, createdDaysAgo: 4, variants: variants([["Beige", 14], ["Olive", 11]]) },
+  { slug: "demo-winter-03", name: "ডেমো শাল শ৩", category: "wool-winter-shawls", price: 450, cost: 290, createdDaysAgo: 12, variants: variants([["Maroon", 10], ["Grey", 10]]) },
+  { slug: "demo-winter-04", name: "ডেমো শাল শ৪", category: "wool-winter-shawls", price: 590, cost: 380, createdDaysAgo: 45, variants: variants([["Navy", 7], ["Olive", 4]]) },
+  { slug: "demo-winter-05", name: "ডেমো শাল শ৫", category: "wool-winter-shawls", price: 720, compareAtPrice: 850, cost: 470, createdDaysAgo: 70, variants: variants([["Grey", 6], ["Beige", 6]]) },
 ];
 
 const DEMO_DESCRIPTION =
-  "Demo sample product used to preview the shop layout. This is not a real item and cannot be relied on for material, size or origin details.";
+  "এটি দোকানের ডিজাইন দেখার জন্য একটি ডেমো নমুনা পণ্য। এটি আসল পণ্য নয়, তাই কাপড়, মাপ বা উৎস সম্পর্কে কোনো তথ্য এখানে দেওয়া হয়নি।";
 
 async function seedAdmin() {
   const email = process.env.SEED_ADMIN_EMAIL?.trim();
@@ -118,9 +120,9 @@ async function main() {
     where: { slug: "kashmiri-shawls" },
     update: {},
     create: {
-      name: "Kashmiri Shawls",
+      name: "কাশ্মিরি শাল",
       slug: "kashmiri-shawls",
-      description: "Kashmiri-style shawls for men and women.",
+      description: "মহিলা ও পুরুষ—দুজনের জন্য শালের সংগ্রহ।",
       imageUrl: "/storefront/category-kashmiri.svg",
       position: 1,
     },
@@ -129,9 +131,9 @@ async function main() {
     where: { slug: "wool-winter-shawls" },
     update: {},
     create: {
-      name: "Wool & Winter Shawls",
+      name: "উল ও শীতের শাল",
       slug: "wool-winter-shawls",
-      description: "Warm everyday winter shawls for men and women.",
+      description: "শীতের দিনের জন্য মহিলা ও পুরুষের শাল।",
       imageUrl: "/storefront/category-winter.svg",
       position: 2,
     },
@@ -141,8 +143,16 @@ async function main() {
   console.log("5. Demo products (isDemo = true)");
   for (const demo of DEMO_PRODUCTS) {
     const createdAt = new Date(Date.now() - demo.createdDaysAgo * 86_400_000);
-    const existing = await prisma.product.findUnique({ where: { slug: demo.slug }, select: { id: true } });
-    if (existing) continue;
+    const existing = await prisma.product.findUnique({ where: { slug: demo.slug }, select: { id: true, isDemo: true } });
+    if (existing) {
+      if (!existing.isDemo) continue; // never touch a real product that happens to share a slug
+      // Re-running the seed refreshes the wording of existing DEMO rows only.
+      await prisma.product.update({
+        where: { slug: demo.slug },
+        data: { name: demo.name, description: DEMO_DESCRIPTION },
+      });
+      continue;
+    }
 
     await prisma.product.create({
       data: {
@@ -160,13 +170,13 @@ async function main() {
         images: {
           create: demo.variants.slice(0, 1).map((variant, index) => ({
             url: variant.image,
-            alt: `${demo.name} — demo placeholder image`,
+            alt: `${demo.name} — ডেমো ছবি`,
             position: index,
           })),
         },
         variants: {
           create: demo.variants.map((variant, index) => ({
-            sku: `${demo.slug.toUpperCase()}-${variant.colour.toUpperCase().slice(0, 3)}`,
+            sku: `${demo.slug.toUpperCase()}-${variant.code}`,
             name: variant.colour,
             attributes: { Colour: variant.colour },
             imageUrl: variant.image,

@@ -170,7 +170,7 @@ export interface FaqItem {
 
 /** Delivery and fulfilment messaging shown in the buy box. */
 export interface DeliveryInfo {
-  /** Human-readable ETA line, e.g. "Nationwide, 2–5 days". */
+  /** Optional delivery note shown in the buy box (empty = none). */
   estimate: string;
   /** Whether cash on delivery is offered for this product. */
   cashOnDelivery: boolean;

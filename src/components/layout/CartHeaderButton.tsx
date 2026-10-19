@@ -16,7 +16,7 @@ export default function CartHeaderButton() {
     <button
       type="button"
       onClick={openCart}
-      aria-label={`Open cart (${count} ${count === 1 ? "item" : "items"})`}
+      aria-label={`কার্ট খুলুন (${count.toLocaleString("bn-BD")}টি পণ্য)`}
       className="group relative flex flex-col items-center gap-0.5 text-ink-700 transition-colors hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600 rounded-lg outline-none"
     >
       <span className="relative">
@@ -30,7 +30,7 @@ export default function CartHeaderButton() {
           </span>
         )}
       </span>
-      <span className="hidden text-[11px] font-medium sm:inline">Cart</span>
+      <span className="hidden text-[11px] font-medium sm:inline">কার্ট</span>
     </button>
   );
 }

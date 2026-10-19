@@ -21,7 +21,7 @@ export default function ProductSection({
   title,
   subtitle,
   viewAllHref,
-  viewAllLabel = "View all",
+  viewAllLabel = "সব দেখুন",
   products,
   eagerCount = 0,
 }: ProductSectionProps) {
@@ -31,10 +31,14 @@ export default function ProductSection({
       <Container className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 id={id} className="text-xl font-bold text-ink-900 sm:text-2xl">
+            <h2 id={id} lang="bn" className="text-xl font-bold text-ink-900 sm:text-2xl">
               {title}
             </h2>
-            {subtitle && <p className="mt-1 text-sm text-ink-600">{subtitle}</p>}
+            {subtitle && (
+              <p lang="bn" className="mt-1 text-sm text-ink-600">
+                {subtitle}
+              </p>
+            )}
           </div>
           <Link
             href={viewAllHref}

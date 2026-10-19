@@ -11,7 +11,10 @@ import { getColourOptions, queryStorefrontListing, type ListingScope } from "@/l
 import type { ListingQuery } from "@/lib/storefront/listingParams";
 
 interface ListingPageProps {
+  /** Bengali title (primary). */
   title: string;
+  /** English title shown beneath, where useful. */
+  titleEn?: string;
   description: string;
   basePath: string;
   breadcrumb: BreadcrumbItem[];
@@ -21,6 +24,8 @@ interface ListingPageProps {
   showPriceFilter?: boolean;
 }
 
+const bn = (n: number) => n.toLocaleString("bn-BD");
+
 /**
  * Shared server-rendered listing page (all shawls, categories, collections,
  * search). One bounded, paginated database query per request; filters and
@@ -28,6 +33,7 @@ interface ListingPageProps {
  */
 export default async function ListingPage({
   title,
+  titleEn,
   description,
   basePath,
   breadcrumb,
@@ -41,14 +47,22 @@ export default async function ListingPage({
     getColourOptions(query, scope),
   ]);
 
+  const first = (result.page - 1) * result.pageSize + 1;
+  const last = Math.min(result.page * result.pageSize, result.total);
+
   return (
     <div className="py-6 sm:py-8">
       <Container className="flex flex-col gap-5">
         <Breadcrumb items={breadcrumb} />
 
         <header>
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">{title}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-600">{description}</p>
+          <h1 lang="bn" className="text-2xl font-bold text-ink-900 sm:text-3xl">
+            {title}
+          </h1>
+          {titleEn && <p className="text-sm text-ink-600">{titleEn}</p>}
+          <p lang="bn" className="mt-1 max-w-2xl text-sm text-ink-600">
+            {description}
+          </p>
         </header>
 
         <ListingFilters
@@ -59,14 +73,14 @@ export default async function ListingPage({
           showPriceFilter={showPriceFilter}
         />
 
-        <p className="text-sm text-ink-600" aria-live="polite">
+        <p lang="bn" className="text-sm text-ink-600" aria-live="polite">
           {result.total === 0
-            ? "No products found"
-            : `Showing ${(result.page - 1) * result.pageSize + 1}–${Math.min(result.page * result.pageSize, result.total)} of ${result.total} ${result.total === 1 ? "product" : "products"}`}
+            ? "কোনো পণ্য পাওয়া যায়নি"
+            : `মোট ${bn(result.total)}টি পণ্যের মধ্যে ${bn(first)}–${bn(last)} দেখানো হচ্ছে`}
           {query.q && (
             <>
               {" "}
-              for &ldquo;<span className="font-semibold text-ink-900">{query.q}</span>&rdquo;
+              — &ldquo;<span className="font-semibold text-ink-900">{query.q}</span>&rdquo; অনুসন্ধানের ফলাফল
             </>
           )}
         </p>
@@ -76,11 +90,11 @@ export default async function ListingPage({
         {result.products.length === 0 ? (
           <EmptyState
             icon={PackageSearch}
-            title="No products match"
-            description="Try removing a filter, or browse all shawls."
+            title="কোনো পণ্য মেলেনি"
+            description="ফিল্টার সরিয়ে দেখুন, অথবা সব শাল ব্রাউজ করুন।"
             action={
               <Button href="/products" variant="outline">
-                Browse all shawls
+                সব শাল দেখুন
               </Button>
             }
           />

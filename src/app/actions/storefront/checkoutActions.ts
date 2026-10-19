@@ -647,9 +647,9 @@ export async function getLatestCustomerOrderAction(): Promise<PlacedOrder | null
       deliveryMethod: {
         id: "standard",
         label: "Standard Delivery",
-        description: "2-3 business days inside Dhaka",
+        description: "ঠিকানায় ডেলিভারি",
         fee: Number(dbOrder.shippingTotal || 0),
-        etaDays: "2-3 days",
+        etaDays: "",
       },
       paymentMethod: {
         id: "cod",
