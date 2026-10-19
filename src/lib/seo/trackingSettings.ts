@@ -39,10 +39,10 @@ export interface SeoAndTrackingConfig {
 }
 
 export const DEFAULT_SEO_TRACKING_CONFIG: SeoAndTrackingConfig = {
-  siteTitle: "Priyo Shop | Grow, Sell & Earn Without Inventory",
+  siteTitle: "প্রিয় শপ | Priyo Shop — সাশ্রয়ী শাল",
   metaDescription:
-    "Start your online reselling business with Priyo Shop. Thousands of products, fast delivery, high profit, and 100% trusted support across Bangladesh.",
-  metaKeywords: "reseller, ecommerce, bangladesh, online shop, priyo shop",
+    "মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল। কাশ্মিরি শাল, উল ও শীতের শাল এবং ৫০০ টাকার নিচের সংগ্রহ। Affordable shawls in Bangladesh.",
+  metaKeywords: "শাল, কাশ্মিরি শাল, শীতের শাল, প্রিয় শপ, Priyo Shop, shawl, Bangladesh",
   canonicalUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://priyo-shop.xyz",
   robotsIndexing: "index_follow",
 

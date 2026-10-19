@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Priyo Shop — Grow, Sell & Earn Without Inventory";
+export const alt = "Priyo Shop — affordable shawls for women and men";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// The default OG font has no Bengali glyphs, so this share image uses Latin text only.
 export default function OpengraphImage() {
   return new ImageResponse(
     (
@@ -15,29 +16,26 @@ export default function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #ffffff 0%, #fff7ed 100%)",
+          background: "linear-gradient(135deg, #fdf8f1 0%, #fdf0f4 100%)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "baseline", fontSize: 104, fontWeight: 800 }}>
-          <span style={{ color: "#14181f" }}>PRIYO SHOP</span>
-          <span style={{ color: "#d9600f" }}>.BD</span>
-        </div>
-        <div style={{ marginTop: 20, fontSize: 34, color: "#4b5563", display: "flex" }}>
-          Grow • Sell • Earn — Zero-Investment Reselling
+        <div style={{ display: "flex", fontSize: 112, fontWeight: 800, color: "#a61e4d" }}>PRIYO SHOP</div>
+        <div style={{ marginTop: 20, fontSize: 36, color: "#2b2b30", display: "flex" }}>
+          Affordable shawls for women and men
         </div>
         <div
           style={{
             marginTop: 44,
             padding: "14px 36px",
             borderRadius: 999,
-            background: "#d9600f",
+            background: "#a61e4d",
             color: "#ffffff",
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: 600,
             display: "flex",
           }}
         >
-          Bangladesh&apos;s Reseller Marketplace
+          priyo-shop.xyz
         </div>
       </div>
     ),

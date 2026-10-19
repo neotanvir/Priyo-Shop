@@ -9,7 +9,7 @@ export default async function AdminCustomersPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <AdminPageHeader title="Users" description="Manage customer and reseller accounts." />
+      <AdminPageHeader title="Users" description="Manage customer and staff accounts." />
       <UsersManager initialUsers={result.users} />
     </div>
   );

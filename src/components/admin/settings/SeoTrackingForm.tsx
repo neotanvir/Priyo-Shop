@@ -53,7 +53,7 @@ export default function SeoTrackingForm({ initialConfig, initialUpdatedAt }: Seo
           label="Site Title"
           value={config.siteTitle}
           onChange={(val) => patchConfig({ siteTitle: val })}
-          placeholder="e.g. Priyo Shop | Grow, Sell & Earn Without Inventory"
+          placeholder="e.g. প্রিয় শপ | Priyo Shop — সাশ্রয়ী শাল"
         />
         <TextareaField
           label="Meta Description"
@@ -65,7 +65,7 @@ export default function SeoTrackingForm({ initialConfig, initialUpdatedAt }: Seo
           label="Meta Keywords (comma-separated)"
           value={config.metaKeywords}
           onChange={(val) => patchConfig({ metaKeywords: val })}
-          placeholder="e.g. reseller, ecommerce, bangladesh, online shop"
+          placeholder="e.g. শাল, শীতের শাল, Priyo Shop"
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

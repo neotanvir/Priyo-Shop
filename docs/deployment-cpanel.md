@@ -53,13 +53,19 @@ Use a throw-away database, never the production one and never a Bitoron database
 4. In the app's virtual-environment shell (the command shown at the top of the Node.js App page):
    ```bash
    cd <application root>
-   npm ci
+   npm ci --include=dev        # cPanel's npm omits devDependencies by default; the build needs them
    npm run check:env
    npx prisma migrate deploy
    SEED_ADMIN_EMAIL="<your email>" SEED_ADMIN_PASSWORD="<strong password>" npm run db:seed
-   npm run build
+   NEXT_BUILD_CPUS=1 RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2 npm run build
    ```
-   (`npm ci` runs `prisma generate` via `postinstall`. The `argon2` package is native; if its install fails for lack of build tools, report it.)
+   (`npm ci` runs `prisma generate` via `postinstall`.)
+
+   **Verified on the target server (CloudLinux, Node 22.23.3, MariaDB 11.4):** a plain `npm run build`
+   fails there with Turbopack "thread pool" and `spawn … EAGAIN` errors because the account's thread/process
+   limits are far below the visible CPU count. The three variables above fix it (build ≈ 1 min).
+   Also set the database default charset once: `ALTER DATABASE <db> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
+   (the tables themselves are created as utf8mb4 by the migration).
 5. Press **Restart** in the Node.js App page.
 6. Smoke test: `https://priyo-shop.xyz/api/version` returns `{"status":"online",…}`, then the homepage, `/products`, a COD order, `/admin`.
 

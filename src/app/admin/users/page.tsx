@@ -34,7 +34,7 @@ export default async function AdminUsersPage() {
     <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Users"
-        description="Every account on the platform — customers, resellers, and staff."
+        description="Every account on the platform — customers and staff."
       />
       <AdminUsersPortal
         initialUsers={result.users}
