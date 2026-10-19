@@ -1,31 +1,78 @@
-# cPanel deployment checklist (not yet executed)
+# cPanel deployment (Node.js 22, Passenger)
 
-Nothing in this repository has been deployed. The cPanel environment has not been
-inspected — the items below are what must be confirmed or created by the owner.
+Nothing has been deployed and no migration has been run against any cPanel
+database. This is the procedure to follow, in order. Do not skip step 1.
 
-## Facts needed from cPanel
+## Files that make this work
 
-- [ ] **Node.js version** offered by *Setup Node.js App* — Next.js 15 needs Node ≥ 18.18; 20 or 22 recommended.
-- [ ] **Application runner** — CloudLinux/Passenger "Setup Node.js App" (expected). Confirm a startup file can be set.
-- [ ] **MySQL / MariaDB version** — 8.0+ / 10.6+ with utf8mb4.
-- [ ] **Remote MySQL** — if building or migrating from outside cPanel, the client IP must be allow-listed.
-- [ ] **SSH or Terminal access** — needed for `npm ci`, `prisma migrate deploy`, `db:seed`.
-- [ ] **Resource limits** (memory / processes) — `next build` is memory-hungry; if it fails on the server, build elsewhere and upload.
-- [ ] **Domain** — `priyo-shop.xyz` pointed at the hosting, AutoSSL issued, application URL mapped to the Node app.
-- [ ] **Email** — mailboxes (e.g. `noreply@`) and SMTP credentials for transactional mail.
+| File | Purpose |
+| --- | --- |
+| `server.js` | Passenger startup file. Boots the production Next.js build and listens on `PORT`. |
+| `scripts/check-env.mjs` (`npm run check:env`) | Fails fast if `DATABASE_URL` is not `mysql://`, secrets are short, or URLs are not `https://`. Never prints secrets. |
+| `prisma/migrations/20261020000000_init/` | MySQL baseline migration (DDL only). |
+| `prisma/seed.ts` (`npm run db:seed`) | Roles, 2 categories, labelled demo products, optional admin. |
+| `.env.example` | Variable template. The real `.env` is never committed. |
 
-## Steps (when approved)
+## 1. Test the migration and seed safely first (before touching the real database)
 
-1. Create an **empty** database and a dedicated user in *MySQL® Databases*; grant ALL on that database only.
-2. Create the Node.js app: application root = repo checkout, application URL = `priyo-shop.xyz`, Node version per above.
-3. Set environment variables (see `.env.example`): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, SMTP, optional Cloudinary.
-4. `npm ci && npx prisma migrate deploy && npm run build`.
-5. Start via Passenger. `next.config.ts` uses `output: "standalone"`; the entry is `.next/standalone/server.js`
-   (copy `public/` and `.next/static/` next to it) or a small `server.js` wrapper that runs `next start`.
-6. `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed` to create roles, categories, demo products and the first admin.
-7. Smoke test: homepage, `/products`, filters, add to cart, COD checkout, admin login, product edit.
+Use a throw-away database, never the production one and never a Bitoron database:
+
+1. In cPanel → MySQL® Databases create `<account>_priyo_test` and a separate user with access to that database only.
+2. On the server (or any machine with MySQL 8 / MariaDB 10.6+), set `DATABASE_URL` to the test database and run:
+   ```bash
+   npx prisma migrate deploy      # should create 38 tables, no errors
+   npm run db:seed                # should print "Seed complete"
+   npm run db:seed                # run twice: must be idempotent
+   ```
+3. Confirm with phpMyAdmin: tables exist, `Category` has 2 rows, `Product` has 10 demo rows, `Inventory` rows exist.
+4. Start the app against the test database and exercise: `/products` (filters: colour, price, in-stock; sort), `/collections/under-500`, add to cart, a cash-on-delivery checkout (this runs the raw inventory `UPDATE` and the transaction), admin login, edit a product.
+5. Only when all of that passes, drop the test database and repeat steps 3–6 below for the real one.
+
+## 2. Collect from cPanel
+
+- [ ] Node.js 22.x available in *Setup Node.js App* (the plan assumes 22.23.3).
+- [ ] MySQL ≥ 8.0 / MariaDB ≥ 10.6; database host (usually `localhost`), name, user.
+- [ ] SSH / Terminal access, or the app's "Run NPM Install" button plus a way to run `npx prisma …`.
+- [ ] Memory limit sufficient for `next build` (≈1 GB). If the build is killed, build on another Linux machine and upload `.next/` plus `node_modules`.
+- [ ] `priyo-shop.xyz` DNS pointed at the host; AutoSSL certificate issued.
+- [ ] SMTP mailbox credentials (optional but recommended: password reset, order mail).
+
+## 3. Deploy
+
+1. Get the code onto the server (git clone of `neotanvir/Priyo-Shop` `main`, or upload a zip). Keep it **outside** `public_html`.
+2. *Setup Node.js App* → Create Application:
+   - Node.js version: 22.x
+   - Application mode: Production
+   - Application root: the folder from step 1
+   - Application URL: `priyo-shop.xyz`
+   - Application startup file: `server.js`
+3. Add environment variables in the same screen (names only here — never commit values):
+   `DATABASE_URL`, `BETTER_AUTH_SECRET` (`openssl rand -hex 32`), `BETTER_AUTH_URL=https://priyo-shop.xyz`,
+   `NEXT_PUBLIC_SITE_URL=https://priyo-shop.xyz`, `NODE_ENV=production`, and optionally `SMTP_*`, `CLOUDINARY_*`.
+   `NEXT_PUBLIC_SITE_URL` must be set **before** the build.
+4. In the app's virtual-environment shell (the command shown at the top of the Node.js App page):
+   ```bash
+   cd <application root>
+   npm ci
+   npm run check:env
+   npx prisma migrate deploy
+   SEED_ADMIN_EMAIL="<your email>" SEED_ADMIN_PASSWORD="<strong password>" npm run db:seed
+   npm run build
+   ```
+   (`npm ci` runs `prisma generate` via `postinstall`. The `argon2` package is native; if its install fails for lack of build tools, report it.)
+5. Press **Restart** in the Node.js App page.
+6. Smoke test: `https://priyo-shop.xyz/api/version` returns `{"status":"online",…}`, then the homepage, `/products`, a COD order, `/admin`.
+
+Updating later: pull the new code, `npm ci`, `npx prisma migrate deploy` (only if migrations changed), `npm run build`, Restart.
+
+## Before announcing the shop
+
+- [ ] Admin → Settings → Delivery: save the real delivery charges (the `/delivery` page shows none until you do; checkout otherwise uses fallback values).
+- [ ] Admin → Settings → Contact: confirm phone, email, address (defaults are the owner-provided Facebook-page details).
+- [ ] Remove or keep the 10 demo products (labelled "ডেমো") and add real products with real photos.
+- [ ] Review Terms, Privacy and Returns wording.
+- [ ] Create the `noreply@` / `info@` mailboxes or point SMTP at an existing one.
 
 ## Backups
 
-The Bitoron backup/restore subsystem was PostgreSQL-specific (`pg_dump`) and was
-removed. Use cPanel *Backup* / scheduled `mysqldump` until a MySQL-native routine is added.
+The Bitoron backup subsystem (PostgreSQL `pg_dump`) was removed. Use cPanel *Backup* and/or a scheduled `mysqldump` job until a MySQL-native routine is added.

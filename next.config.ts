@@ -5,9 +5,11 @@ const appVersion = getAppVersion();
 const buildCommit = getBuildCommit();
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   skipTrailingSlashRedirect: true,
-  // Compression is delegated to the LiteSpeed/HCDN layer. Next's own
+  // Compression is delegated to the web server in front of Node (LiteSpeed or
+  // Apache on cPanel). VERIFY after deploy that HTML responses carry a
+  // `content-encoding` header; if they do not, set `compress: true` here or
+  // enable mod_deflate/Brotli for the domain. Rationale: Next's own
   // compress:true streams the SSR response with per-write Z_SYNC_FLUSH, which
   // inflates gzip ~2.5x (86 KB vs 33.7 KB measured on the real homepage) —
   // and the proxy then re-compresses that damaged gzip stream to an even

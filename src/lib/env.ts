@@ -5,7 +5,6 @@
 
 export interface EnvConfig {
   DATABASE_URL: string;
-  DIRECT_URL: string;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   NODE_ENV: "development" | "production" | "test";
@@ -28,7 +27,6 @@ export function validateEnv(): EnvConfig {
 
   return {
     DATABASE_URL: getEnvVar("DATABASE_URL"),
-    DIRECT_URL: getEnvVar("DIRECT_URL", process.env.DATABASE_URL),
     BETTER_AUTH_SECRET: getEnvVar(
       "BETTER_AUTH_SECRET",
       isProd ? undefined : "priyo_dev_secret_key_change_in_production_32chars"

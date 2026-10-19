@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // CommonJS Passenger startup file for cPanel (not part of the app bundle).
+      "server.js",
       // Hostinger Web App deployment/runtime artifacts, not source.
       "nodejs/**",
       "public_html/**",
