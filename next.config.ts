@@ -6,6 +6,12 @@ const buildCommit = getBuildCommit();
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
+  // Shared hosting (CloudLinux/LVE) caps threads and processes far below the
+  // visible CPU count, so `next build` fails with "EAGAIN"/thread-pool errors.
+  // Set NEXT_BUILD_CPUS=1 (or 2) when building there; unset = Next.js default.
+  experimental: {
+    cpus: Number.parseInt(process.env.NEXT_BUILD_CPUS ?? "", 10) || undefined,
+  },
   // Compression is delegated to the web server in front of Node (LiteSpeed or
   // Apache on cPanel). VERIFY after deploy that HTML responses carry a
   // `content-encoding` header; if they do not, set `compress: true` here or
