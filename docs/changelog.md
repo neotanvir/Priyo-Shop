@@ -17,6 +17,8 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 - Non-functional Google/Facebook sign-in buttons (no OAuth was configured) from the login and register forms.
 
 ### Fixed
+- Order stock movements (placement, cancel/return restock, reopen re-deduct) are now recorded in the stock audit log (`InventoryLog`).
+- On phones the product page purchase bar no longer sits behind the bottom navigation, and its Buy button label is no longer truncated.
 - Admin order detail now shows the order line's real SKU and variant name instead of the internal product id.
 - Cart and checkout thumbnails now show the image of the selected variant, not always the first product image.
 - Order confirmation page showed Delivery ৳0 and the wrong total for guest orders; it now shows the delivery fee the customer was charged (regression test added).

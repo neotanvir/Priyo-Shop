@@ -111,7 +111,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   };
 
   return (
-    <div className="py-6 pb-20 sm:py-8 sm:pb-8">
+    <div className="py-6 pb-40 sm:py-8 sm:pb-8">
       {/* Structured data for search engines. */}
       <script
         type="application/ld+json"

@@ -12,6 +12,7 @@ import { dispatchOrderTimelineNotification } from "./OrderNotificationService";
 import { PrismaOrderRepository } from "@/lib/orders/PrismaOrderRepository";
 import { prisma } from "@/lib/prisma";
 import { VALID_ORDER_TRANSITIONS } from "@/lib/admin/orderLifecycle";
+import { STOCK_REASON, recordStockMovement } from "@/lib/inventory/stockLedger";
 
 const repository = new PrismaOrderRepository();
 
@@ -277,10 +278,17 @@ export class OrderService {
     for (const item of restockItems) {
       const variantId = item.variantId ?? primaryVariantByProduct.get(item.productId) ?? null;
       if (!variantId) continue;
-      await tx.inventory.updateMany({
+      const restocked = await tx.inventory.updateMany({
         where: { variantId },
         data: { quantity: { increment: item.quantity } },
       });
+      if (restocked.count > 0) {
+        await recordStockMovement(tx, variantId, {
+          quantityDelta: item.quantity,
+          reason: STOCK_REASON.ORDER_RESTOCK,
+          referenceId: orderId,
+        });
+      }
     }
   }
 
@@ -339,6 +347,12 @@ export class OrderService {
           `Cannot reopen order: insufficient stock available for "${item.productName}". Requested: ${item.quantity}.`,
         );
       }
+
+      await recordStockMovement(tx, item.targetVariantId, {
+        quantityDelta: -item.quantity,
+        reason: STOCK_REASON.ORDER_REOPENED,
+        referenceId: orderId,
+      });
     }
   }
 

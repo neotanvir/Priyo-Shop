@@ -53,7 +53,9 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden"
+      // Sits directly above the fixed mobile bottom navigation (3.5rem + safe area) so the two
+      // bars never overlap; both are visible below `sm`, the nav alone up to `lg`.
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-gray-100 bg-white/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden"
       role="region"
       aria-label="কেনার অপশন"
     >
@@ -90,14 +92,14 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
           <span className="truncate">কার্ট</span>
         </button>
 
-        {/* Buy Now — flexes, never overflows */}
+        {/* Buy Now — wider than Cart so the longer Bengali label is not truncated on narrow phones */}
         <button
           type="button"
           disabled={!product.inStock || busy}
           onClick={handleBuyNow}
-          className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary-600 px-2 text-sm font-bold text-white transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
+          className="flex h-12 min-w-0 flex-[1.5] items-center justify-center gap-1.5 rounded-full bg-primary-600 px-2 text-sm font-bold text-white transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
         >
-          <ShoppingBag className="size-5 shrink-0" aria-hidden="true" />
+          <ShoppingBag className="hidden size-5 shrink-0 min-[360px]:block" aria-hidden="true" />
           <span className="truncate">এখনই কিনুন</span>
         </button>
       </div>

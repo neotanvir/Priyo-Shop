@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/orders/orderNumber";
 import { COUPON_PER_USER_LIMIT_MESSAGE } from "@/lib/checkout/couponRules";
+import { STOCK_REASON, snapshotStock, writeStockLog, type StockSnapshot } from "@/lib/inventory/stockLedger";
 
 export interface CreateOrderItemInput {
   productId: string;
@@ -171,6 +172,9 @@ export class PrismaOrderRepository implements OrderRepository {
       // Atomic stock deduction with reserved-aware oversell protection (M1).
       // The conditional update requires (quantity - reserved) >= requested,
       // ensuring open order reservations are never consumed by racing buyers.
+      // Snapshots taken right after each deduction, logged once the order id exists.
+      const stockMovements: { snapshot: StockSnapshot; quantity: number }[] = [];
+
       for (const item of resolvedItems) {
         if (!item.variantId) continue;
 
@@ -186,9 +190,12 @@ export class PrismaOrderRepository implements OrderRepository {
             `Insufficient stock available for ${item.productName}. Requested: ${item.quantity}.`,
           );
         }
+
+        const snapshot = await snapshotStock(db, item.variantId);
+        if (snapshot) stockMovements.push({ snapshot, quantity: item.quantity });
       }
 
-      return db.order.create({
+      const createdOrder = await db.order.create({
         data: {
           orderNumber,
           idempotencyKey,
@@ -242,6 +249,18 @@ export class PrismaOrderRepository implements OrderRepository {
           payments: true,
         },
       });
+
+      // Stock audit trail (same transaction): one InventoryLog row per deducted line.
+      for (const movement of stockMovements) {
+        await writeStockLog(db, movement.snapshot, {
+          quantityDelta: -movement.quantity,
+          reason: STOCK_REASON.ORDER_PLACED,
+          referenceId: createdOrder.id,
+          actorId: userId ?? null,
+        });
+      }
+
+      return createdOrder;
     };
 
     const record = tx ? await run(tx) : await prisma.$transaction(run);
