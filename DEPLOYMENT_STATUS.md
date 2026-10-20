@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 08:00 UTC
+- **Last updated:** 2026-10-20 08:24 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -41,7 +41,14 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 - Path `D:Projectspriyo-shop`, branch `main`, HEAD equals `origin/main`, working tree clean, no stashes. Local code equals the latest application commit plus the status-file commits.
 - Node v24.18.0 (production uses 22.23.3), npm 11.16.0, Git 2.55. `node_modules` installed and Prisma client generated.
 - **No local MySQL/MariaDB** installed, nothing listening on port 3306, no Docker. **No local `.env`** (only `.env.example`).
-- **Blocker for running locally:** a local MySQL/MariaDB and a `.env` pointing at it. Proposed next steps (awaiting owner approval): install MariaDB, create an empty local database and user, create `.env`, `prisma migrate deploy`, `npm run db:seed`, `npm run dev`.
+- The audit blocker (no local MySQL/MariaDB, no `.env`) has since been resolved — see "Local setup result" below.
+
+### Local setup result (verified by Claude Code, 2026-10-20)
+- MariaDB 11.4.13 installed locally by the owner (same series as production); service running.
+- Empty database `priyo_local` and a dedicated local user created by the owner running a prepared SQL file; `.env` generated locally (gitignored; values never printed or committed).
+- `prisma migrate deploy`: applied `20261020000000_init` successfully. `npm run db:seed`: completed.
+- `npm run dev` runs at http://localhost:3000. Checked: `/`, `/products`, `/collections/under-500`, `/collections/new-arrivals`, `/contact`, `/api/version` all return 200; `/products` lists 10 demo products; `/admin` redirects to login (307). Not tested locally: checkout, admin sign-in, regression suite after this setup.
+- Local-only; production, its database and Bitoron were not touched. MariaDB currently listens on all interfaces locally (owner may restrict with `bind-address=127.0.0.1`).
 - The local database does not exist, so there is no local data to preserve; production data is not involved.
 
 ## Verified Results
@@ -136,6 +143,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 08:24 UTC** — Local development environment set up and verified (MariaDB 11.4.13, migrate, seed, dev server, key pages 200). No production change; incident still open.
 - **2026-10-20 08:00 UTC** — Incident recorded (500s, process limit 120/120, `cagefs_enter` errors, support ticket prepared). Read-only local audit completed. Nothing resolved; no production change.
 - **2026-10-19 21:20 UTC** — Status file created. Code state `dcb805a`. Live HTTPS checks pass; plain-HTTP 500 and SSH resets recorded as open items. Owner approval needed for the HTTPS redirect.
 - **2026-10-19 21:16 UTC** — Passenger restarted once (`tmp/restart.txt`). `https://priyo-shop.xyz` serves the storefront; compression `br`; TLS valid; 10 demo products read from the production database. Needed approval: given.
