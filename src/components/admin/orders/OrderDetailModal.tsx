@@ -10,6 +10,7 @@ import { formatTaka } from "@/lib/format";
 import { formatDate } from "@/lib/admin";
 import { COURIER_COMPANIES, humanizeOrderStatus } from "@/lib/admin";
 import { getMediaUrl } from "@/lib/media";
+import { orderItemSkuLabel } from "@/lib/admin/orderItemDisplay";
 import OrderTimelineView from "@/components/orders/OrderTimelineView";
 import OrderNoteThread from "@/components/orders/OrderNoteThread";
 import {
@@ -57,7 +58,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function OrderItemRow({ item }: { item: AdminOrder["items"][number] }) {
   const product = useProduct(item.productId ?? "");
   const image = product?.images[0] ? getMediaUrl(product.images[0]) : undefined;
-  const sku = product?.sku || item.productId || "—";
+  const sku = orderItemSkuLabel(item, product?.sku);
 
   return (
     <li className="flex items-center gap-3 py-3">
@@ -75,7 +76,9 @@ function OrderItemRow({ item }: { item: AdminOrder["items"][number] }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink-900">{item.name}</p>
-        <p className="text-xs text-ink-400">SKU: {sku}</p>
+        <p className="text-xs text-ink-400">
+          {item.variantName ? `${item.variantName} · ` : ""}SKU: {sku}
+        </p>
       </div>
       <div className="hidden text-right text-xs text-ink-500 sm:block">
         <p>{formatTaka(item.price)}</p>

@@ -22,6 +22,8 @@ export interface SelectedCartVariant {
   label?: string;
   /** Variant's own price, when it differs from the product-level price. */
   price?: number;
+  /** Variant's own image, so the cart thumbnail matches the chosen variant. */
+  image?: string;
 }
 
 /**
@@ -53,7 +55,7 @@ export function toCartProduct(
     brand: product.brand,
     price: effectivePrice,
     originalPrice: product.originalPrice,
-    image: product.images[0],
+    image: variant?.image?.trim() || product.images[0],
     tone: product.tone,
     inStock: product.inStock,
     variantId: variant?.id,

@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 08:51 UTC
+- **Last updated:** 2026-10-20 08:56 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -147,6 +147,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 08:56 UTC** — D2 (admin order line SKU/variant name) and D3 (cart image for chosen variant) fixed locally with regression tests and verified in the browser on `priyo_local`; `tsc`, lint and all regression suites pass. Not deployed; production untouched.
 - **2026-10-20 08:51 UTC** — D1 (confirmation page delivery fee/total) fixed locally with regression test and verified in the browser on `priyo_local`; `tsc`, lint and all regression suites pass. Not deployed; production untouched.
 - **2026-10-20 08:47 UTC** — Local browser checkout/COD test completed on `priyo_local`: order, stock and admin visibility verified; defects D1–D6 recorded (D1 blocks launch). No code change, no production change.
 - **2026-10-20 08:41 UTC** — Release checklist added (`docs/release-checklist.md`); local-first workflow adopted. Docs only; no production change.

@@ -79,6 +79,8 @@ export interface ResolvedVariantSelection {
   label: string;
   /** The variant's own price, when it differs from the product-level price. */
   price?: number;
+  /** The variant's own image, when it has one. */
+  image?: string;
 }
 
 /**
@@ -96,7 +98,12 @@ export function resolveSelectedVariant(
     const selectedId = selections[group.id] ?? group.options[0]?.id;
     const option = group.options.find((o) => o.id === selectedId);
     if (option?.variantId) {
-      return { id: option.variantId, label: option.label, price: option.price };
+      return {
+        id: option.variantId,
+        label: option.label,
+        price: option.price,
+        image: option.imageUrl?.trim() || undefined,
+      };
     }
   }
   return undefined;

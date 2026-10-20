@@ -155,6 +155,8 @@ export interface AdminOrderItem {
   productId: string | null;
   name: string;
   sku?: string | null;
+  /** Name of the purchased variant (e.g. "Navy Blue"), when the line has one. */
+  variantName?: string | null;
   quantity: number;
   price: number;
   discount: number;

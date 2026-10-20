@@ -73,11 +73,12 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 
 - **D1 (FIXED locally 2026-10-20, re-verified in browser):** the order confirmation page shows Delivery ৳0 and Total ৳640, but the order was stored and charged as shipping ৳70 and total ৳710 (admin and DB agree). The customer sees the wrong total. Reproduce: add navy `demo-winter-01` ×2, checkout, district Dhaka, city Dhaka City (North), COD, place order, compare the success page with the checkout summary. Likely cause: the success page uses the generic "Standard Delivery" method (fee 0) instead of `order.shippingTotal`.
   Fix: `createOrder()` now takes the delivery method the customer was charged (`src/lib/checkout/order.ts`, passed from `CheckoutClient.tsx`); regression test `src/lib/checkout/order.test.ts` (fails without the fix). Re-test: guest order `26102000002` (grey ×1, Dhaka City North, COD): confirmation page showed Delivery ৳70, Total ৳390, matching checkout and the DB (shipping 70, grand total 390); grey stock 25 → 24, navy unchanged at 16; 2 orders total, no server errors.
-- **D2:** admin order items show the product id as "SKU" instead of the variant SKU (`DEMO-WINTER-01-NAV`) and do not show the variant name.
-- **D3:** cart and checkout thumbnails show the grey image for the navy variant (cart stores the default variant image).
+- **D2 (FIXED locally, verified in browser):** admin order items showed the product id as "SKU" and no variant name. Now `toAdminOrderItem` / `orderItemSkuLabel` (`src/lib/admin/orderItemDisplay.ts`) use the SKU stored on the order line and the variant name; the admin modal shows e.g. "নেভি ব্লু · SKU: DEMO-WINTER-01-NAV". Test: `orderItemDisplay.test.ts`.
+- **D3 (FIXED locally, verified in browser):** cart/checkout thumbnails showed the grey image for the navy variant. `toCartProduct` now uses the selected variant's image (`SelectedCartVariant.image`, passed by `resolveSelectedVariant`). Test: `src/lib/cart/variantImage.test.ts` (fails without the fix).
 - **D4:** no `InventoryLog` row was written for the stock deduction (quantity changed, log empty). Confirm whether stock history is expected.
 - **D5:** English UI remains on the product page ("Buy Now", "Add to Cart", "Stock"), cart, checkout, order confirmation, login, and admin. Also login shows Google/Facebook buttons although no social login is configured (not tested).
 - **D6 (minor):** immediately after sign-in the `/login` page showed an empty body before the redirect; admin showed "Loading dashboard…" for several seconds under the dev server.
+- **D7 (minor, new):** the cart page briefly shows "Your cart is empty" before the client cart hydrates.
 - Test-only note: Address line 2 contained a duplicate of the address because of how the test typed the form; it is not an application defect.
 - Local test order `26102000001` and its stock change were left in the local database (not reset, per instructions).
 

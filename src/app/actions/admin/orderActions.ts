@@ -9,6 +9,7 @@ import type { AdminOrder, AdminOrderStatus } from "@/lib/admin/store";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { formatDate } from "@/lib/admin/format";
+import { toAdminOrderItem } from "@/lib/admin/orderItemDisplay";
 import { calculateDeliveryFee } from "@/lib/delivery/calculator";
 import { emailError, normalizePhone } from "@/lib/auth/validation";
 
@@ -50,15 +51,7 @@ function mapPrismaOrderToAdminOrder(
     address: addressStr,
     billingAddress: addressStr,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    items: (o.items || []).map((i: any) => ({
-      id: i.id,
-      productId: i.productId || null,
-      name: i.productName,
-      sku: i.sku || i.productId || null,
-      quantity: i.quantity,
-      price: Number(i.unitPrice),
-      discount: 0,
-    })),
+    items: (o.items || []).map((i: any) => toAdminOrderItem(i)),
     shippingCharge: Number(o.shippingTotal || 0),
     courier: latestTracking?.courierName ?? "",
     trackingNumber: latestTracking?.trackingNumber ?? undefined,
@@ -73,7 +66,7 @@ function mapPrismaOrderToAdminOrder(
 }
 
 const ORDER_INCLUDE = {
-  items: true,
+  items: { include: { variant: { select: { name: true } } } },
   user: { select: { id: true, name: true, email: true, phone: true } },
   shippingAddress: true,
   courierTrackings: { orderBy: { createdAt: "desc" as const }, take: 1 },

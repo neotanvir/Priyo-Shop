@@ -5,6 +5,8 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Fixed
+- Admin order detail now shows the order line's real SKU and variant name instead of the internal product id.
+- Cart and checkout thumbnails now show the image of the selected variant, not always the first product image.
 - Order confirmation page showed Delivery ৳0 and the wrong total for guest orders; it now shows the delivery fee the customer was charged (regression test added).
 
 ### Added
