@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 08:24 UTC
+- **Last updated:** 2026-10-20 08:41 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -17,6 +17,8 @@
 Previous milestone:
 
 **2026-10-19 21:16 UTC — Production restart and first live checks.** The Passenger app was restarted once and `https://priyo-shop.xyz` serves the Priyo Shop storefront from the production database.
+
+**Release checklist:** see [docs/release-checklist.md](docs/release-checklist.md) (prioritized features, tests, bugs, configuration, blockers). Local-first workflow: develop and test locally; deploy only after P0 items pass, the Hostever incident is resolved, a backup/rollback plan exists, and the owner approves.
 
 ## Incident: production failing and hosting resource limit (open, unresolved)
 
@@ -143,6 +145,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 08:41 UTC** — Release checklist added (`docs/release-checklist.md`); local-first workflow adopted. Docs only; no production change.
 - **2026-10-20 08:24 UTC** — Local development environment set up and verified (MariaDB 11.4.13, migrate, seed, dev server, key pages 200). No production change; incident still open.
 - **2026-10-20 08:00 UTC** — Incident recorded (500s, process limit 120/120, `cagefs_enter` errors, support ticket prepared). Read-only local audit completed. Nothing resolved; no production change.
 - **2026-10-19 21:20 UTC** — Status file created. Code state `dcb805a`. Live HTTPS checks pass; plain-HTTP 500 and SSH resets recorded as open items. Owner approval needed for the HTTPS redirect.
