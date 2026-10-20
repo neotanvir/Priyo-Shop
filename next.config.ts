@@ -5,6 +5,17 @@ const appVersion = getAppVersion();
 const buildCommit = getBuildCommit();
 
 const nextConfig: NextConfig = {
+  // Phase 1 deployment-artifact evaluation only. Off unless PRIYO_STANDALONE=1 is set
+  // (done by the CI workflow), so normal builds and the current host setup are unchanged.
+  // The include keeps the generated Prisma client and its query engine in the traced output.
+  ...(process.env.PRIYO_STANDALONE === "1"
+    ? {
+        output: "standalone" as const,
+        outputFileTracingIncludes: {
+          "/**": ["./node_modules/.prisma/client/**", "./node_modules/@prisma/client/**"],
+        },
+      }
+    : {}),
   skipTrailingSlashRedirect: true,
   // Shared hosting (CloudLinux/LVE) caps threads and processes far below the
   // visible CPU count, so `next build` fails with "EAGAIN"/thread-pool errors.

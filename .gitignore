@@ -70,3 +70,8 @@ scratch/
 backups/
 # ...but the backup scheduler/health API route SOURCE folder is code, not dumps.
 !src/app/api/internal/backups/
+
+# CI artifact evaluation output (Phase 1)
+/artifact/
+priyo-shop-*.tar.gz
+priyo-shop-*.tar.gz.sha256

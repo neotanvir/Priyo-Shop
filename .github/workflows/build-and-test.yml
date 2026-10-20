@@ -1,0 +1,125 @@
+name: Build and test
+
+# Phase 1 only: verify the code and prove a deployable artifact can be built and
+# started on Node 22 with the Prisma OpenSSL 1.1 engine the host reportedly uses.
+# This workflow NEVER deploys, uploads anything to the hosting account, runs
+# migrations, or uses a repository secret. All values below are fake CI placeholders.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      upload_artifact:
+        description: "Also upload the validated artifact to GitHub (7-day retention, uses Actions storage)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Placeholders so the build and tests never need real configuration.
+  DATABASE_URL: mysql://ci:ci@127.0.0.1:1/ci
+  BETTER_AUTH_SECRET: ci-only-placeholder-secret-0123456789abcdef
+  BETTER_AUTH_URL: https://ci.invalid
+  NEXT_PUBLIC_SITE_URL: https://ci.invalid
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Regression tests
+        run: npm run test:regression
+
+      - name: Production build (current configuration)
+        run: npm run build
+
+      # ---- artifact evaluation (does not change the application configuration) ----
+
+      - name: Generate Prisma client with the OpenSSL 1.1 engine target
+        run: node scripts/ci/prisma-generate-ci.mjs
+
+      - name: Standalone production build
+        env:
+          PRIYO_STANDALONE: "1"
+        run: npm run build
+
+      - name: Assemble artifact
+        run: node scripts/ci/assemble-artifact.mjs --out artifact
+
+      - name: Validate artifact on Node 22 with OpenSSL 1.1 (host target)
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${GITHUB_SHA::7}"
+          rm -rf /tmp/validate-11 && cp -r artifact/app /tmp/validate-11
+          docker run --rm --network none \
+            -v /tmp/validate-11:/app \
+            -v "$PWD/scripts/ci:/ci:ro" \
+            node:22-bullseye-slim \
+            node /ci/validate-artifact.mjs --dir /app \
+              --expect-engine libquery_engine-debian-openssl-1.1.x.so.node \
+              --expect-commit "$SHORT_SHA" \
+              --forbid-string "$BETTER_AUTH_SECRET"
+
+      - name: Validate artifact on Node 22 with OpenSSL 3 (control)
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${GITHUB_SHA::7}"
+          rm -rf /tmp/validate-30 && cp -r artifact/app /tmp/validate-30
+          docker run --rm --network none \
+            -v /tmp/validate-30:/app \
+            -v "$PWD/scripts/ci:/ci:ro" \
+            node:22-bookworm-slim \
+            node /ci/validate-artifact.mjs --dir /app \
+              --expect-engine libquery_engine-debian-openssl-3.0.x.so.node \
+              --expect-commit "$SHORT_SHA" \
+              --forbid-string "$BETTER_AUTH_SECRET"
+
+      - name: Package and checksum
+        run: |
+          set -euo pipefail
+          tar -C artifact -czf "priyo-shop-${GITHUB_SHA::7}.tar.gz" .
+          sha256sum "priyo-shop-${GITHUB_SHA::7}.tar.gz" | tee "priyo-shop-${GITHUB_SHA::7}.tar.gz.sha256"
+          ls -l "priyo-shop-${GITHUB_SHA::7}.tar.gz"
+          echo "files in artifact: $(find artifact/app -type f | wc -l)"
+          du -sh artifact/app
+
+      - name: Upload validated artifact (manual runs only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_artifact }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: priyo-shop-${{ github.sha }}
+          path: |
+            priyo-shop-*.tar.gz
+            priyo-shop-*.tar.gz.sha256
+          retention-days: 7
+          if-no-files-found: error
