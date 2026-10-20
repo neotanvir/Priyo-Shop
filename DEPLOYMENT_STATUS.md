@@ -1,9 +1,9 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 10:34 UTC
+- **Last updated:** 2026-10-20 11:52 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
-- **Latest pushed commit:** `c42b8452b55236905c0aa96ae05d4e007ed629de` (`origin/main`). **Production is still running the 2026-10-19 build of `dcb805a`** — none of the later commits has been deployed. Local, uncommitted: D7 and D9 fixes (see Milestone History).
+- **Latest pushed commit:** `a762bfe500df8511d3e0d8b435cd700718923a28` (`origin/main`; GitHub Actions run #2 succeeded on it). **Production is still running the 2026-10-19 build of `dcb805a`** — none of the later commits has been deployed.
 - **Status file commit:** the commit that last touched this file (`git log -1 -- DEPLOYMENT_STATUS.md`); a file cannot contain its own commit SHA
 - **Overall status:** In progress — **production site currently failing (HTTP 500 on database-dependent pages); hosting-side resource limit under investigation; not resolved**
 - **Production app restarted:** Yes — once, by touching `tmp/restart.txt` at 2026-10-19 21:16 UTC (03:16 server time, UTC+6)
@@ -58,6 +58,45 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 - `npm run dev` ran at http://localhost:3000 (stopped on 2026-10-20 for the production build test). Checked at setup: key routes 200, `/products` lists 10 demo products, `/admin` redirects to login. Checkout, admin sign-in and the regression suite were tested afterwards — see the checklist and Milestone History.
 - Local-only; production, its database and Bitoron were not touched. MariaDB currently listens on all interfaces locally (owner may restrict with `bind-address=127.0.0.1`).
 - Local test data now exists and is preserved: 5 test COD orders, the `TEST Customer` account, stock changes (grey 23, navy 14). Production data is not involved.
+
+## CI Phase 1: CI build and artifact validation (GitHub Actions, 2026-10-20)
+
+Workflow `.github/workflows/build-and-test.yml` (commit `defb0db`, fixed in `a762bfe`). It type-checks, lints, runs the regression suite, builds twice (current configuration, then standalone with the Prisma `debian-openssl-1.1.x` engine target), assembles an artifact and validates it in Node 22 containers. **It deploys nothing, uses no repository secrets, and uploads nothing to the hosting account.**
+
+**Evidence source:** the step statuses below were seen by Claude Code in a screenshot of the run page. The log figures (test count, file count, sizes, SHA-256, `argon2` detail) were read from the private Actions log by the owner and supplied to Claude Code; Claude Code could not open the private run page itself and has not inspected the raw logs.
+
+### Verified (GitHub Actions run #2)
+| Item | Result |
+| --- | --- |
+| Successful commit | `a762bfe500df8511d3e0d8b435cd700718923a28` |
+| Run | https://github.com/neotanvir/Priyo-Shop/actions/runs/39416933558 (job `verify-and-package`, 2m 58s) |
+| Install, type check, lint, regression tests | succeeded |
+| Regression log (owner-supplied) | 311 `PASS` lines and `ALL REGRESSION SUITES EXECUTED WITH 100% SUCCESS` (the step took ~1 s, so the log line is the evidence, not the duration) |
+| Production build (current configuration) and standalone build | both succeeded |
+| Prisma generation with the OpenSSL 1.1 target | succeeded |
+| Artifact (owner-supplied) | 2,930 files, about 193 MB uncompressed |
+| Compressed archive (owner-supplied) | 65,153,196 bytes; SHA-256 `764d2115ec52d540e3159cfab46ef85e3dbd52d74b9957ca102483e3a2267cdf` |
+| Upload step | skipped (manual runs only); **no artifact was transferred to the hosting account** |
+| Validation in `node:22-bullseye-slim` (OpenSSL 1.1) (owner-supplied) | server started and `/api/version` checks passed; Prisma engine loaded and reached the connection stage against the intentionally unreachable database |
+| Validation in `node:22-bookworm-slim` (OpenSSL 3) (owner-supplied) | the same checks passed |
+| `argon2` (owner-supplied) | **failed to load in the OpenSSL 1.1 container: `GLIBC_2.34` not available**; the application fell back to `bcryptjs`. It loaded in the OpenSSL 3 container. |
+
+First run #1 (commit `defb0db`) failed: the CI Prisma script wrote its temporary schema to the OS temp directory, so Prisma inferred `/` as the project root and tried `npm i prisma@6.19.3 -D`. Fixed in `a762bfe` (schema copy inside the repository, installed CLI run directly from the repo root).
+
+Measured locally for comparison (Windows, isolated copy): standalone output 2,833 files, 165.8 MB versus about 31,400 files and 851 MB for a full `node_modules`.
+
+### Not proven (assumptions and open questions)
+- **Hostever compatibility is NOT proven.** The validation images are stand-ins: `bullseye` (glibc 2.31, OpenSSL 1.1.1) was chosen because the host's `stderr.log` showed Prisma loading the `debian-openssl-1.1.x` engine. The host's real OS, glibc and libssl versions are unknown. Since `argon2` already fails on glibc < 2.34 in the bullseye image, it should be assumed unavailable on the host until Hostever states its glibc version.
+- Whether the host allows the transfer methods, `.cpanel.yml` hooks, outbound HTTPS, a staging app and database, and how `lsnode` restarts. Nothing in Phase 1 touched the host.
+- The standalone server has no `.env` loading and honours the machine `HOSTNAME`; a start wrapper is required on the host (design only, not built).
+- GitHub's runner warns that `actions/checkout@v4` and `actions/setup-node@v4` run on Node 20 (a deprecation notice, not a failure); actions are pinned by tag, not by commit SHA.
+
+### Authentication fallback audit (read-only, no code changed)
+- Live login, registration, password reset and change-password go through Better Auth, which hashes with `node:crypto` scrypt (`@better-auth/utils/password`; stored in `Account.password`). `betterAuth.ts` sets no custom hasher and `prisma/seed.ts` uses the same hasher. These flows do **not** depend on `argon2` or `bcryptjs`.
+- `src/lib/auth/passwords.ts` (argon2id with a `bcryptjs` cost-12 fallback) is used only by `AuthService.registerUser`, which is called only from `auth.test.ts`; the application's runtime use of `AuthService` is `suspendUser`, which hashes nothing. It writes `User.passwordHash`, a column Better Auth does not read at sign-in.
+- Measured locally: a `bcryptjs` hash verifies correctly (correct true, wrong false, ~335 ms at cost 12 on a developer PC); an `$argon2id` hash handed to the `bcryptjs` path returns `false` (silent, no error); `passwords.ts` routes non-argon2 hashes to `bcryptjs` even when `argon2` is loaded.
+- Conclusion: the fallback is expected to run on any Node host (pure JavaScript), and no live flow changes when `argon2` is unavailable. The latent risk is mixed hashes: an argon2 hash created on one machine cannot be verified on a host without `argon2`. Unverified: that the production `User.passwordHash` column is empty (production data was not inspected).
+- Existing coverage: `auth.test.ts` round-trips `passwords.ts` only in an environment where `argon2` loads; nothing tests the fallback path, cross-hash behaviour, or a Better Auth hash round-trip inside the artifact containers. Recommended tests first (no code change yet): fallback-only round trip, argon2-hash-without-module returns false, a guard that live auth code does not import `passwords.ts`, and a DB-free Better Auth hash/verify check added to the artifact validator.
 
 ## Verified Results
 
@@ -152,6 +191,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 11:52 UTC** — CI Phase 1 verified: GitHub Actions run #2 on `a762bfe` succeeded (https://github.com/neotanvir/Priyo-Shop/actions/runs/39416933558); standalone artifact 2,930 files / ~193 MB, archive 65,153,196 bytes, validated on Node 22 with OpenSSL 1.1 and OpenSSL 3 (figures owner-supplied from the log). `argon2` does not load on glibc < 2.34; the app falls back to `bcryptjs`; read-only audit shows live authentication does not depend on it. Hostever compatibility not proven. Nothing deployed or uploaded to the host; production unchanged. Documentation changes proposed, awaiting owner approval to commit.
 - **2026-10-20 10:34 UTC** — Stabilisation and verification pass (local only, `priyo_local`). Git: `main` = `origin/main` = `c42b845`, clean at start, only `origin` has an enabled push URL (`bitoron-upstream` push is disabled), 0 stashes — every earlier change was already pushed. Checks: `tsc` exit 0, lint clean, regression 311 PASS / 0 failures, Bengali guard proven to catch a reintroduced English label. Fixed locally and left **uncommitted**: D7 (cart skeleton until hydration) and D9 (honest resend-verification action). Local production build (exit 0, 1m19s) and `next start` verified: 24 public routes 200, COD order `26102000005` (৳390, stock 24→23, stock-ledger row), admin sign-in, cart, mobile bar at 375/320px. Dev and production servers stopped afterwards. Existing local test orders, `TEST Customer` and stock preserved. Nothing pushed or deployed; production untouched; Hostever incident unresolved.
 - **2026-10-20 10:07 UTC** — D8 (mobile purchase bar hidden behind bottom nav) and D4 (no stock log for order stock changes) fixed locally and verified on `priyo_local` / in the browser; D4 has regression tests. `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched. Local test order `26102000004` was cancelled and reopened during verification and is now an active test order.
 - **2026-10-20 09:58 UTC** — Bengali translation Stage 4: regression guard (`bengaliUiGuard.test.ts`) added; it passes on the current tree and was shown to fail when an English label is reintroduced; one leftover English string in `ShareActions.tsx` fixed. `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.

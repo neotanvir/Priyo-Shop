@@ -10,7 +10,7 @@ Status key (evidence required for DONE — nothing is marked done without it):
 - **BLOCKED** — cannot proceed until something outside the code changes (hosting, owner decision)
 - **UNVERIFIED** — believed true or planned, but not checked
 
-Last reviewed: 2026-10-20 10:34 UTC, repository at `c42b845` plus uncommitted local changes (D7/D9 fixes, see "Local production build and start"). **Deployment is not authorised and is blocked; production is unchanged by this work.**
+Last reviewed: 2026-10-20 11:52 UTC, repository at `a762bfe` (CI Phase 1 recorded below). **Deployment is not authorised and is blocked; production is unchanged.**
 
 ## Baseline (verified locally 2026-10-20)
 
@@ -50,7 +50,10 @@ Last reviewed: 2026-10-20 10:34 UTC, repository at `c42b845` plus uncommitted lo
 - **DONE** 13. Local production build and start (see Baseline and "Local production build and start").
 - **UNVERIFIED** 14. Performance (Lighthouse), accessibility audit, keyboard navigation, slow-network behaviour: not run.
 - **PARTIAL** 15. Security headers: production-mode responses carry **no** security headers (no HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy or CSP; `X-Powered-By: Next.js` is sent). Rate limiting exists for auth and checkout lookups (tests pass) but its production configuration is unverified; admin role review not done.
-- **UNVERIFIED** 16. Node 22 locally: local is v24.18.0, production is 22.23.3; the build/start was tested on v24 only.
+- **PARTIAL** 16. Node 22: GitHub Actions builds and validates the artifact on Node 22 (run #2); local development is still v24.18.0 and the real host's Node 22.23.3 has not been tested against the artifact.
+- **UNVERIFIED** 18. Artifact compatibility with the Hostever host (glibc, OpenSSL/libssl, `lsnode`, process limits, `argon2` prebuild needing GLIBC_2.34): not tested; depends on Hostever's answers.
+- **PARTIAL** 19. Deployment pipeline: Phase 1 (build, test, validate in CI) done; Phase 2 (staging transfer/activation), the health/rollback mechanics and the production path are not started and need owner approval.
+- **UNVERIFIED** 20. Authentication fallback tests: no tests cover `bcryptjs`-only operation or cross-hash behaviour (see the Phase 1 audit); proposed, not written.
 - **UNVERIFIED** 17. Local MariaDB listens on all interfaces (`0.0.0.0:3306`); `bind-address=127.0.0.1` not applied (owner action).
 
 ## Checkout test results (local, 2026-10-20)
@@ -106,6 +109,45 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 | Response headers | `X-Priyo-Commit: c42b845`; no `content-encoding` (`compress:false` by design — compression is expected from the web-server layer; not verifiable locally); no security headers (see item 15) |
 | Not covered | `server.js`/LiteSpeed `lsnode` startup path (tested with `next start`, not the production wrapper), Node 22, Hostever limits, sustained load |
 
+## Phase 1: CI build and artifact validation (GitHub Actions, 2026-10-20)
+
+Workflow `.github/workflows/build-and-test.yml` (commit `defb0db`, fixed in `a762bfe`). It type-checks, lints, runs the regression suite, builds twice (current configuration, then standalone with the Prisma `debian-openssl-1.1.x` engine target), assembles an artifact and validates it in Node 22 containers. **It deploys nothing, uses no repository secrets, and uploads nothing to the hosting account.**
+
+**Evidence source:** the step statuses below were seen by Claude Code in a screenshot of the run page. The log figures (test count, file count, sizes, SHA-256, `argon2` detail) were read from the private Actions log by the owner and supplied to Claude Code; Claude Code could not open the private run page itself and has not inspected the raw logs.
+
+### Verified (GitHub Actions run #2)
+| Item | Result |
+| --- | --- |
+| Successful commit | `a762bfe500df8511d3e0d8b435cd700718923a28` |
+| Run | https://github.com/neotanvir/Priyo-Shop/actions/runs/39416933558 (job `verify-and-package`, 2m 58s) |
+| Install, type check, lint, regression tests | succeeded |
+| Regression log (owner-supplied) | 311 `PASS` lines and `ALL REGRESSION SUITES EXECUTED WITH 100% SUCCESS` (the step took ~1 s, so the log line is the evidence, not the duration) |
+| Production build (current configuration) and standalone build | both succeeded |
+| Prisma generation with the OpenSSL 1.1 target | succeeded |
+| Artifact (owner-supplied) | 2,930 files, about 193 MB uncompressed |
+| Compressed archive (owner-supplied) | 65,153,196 bytes; SHA-256 `764d2115ec52d540e3159cfab46ef85e3dbd52d74b9957ca102483e3a2267cdf` |
+| Upload step | skipped (manual runs only); **no artifact was transferred to the hosting account** |
+| Validation in `node:22-bullseye-slim` (OpenSSL 1.1) (owner-supplied) | server started and `/api/version` checks passed; Prisma engine loaded and reached the connection stage against the intentionally unreachable database |
+| Validation in `node:22-bookworm-slim` (OpenSSL 3) (owner-supplied) | the same checks passed |
+| `argon2` (owner-supplied) | **failed to load in the OpenSSL 1.1 container: `GLIBC_2.34` not available**; the application fell back to `bcryptjs`. It loaded in the OpenSSL 3 container. |
+
+First run #1 (commit `defb0db`) failed: the CI Prisma script wrote its temporary schema to the OS temp directory, so Prisma inferred `/` as the project root and tried `npm i prisma@6.19.3 -D`. Fixed in `a762bfe` (schema copy inside the repository, installed CLI run directly from the repo root).
+
+Measured locally for comparison (Windows, isolated copy): standalone output 2,833 files, 165.8 MB versus about 31,400 files and 851 MB for a full `node_modules`.
+
+### Not proven (assumptions and open questions)
+- **Hostever compatibility is NOT proven.** The validation images are stand-ins: `bullseye` (glibc 2.31, OpenSSL 1.1.1) was chosen because the host's `stderr.log` showed Prisma loading the `debian-openssl-1.1.x` engine. The host's real OS, glibc and libssl versions are unknown. Since `argon2` already fails on glibc < 2.34 in the bullseye image, it should be assumed unavailable on the host until Hostever states its glibc version.
+- Whether the host allows the transfer methods, `.cpanel.yml` hooks, outbound HTTPS, a staging app and database, and how `lsnode` restarts. Nothing in Phase 1 touched the host.
+- The standalone server has no `.env` loading and honours the machine `HOSTNAME`; a start wrapper is required on the host (design only, not built).
+- GitHub's runner warns that `actions/checkout@v4` and `actions/setup-node@v4` run on Node 20 (a deprecation notice, not a failure); actions are pinned by tag, not by commit SHA.
+
+### Authentication fallback audit (read-only, no code changed)
+- Live login, registration, password reset and change-password go through Better Auth, which hashes with `node:crypto` scrypt (`@better-auth/utils/password`; stored in `Account.password`). `betterAuth.ts` sets no custom hasher and `prisma/seed.ts` uses the same hasher. These flows do **not** depend on `argon2` or `bcryptjs`.
+- `src/lib/auth/passwords.ts` (argon2id with a `bcryptjs` cost-12 fallback) is used only by `AuthService.registerUser`, which is called only from `auth.test.ts`; the application's runtime use of `AuthService` is `suspendUser`, which hashes nothing. It writes `User.passwordHash`, a column Better Auth does not read at sign-in.
+- Measured locally: a `bcryptjs` hash verifies correctly (correct true, wrong false, ~335 ms at cost 12 on a developer PC); an `$argon2id` hash handed to the `bcryptjs` path returns `false` (silent, no error); `passwords.ts` routes non-argon2 hashes to `bcryptjs` even when `argon2` is loaded.
+- Conclusion: the fallback is expected to run on any Node host (pure JavaScript), and no live flow changes when `argon2` is unavailable. The latent risk is mixed hashes: an argon2 hash created on one machine cannot be verified on a host without `argon2`. Unverified: that the production `User.passwordHash` column is empty (production data was not inspected).
+- Existing coverage: `auth.test.ts` round-trips `passwords.ts` only in an environment where `argon2` loads; nothing tests the fallback path, cross-hash behaviour, or a Better Auth hash round-trip inside the artifact containers. Recommended tests first (no code change yet): fallback-only round trip, argon2-hash-without-module returns false, a guard that live auth code does not import `passwords.ts`, and a DB-free Better Auth hash/verify check added to the artifact validator.
+
 ## Known risks
 
 - Production runs under LiteSpeed `lsnode`, not Passenger; restart behaviour must be confirmed with Hostever
@@ -121,4 +163,4 @@ Production and local `.env` files are separate; production secrets never live in
 ## Bugs / issues log
 
 - Production returned 500 on database-backed pages at the last check (Prisma P1001 and engine panics); not resolved; Hostever's terminal-inspection reply is a support response, not a fix. See `DEPLOYMENT_STATUS.md`.
-- D7/D9 fixes and this documentation are uncommitted at the time of writing.
+- `argon2` needs glibc ≥ 2.34 (fails in the Debian bullseye validation image); the host's glibc is unknown.
