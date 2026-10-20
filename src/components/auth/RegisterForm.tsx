@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import AuthForm from "@/components/auth/AuthForm";
 import PasswordField from "@/components/auth/PasswordField";
-import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 import TextField from "@/components/ui/TextField";
 import {
   hasNoErrors,
@@ -66,26 +65,25 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="Create Account"
+      submitLabel="অ্যাকাউন্ট তৈরি করুন"
       loading={loading}
       error={formError}
       footer={
         <div className="flex flex-col gap-4">
-          <SocialLoginButtons />
           <p className="text-center text-sm text-ink-500">
-            Already have an account?{" "}
+            আগে থেকেই অ্যাকাউন্ট আছে?{" "}
             <Link
               href={withRedirect("/login", redirectTo)}
               className="font-semibold text-primary-600 hover:text-primary-700"
             >
-              Log in
+              লগ ইন
             </Link>
           </p>
         </div>
       }
     >
       <TextField
-        label="Full Name"
+        label="পূর্ণ নাম"
         value={values.name}
         onChange={(name) => update({ name })}
         error={errors.name}
@@ -93,7 +91,7 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
         required
       />
       <TextField
-        label={requireEmail ? "Email" : "Email (optional)"}
+        label={requireEmail ? "ইমেইল" : "ইমেইল (ঐচ্ছিক)"}
         type="email"
         inputMode="email"
         value={values.email}
@@ -103,7 +101,7 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
         required={requireEmail}
       />
       <TextField
-        label="Phone Number"
+        label="ফোন নম্বর"
         type="tel"
         inputMode="tel"
         value={values.phone}
@@ -114,7 +112,7 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
         required
       />
       <PasswordField
-        label="Password"
+        label="পাসওয়ার্ড"
         value={values.password}
         onChange={(password) => update({ password })}
         error={errors.password}
@@ -122,7 +120,7 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
         required
       />
       <PasswordField
-        label="Confirm Password"
+        label="পাসওয়ার্ড নিশ্চিত করুন"
         value={values.confirmPassword}
         onChange={(confirmPassword) => update({ confirmPassword })}
         error={errors.confirmPassword}
@@ -140,15 +138,15 @@ export default function RegisterForm({ redirectTo, requireEmail = false }: Regis
             className="mt-0.5 size-4 rounded border-gray-300 text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           />
           <span>
-            I agree to the{" "}
+            আমি{" "}
             <Link href="/terms" className="font-semibold text-primary-600 hover:text-primary-700">
-              Terms
+              শর্তাবলি
             </Link>{" "}
-            and{" "}
+            ও{" "}
             <Link href="/privacy" className="font-semibold text-primary-600 hover:text-primary-700">
-              Privacy Policy
+              গোপনীয়তা নীতি
             </Link>
-            .
+            {" "}মেনে নিচ্ছি।
           </span>
         </label>
         {errors.acceptTerms && (

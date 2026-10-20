@@ -45,10 +45,10 @@ export interface AccountMenuLink {
 }
 
 const CUSTOMER_LINKS: AccountMenuLink[] = [
-  { label: "Dashboard", href: "/profile", icon: LayoutDashboard },
-  { label: "My Orders", href: "/profile?tab=orders", icon: Package },
-  { label: "Wishlist", href: "/wishlist", icon: Heart },
-  { label: "Profile & Settings", href: "/profile?tab=profile", icon: Settings },
+  { label: "ড্যাশবোর্ড", href: "/profile", icon: LayoutDashboard },
+  { label: "আমার অর্ডার", href: "/profile?tab=orders", icon: Package },
+  { label: "পছন্দের তালিকা", href: "/wishlist", icon: Heart },
+  { label: "প্রোফাইল ও সেটিংস", href: "/profile?tab=profile", icon: Settings },
 ];
 
 /**
@@ -74,6 +74,8 @@ interface AccountMenuDropdownProps {
   /** Avatar circle styling — customers use the neutral gray chip. */
   avatarClassName?: string;
   menuAriaLabel?: string;
+  /** Label of the logout item; defaults to English so the admin menu is unchanged. */
+  logoutLabel?: string;
 }
 
 /**
@@ -94,6 +96,7 @@ export function AccountMenuDropdown({
   logout,
   avatarClassName = "bg-gray-100 text-ink-600",
   menuAriaLabel = "Account menu",
+  logoutLabel = "Logout",
 }: AccountMenuDropdownProps) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
@@ -214,7 +217,7 @@ export function AccountMenuDropdown({
               className="flex w-full items-center gap-2.5 border-t border-gray-100 px-4 py-2.5 text-left text-sm font-semibold text-accent-600 transition-colors hover:bg-accent-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-600"
             >
               <LogOut className="size-4 shrink-0" aria-hidden="true" />
-              Logout
+              {logoutLabel}
             </button>
           </div>,
           document.body,
@@ -249,9 +252,11 @@ export default function AccountMenu() {
       return (
         <AccountMenuDropdown
           topText="অ্যাকাউন্ট"
-          nameLine={`Hi, ${firstName}`}
+          nameLine={`হ্যালো, ${firstName}`}
           links={CUSTOMER_LINKS}
           logout={logout}
+          logoutLabel="লগ আউট"
+          menuAriaLabel="অ্যাকাউন্ট মেনু"
         />
       );
     }
@@ -280,8 +285,8 @@ export default function AccountMenu() {
           <User className="size-4" aria-hidden="true" />
         </span>
         <span className="hidden leading-tight sm:block">
-          <span className="block text-[11px] text-ink-400">Login / Register</span>
-          <span className="block text-xs font-semibold text-ink-800">My Account</span>
+          <span className="block text-[11px] text-ink-400">লগ ইন / রেজিস্টার</span>
+          <span className="block text-xs font-semibold text-ink-800">আমার অ্যাকাউন্ট</span>
         </span>
       </Link>
     </div>

@@ -7,7 +7,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import AuthForm from "@/components/auth/AuthForm";
 import PasswordField from "@/components/auth/PasswordField";
 import RememberMeCheckbox from "@/components/auth/RememberMeCheckbox";
-import SocialLoginButtons from "@/components/auth/SocialLoginButtons";
 import TextField from "@/components/ui/TextField";
 import {
   getRoleDashboard,
@@ -68,37 +67,36 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="Log In"
+      submitLabel="লগ ইন"
       loading={loading}
       error={formError}
       footer={
         <div className="flex flex-col gap-4">
-          <SocialLoginButtons />
           <p className="text-center text-sm text-ink-500">
-            Don&apos;t have an account?{" "}
+            অ্যাকাউন্ট নেই?{" "}
             <Link
               href={withRedirect("/register", redirectTo)}
               className="font-semibold text-primary-600 hover:text-primary-700"
             >
-              Create one
+              অ্যাকাউন্ট তৈরি করুন
             </Link>
           </p>
         </div>
       }
     >
       <TextField
-        label="Email or Phone Number"
+        label="ইমেইল বা ফোন নম্বর"
         type="text"
         inputMode="text"
         value={values.email}
         onChange={(email) => update({ email })}
         error={errors.email}
         autoComplete="username"
-        placeholder="01712345678 or name@example.com"
+        placeholder="01712345678 বা name@example.com"
         required
       />
       <PasswordField
-        label="Password"
+        label="পাসওয়ার্ড"
         value={values.password}
         onChange={(password) => update({ password })}
         error={errors.password}
@@ -114,7 +112,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           href="/forgot-password"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          Forgot password?
+          পাসওয়ার্ড ভুলে গেছেন?
         </Link>
       </div>
     </AuthForm>

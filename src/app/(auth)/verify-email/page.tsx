@@ -5,8 +5,8 @@ import AuthHeader from "@/components/auth/AuthHeader";
 import VerifyEmail from "@/components/auth/VerifyEmail";
 
 export const metadata: Metadata = {
-  title: "Verify Email | Priyo Shop",
-  description: "Confirm your Priyo Shop email address.",
+  title: "ইমেইল যাচাই | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার প্রিয় শপ ইমেইল ঠিকানা নিশ্চিত করুন।",
 };
 
 interface VerifyEmailPageProps {
@@ -20,7 +20,7 @@ export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageP
   return (
     <AuthLayout>
       <AuthCard>
-        <AuthHeader title="Verify your email" subtitle="Confirm your address to secure your account" />
+        <AuthHeader title="আপনার ইমেইল যাচাই করুন" subtitle="অ্যাকাউন্ট সুরক্ষিত রাখতে আপনার ঠিকানা নিশ্চিত করুন" />
         <VerifyEmail token={token} />
       </AuthCard>
     </AuthLayout>

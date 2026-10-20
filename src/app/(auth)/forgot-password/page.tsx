@@ -6,8 +6,8 @@ import AuthHeader from "@/components/auth/AuthHeader";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Forgot Password | Priyo Shop",
-  description: "Reset your Priyo Shop account password.",
+  title: "পাসওয়ার্ড ভুলে গেছেন? | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার প্রিয় শপ অ্যাকাউন্টের পাসওয়ার্ড রিসেট করুন।",
 };
 
 export default function ForgotPasswordPage() {
@@ -16,8 +16,8 @@ export default function ForgotPasswordPage() {
       <AuthLayout>
         <AuthCard>
           <AuthHeader
-            title="Forgot your password?"
-            subtitle="Enter your email and we'll send you a reset link"
+            title="পাসওয়ার্ড ভুলে গেছেন?"
+            subtitle="আপনার ইমেইল দিন, আমরা পাসওয়ার্ড রিসেটের লিংক পাঠিয়ে দেব"
           />
           <ForgotPasswordForm />
         </AuthCard>

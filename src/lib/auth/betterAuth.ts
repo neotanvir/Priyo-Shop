@@ -216,7 +216,7 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const nameErr = requiredError(user.name || "", "Full name");
+          const nameErr = requiredError(user.name || "", "পূর্ণ নাম");
           if (nameErr) {
             throw new APIError("BAD_REQUEST", { message: nameErr });
           }

@@ -7,8 +7,8 @@ import RegisterForm from "@/components/auth/RegisterForm";
 import { extractRedirectParam } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Create Account | Priyo Shop",
-  description: "Create your Priyo Shop account.",
+  title: "অ্যাকাউন্ট তৈরি করুন | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার প্রিয় শপ অ্যাকাউন্ট তৈরি করুন।",
 };
 
 interface RegisterPageProps {
@@ -28,8 +28,8 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
       <AuthLayout>
         <AuthCard>
           <AuthHeader
-            title="Create your account"
-            subtitle="Join Priyo Shop and start shopping"
+            title="আপনার অ্যাকাউন্ট তৈরি করুন"
+            subtitle="প্রিয় শপে যোগ দিন এবং কেনাকাটা শুরু করুন"
           />
           <RegisterForm redirectTo={redirectTo} requireEmail={false} />
         </AuthCard>

@@ -5,8 +5,12 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Login, register, forgot/reset password, verify email, auth validation/server messages and the customer account menu are now in Bengali; Better Auth server messages are localized and raw technical errors are no longer shown.
 - Checkout, order confirmation, validation and server messages (stock, coupon, payment, review submit) are now in Bengali; known English domain errors are localized by `localizeCheckoutMessage`, unknown ones pass through unchanged.
 - Cart and product page UI is now in Bengali (polite "আপনি" tone): cart, cart drawer, empty state, quantity stepper, buy box, tabs, reviews, share, gallery labels, product cards, specification labels.
+
+### Removed
+- Non-functional Google/Facebook sign-in buttons (no OAuth was configured) from the login and register forms.
 
 ### Fixed
 - Admin order detail now shows the order line's real SKU and variant name instead of the internal product id.

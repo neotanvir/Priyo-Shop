@@ -7,8 +7,8 @@ import LoginForm from "@/components/auth/LoginForm";
 import { extractRedirectParam } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Log In | Priyo Shop",
-  description: "Log in to your Priyo Shop account.",
+  title: "লগ ইন | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার প্রিয় শপ অ্যাকাউন্টে লগ ইন করুন।",
 };
 
 interface LoginPageProps {
@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <GuestOnly redirectTo={redirectTo}>
       <AuthLayout>
         <AuthCard>
-          <AuthHeader title="Welcome back" subtitle="Log in to your Priyo Shop account" />
+          <AuthHeader title="আবার স্বাগতম" subtitle="আপনার প্রিয় শপ অ্যাকাউন্টে লগ ইন করুন" />
           <LoginForm redirectTo={redirectTo} />
         </AuthCard>
       </AuthLayout>

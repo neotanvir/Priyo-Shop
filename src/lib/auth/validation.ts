@@ -1,3 +1,9 @@
+import {
+  EMAIL_ALREADY_REGISTERED_MESSAGE,
+  PHONE_ALREADY_REGISTERED_MESSAGE,
+  SIGN_UP_FAILED_MESSAGE,
+  localizeAuthError,
+} from "./messages";
 import type {
   ChangeEmailInput,
   ChangePasswordInput,
@@ -15,8 +21,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // --- Reusable field-level rules -------------------------------------------
 
 export function emailError(value: string): string | undefined {
-  if (!value.trim()) return "Email is required.";
-  if (!EMAIL_PATTERN.test(value.trim())) return "Enter a valid email address.";
+  if (!value.trim()) return "ইমেইল লিখুন।";
+  if (!EMAIL_PATTERN.test(value.trim())) return "সঠিক ইমেইল ঠিকানা লিখুন।";
   return undefined;
 }
 
@@ -26,20 +32,20 @@ export function emailError(value: string): string | undefined {
  */
 export function optionalEmailError(value: string): string | undefined {
   if (!value.trim()) return undefined;
-  if (!EMAIL_PATTERN.test(value.trim())) return "Enter a valid email address.";
+  if (!EMAIL_PATTERN.test(value.trim())) return "সঠিক ইমেইল ঠিকানা লিখুন।";
   return undefined;
 }
 
 export function passwordError(value: string): string | undefined {
-  if (!value) return "Password is required.";
+  if (!value) return "পাসওয়ার্ড লিখুন।";
   if (value.length < PASSWORD_MIN_LENGTH) {
-    return `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
+    return `পাসওয়ার্ড কমপক্ষে ${PASSWORD_MIN_LENGTH} অক্ষরের হতে হবে।`;
   }
   return undefined;
 }
 
 export function requiredError(value: string, label: string): string | undefined {
-  return value.trim() ? undefined : `${label} is required.`;
+  return value.trim() ? undefined : `${label} লিখুন।`;
 }
 
 // Bangladeshi mobile numbers: optional +880/880/0 prefix, then 1[3-9] + 8 digits.
@@ -62,8 +68,8 @@ export function normalizePhone(value: string): string {
 
 export function phoneError(value: string): string | undefined {
   const normalized = value.replace(/[\s-]/g, "").trim();
-  if (!normalized) return "Phone number is required.";
-  if (!PHONE_PATTERN.test(normalized)) return "Enter a valid phone number (e.g. 01712345678).";
+  if (!normalized) return "ফোন নম্বর লিখুন।";
+  if (!PHONE_PATTERN.test(normalized)) return "সঠিক ফোন নম্বর লিখুন (যেমন: 01712345678)।";
   return undefined;
 }
 
@@ -110,31 +116,31 @@ export function mapSignUpErrorMessage(
   const raw = (rawMessage || "").toLowerCase();
 
   if (raw.includes("user_phone_key") || raw.includes("phone")) {
-    return "This phone number is already registered. Please login or use another number.";
+    return PHONE_ALREADY_REGISTERED_MESSAGE;
   }
   if (raw.includes("user_email_key") || raw.includes("email")) {
-    return "This email is already registered. Please login or use another email.";
+    return EMAIL_ALREADY_REGISTERED_MESSAGE;
   }
   if (raw.includes("user already exists") || raw.includes("already registered")) {
     return hasEmail
-      ? "This email is already registered. Please login or use another email."
-      : "This phone number is already registered. Please login or use another number.";
+      ? EMAIL_ALREADY_REGISTERED_MESSAGE
+      : PHONE_ALREADY_REGISTERED_MESSAGE;
   }
   if (raw.includes("failed to create user")) {
     return hasEmail
-      ? "We could not create your account — this email may already be registered. Please try again or log in."
-      : "We could not create your account — this phone number may already be registered. Please try again or log in.";
+      ? "আপনার অ্যাকাউন্ট তৈরি করা যায়নি — এই ইমেইল দিয়ে হয়তো আগেই অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন অথবা লগ ইন করুন।"
+      : "আপনার অ্যাকাউন্ট তৈরি করা যায়নি — এই ফোন নম্বর দিয়ে হয়তো আগেই অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন অথবা লগ ইন করুন।";
   }
 
   // The res.error branch shows Better Auth's own message when nothing matches;
   // thrown exceptions (network layer) don't — they may leak internals.
-  if (options.passthroughRaw && rawMessage) return rawMessage;
-  return "Failed to create account. Please try again.";
+  if (options.passthroughRaw && rawMessage) return localizeAuthError(rawMessage, SIGN_UP_FAILED_MESSAGE);
+  return SIGN_UP_FAILED_MESSAGE;
 }
 
 export function matchError(value: string, other: string): string | undefined {
-  if (!value) return "Please confirm your password.";
-  return value === other ? undefined : "Passwords do not match.";
+  if (!value) return "পাসওয়ার্ডটি আবার লিখুন।";
+  return value === other ? undefined : "পাসওয়ার্ড দুটি মেলেনি।";
 }
 
 /** True when an error map has no entries. */
@@ -147,16 +153,16 @@ export function hasNoErrors<T>(errors: FieldErrors<T>): boolean {
  */
 export function loginIdentifierError(value: string): string | undefined {
   const trimmed = value.trim();
-  if (!trimmed) return "Email or Phone number is required.";
+  if (!trimmed) return "ইমেইল বা ফোন নম্বর লিখুন।";
 
   if (trimmed.includes("@")) {
-    if (!EMAIL_PATTERN.test(trimmed)) return "Enter a valid email address.";
+    if (!EMAIL_PATTERN.test(trimmed)) return "সঠিক ইমেইল ঠিকানা লিখুন।";
     return undefined;
   }
 
   const normalized = normalizePhone(trimmed);
   if (!PHONE_PATTERN.test(normalized)) {
-    return "Enter a valid email address or phone number (e.g. 01712345678).";
+    return "সঠিক ইমেইল ঠিকানা বা ফোন নম্বর লিখুন (যেমন: 01712345678)।";
   }
   return undefined;
 }
@@ -166,7 +172,7 @@ export function validateLogin(values: LoginCredentials): FieldErrors<LoginCreden
   const identifierError = loginIdentifierError(values.email);
   if (identifierError) errors.email = identifierError;
   // Login only requires a non-empty password (existing passwords may predate rules).
-  if (!values.password) errors.password = "Password is required.";
+  if (!values.password) errors.password = "পাসওয়ার্ড লিখুন।";
   return errors;
 }
 
@@ -183,7 +189,7 @@ export function validateRegister(
   options: RegisterValidationOptions = {},
 ): FieldErrors<RegisterInput> {
   const errors: FieldErrors<RegisterInput> = {};
-  const name = requiredError(values.name, "Full name");
+  const name = requiredError(values.name, "পূর্ণ নাম");
   if (name) errors.name = name;
   const email = options.requireEmail ? emailError(values.email) : optionalEmailError(values.email);
   if (email) errors.email = email;
@@ -193,7 +199,7 @@ export function validateRegister(
   if (password) errors.password = password;
   const confirm = matchError(values.confirmPassword, values.password);
   if (confirm) errors.confirmPassword = confirm;
-  if (!values.acceptTerms) errors.acceptTerms = "Please accept the terms to continue.";
+  if (!values.acceptTerms) errors.acceptTerms = "চালিয়ে যেতে অনুগ্রহ করে শর্তাবলিতে সম্মতি দিন।";
   return errors;
 }
 
@@ -221,13 +227,13 @@ export function validateChangePassword(
   values: ChangePasswordInput,
 ): FieldErrors<ChangePasswordInput> {
   const errors: FieldErrors<ChangePasswordInput> = {};
-  if (!values.currentPassword) errors.currentPassword = "Current password is required.";
+  if (!values.currentPassword) errors.currentPassword = "বর্তমান পাসওয়ার্ড লিখুন।";
   const newPassword = passwordError(values.newPassword);
   if (newPassword) errors.newPassword = newPassword;
   const confirm = matchError(values.confirmNewPassword, values.newPassword);
   if (confirm) errors.confirmNewPassword = confirm;
   if (values.currentPassword && values.newPassword && values.currentPassword === values.newPassword) {
-    errors.newPassword = "New password must be different from your current password.";
+    errors.newPassword = "নতুন পাসওয়ার্ড বর্তমান পাসওয়ার্ড থেকে আলাদা হতে হবে।";
   }
   return errors;
 }
@@ -239,7 +245,7 @@ export interface ProfileInfoInput {
 
 export function validateProfileInfo(values: ProfileInfoInput): FieldErrors<ProfileInfoInput> {
   const errors: FieldErrors<ProfileInfoInput> = {};
-  const name = requiredError(values.name, "Name");
+  const name = requiredError(values.name, "নাম");
   if (name) errors.name = name;
   const phone = phoneError(values.phone);
   if (phone) errors.phone = phone;

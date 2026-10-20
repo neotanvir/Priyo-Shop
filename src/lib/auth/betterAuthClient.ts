@@ -4,6 +4,13 @@ import type { AuthClient } from "./authClient";
 import type { AuthResult, ChangeEmailInput, ChangePasswordInput, LoginCredentials, RegisterInput } from "./types";
 import type { SessionStorage } from "./storage";
 import {
+  EMAIL_ALREADY_REGISTERED_MESSAGE,
+  LOGIN_FAILED_MESSAGE,
+  PHONE_ALREADY_REGISTERED_MESSAGE,
+  TOO_MANY_ATTEMPTS_MESSAGE,
+  localizeAuthError,
+} from "./messages";
+import {
   createPhoneEmail,
   isPhoneEmail,
   mapSignUpErrorMessage,
@@ -62,7 +69,7 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
       try {
         const resolution = await resolveLoginIdentifierAction(credentials.email);
         if (resolution.throttled) {
-          return { ok: false, error: "Too many attempts. Please wait a minute and try again." };
+          return { ok: false, error: TOO_MANY_ATTEMPTS_MESSAGE };
         }
         const resolvedEmail = resolution.email || credentials.email;
 
@@ -72,7 +79,7 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         });
 
         if (res.error) {
-          return { ok: false, error: res.error.message || "Invalid credentials." };
+          return { ok: false, error: localizeAuthError(res.error.message, LOGIN_FAILED_MESSAGE) };
         }
 
         const user = {
@@ -93,7 +100,7 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         storage.save(session);
         return { ok: true, session };
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Authentication failed.";
+        const message = localizeAuthError(err instanceof Error ? err.message : null, "লগ ইন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
         return { ok: false, error: message };
       }
     },
@@ -131,19 +138,19 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         if (conflicts.throttled) {
           return {
             ok: false,
-            error: "Too many attempts. Please wait a minute and try again.",
+            error: TOO_MANY_ATTEMPTS_MESSAGE,
           };
         }
         if (conflicts.phoneExists) {
           return {
             ok: false,
-            error: "This phone number is already registered. Please login or use another number.",
+            error: PHONE_ALREADY_REGISTERED_MESSAGE,
           };
         }
         if (conflicts.emailExists) {
           return {
             ok: false,
-            error: "This email is already registered. Please login or use another email.",
+            error: EMAIL_ALREADY_REGISTERED_MESSAGE,
           };
         }
 
@@ -228,13 +235,13 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         if (res.error) {
           return {
             ok: false,
-            error: res.error.message || "Failed to reset password. The link may have expired.",
+            error: localizeAuthError(res.error.message, "পাসওয়ার্ড রিসেট করা যায়নি। লিংকটির মেয়াদ শেষ হয়ে থাকতে পারে।"),
           };
         }
 
         return { ok: true };
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Failed to reset password.";
+        const message = localizeAuthError(err instanceof Error ? err.message : null, "পাসওয়ার্ড রিসেট করা যায়নি।");
         return { ok: false, error: message };
       }
     },
@@ -242,7 +249,7 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
     async changePassword(input: ChangePasswordInput): Promise<AuthResult> {
       try {
         if (input.newPassword !== input.confirmNewPassword) {
-          return { ok: false, error: "New password and confirmation do not match." };
+          return { ok: false, error: "নতুন পাসওয়ার্ড ও নিশ্চিতকরণ মেলেনি।" };
         }
 
         // `revokeOtherSessions: true` — session invalidation on password change:
@@ -256,12 +263,12 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         });
 
         if (res.error) {
-          return { ok: false, error: res.error.message || "Failed to change password." };
+          return { ok: false, error: localizeAuthError(res.error.message, "পাসওয়ার্ড পরিবর্তন করা যায়নি।") };
         }
 
         return { ok: true };
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Failed to change password.";
+        const message = localizeAuthError(err instanceof Error ? err.message : null, "পাসওয়ার্ড পরিবর্তন করা যায়নি।");
         return { ok: false, error: message };
       }
     },
@@ -279,12 +286,12 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         });
 
         if (res.error) {
-          return { ok: false, error: res.error.message || "Failed to request email change." };
+          return { ok: false, error: localizeAuthError(res.error.message, "ইমেইল পরিবর্তনের অনুরোধ করা যায়নি।") };
         }
 
         return { ok: true };
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Failed to request email change.";
+        const message = localizeAuthError(err instanceof Error ? err.message : null, "ইমেইল পরিবর্তনের অনুরোধ করা যায়নি।");
         return { ok: false, error: message };
       }
     },
@@ -296,14 +303,14 @@ export function createBetterAuthClient(storage: SessionStorage): AuthClient {
         if (res.error) {
           return {
             ok: false,
-            error: res.error.message || "Failed to verify email. The link may have expired.",
+            error: localizeAuthError(res.error.message, "ইমেইল যাচাই করা যায়নি। লিংকটির মেয়াদ শেষ হয়ে থাকতে পারে।"),
           };
         }
 
         const session = storage.load();
         return { ok: true, session: session ?? undefined };
       } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : "Failed to verify email.";
+        const message = localizeAuthError(err instanceof Error ? err.message : null, "ইমেইল যাচাই করা যায়নি।");
         return { ok: false, error: message };
       }
     },

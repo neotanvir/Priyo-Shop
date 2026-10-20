@@ -6,8 +6,8 @@ import AuthHeader from "@/components/auth/AuthHeader";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Reset Password | Priyo Shop",
-  description: "Choose a new password for your Priyo Shop account.",
+  title: "পাসওয়ার্ড রিসেট | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার প্রিয় শপ অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।",
 };
 
 interface ResetPasswordPageProps {
@@ -22,7 +22,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
     <GuestOnly>
       <AuthLayout>
         <AuthCard>
-          <AuthHeader title="Set a new password" subtitle="Choose a strong password you'll remember" />
+          <AuthHeader title="নতুন পাসওয়ার্ড সেট করুন" subtitle="এমন একটি শক্তিশালী পাসওয়ার্ড দিন যা আপনার মনে থাকবে" />
           <ResetPasswordForm token={token} />
         </AuthCard>
       </AuthLayout>

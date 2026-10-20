@@ -8,6 +8,11 @@ import {
   requiredError,
   validateRegister,
 } from "./validation";
+import {
+  EMAIL_ALREADY_REGISTERED_MESSAGE,
+  PHONE_ALREADY_REGISTERED_MESSAGE,
+  SIGN_UP_FAILED_MESSAGE,
+} from "./messages";
 
 /**
  * Pure simulation helper mirroring the databaseHooks.user.create.before logic
@@ -18,7 +23,7 @@ export function simulateUserCreateBeforeHook(user: {
   phone?: string;
   email?: string;
 }): { ok: true; data: { name: string; phone: string; email?: string } } | { ok: false; error: string } {
-  const nameErr = requiredError(user.name || "", "Full name");
+  const nameErr = requiredError(user.name || "", "পূর্ণ নাম");
   if (nameErr) {
     return { ok: false, error: nameErr };
   }
@@ -87,7 +92,7 @@ export function runRegistrationValidationTests() {
     });
     assert.strictEqual(blankRes.ok, false);
     if (!blankRes.ok) {
-      assert.strictEqual(blankRes.error, "Full name is required.");
+      assert.strictEqual(blankRes.error, "পূর্ণ নাম লিখুন।");
     }
     console.log("  ✅ PASS: 3. blank/whitespace name is rejected");
   }
@@ -97,7 +102,7 @@ export function runRegistrationValidationTests() {
     const badPhone1 = simulateUserCreateBeforeHook({ name: "User", phone: "12345" });
     assert.strictEqual(badPhone1.ok, false);
     if (!badPhone1.ok) {
-      assert.match(badPhone1.error, /Enter a valid phone number/);
+      assert.match(badPhone1.error, /সঠিক ফোন নম্বর লিখুন/);
     }
 
     const badPhone2 = simulateUserCreateBeforeHook({ name: "User", phone: "abcdefghijk" });
@@ -157,7 +162,7 @@ export function runRegistrationValidationTests() {
       },
       { requireEmail: true },
     );
-    assert.strictEqual(res.email, "Email is required.");
+    assert.strictEqual(res.email, "ইমেইল লিখুন।");
     console.log("  ✅ PASS: 7. requireEmail=true keeps rejecting a blank email");
   }
 
@@ -166,8 +171,8 @@ export function runRegistrationValidationTests() {
   // the mapper must turn it (and the recognizable duplicate variants) into
   // actionable text, and must never leak the generic message raw.
   {
-    const phoneMsg = "This phone number is already registered. Please login or use another number.";
-    const emailMsg = "This email is already registered. Please login or use another email.";
+    const phoneMsg = PHONE_ALREADY_REGISTERED_MESSAGE;
+    const emailMsg = EMAIL_ALREADY_REGISTERED_MESSAGE;
 
     assert.strictEqual(mapSignUpErrorMessage("Unique constraint failed on the fields: (`phone`)", false), phoneMsg);
     assert.strictEqual(mapSignUpErrorMessage("user_phone_key", false), phoneMsg);
@@ -178,16 +183,20 @@ export function runRegistrationValidationTests() {
     // The historical generic message (pre-flight conflict check missed it)
     const noEmail = mapSignUpErrorMessage("Failed to create user", false);
     assert.ok(!/failed to create user/i.test(noEmail), "the generic message must not leak to the user");
-    assert.match(noEmail, /phone number may already be registered/i);
+    assert.match(noEmail, /ফোন নম্বর দিয়ে হয়তো আগেই অ্যাকাউন্ট খোলা হয়েছে/);
     const withEmail = mapSignUpErrorMessage("Failed to create user", true);
-    assert.match(withEmail, /email may already be registered/i);
+    assert.match(withEmail, /ইমেইল দিয়ে হয়তো আগেই অ্যাকাউন্ট খোলা হয়েছে/);
 
-    // Unknown messages: shown raw only when explicitly allowed (res.error branch)
+    // Server messages (res.error branch) are localized when known; unknown English text is never shown raw
     assert.strictEqual(
       mapSignUpErrorMessage("Password must be at least 8 characters", false, { passthroughRaw: true }),
-      "Password must be at least 8 characters",
+      "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।",
     );
-    assert.strictEqual(mapSignUpErrorMessage(undefined, false), "Failed to create account. Please try again.");
+    assert.strictEqual(
+      mapSignUpErrorMessage("Some unknown server text", false, { passthroughRaw: true }),
+      SIGN_UP_FAILED_MESSAGE,
+    );
+    assert.strictEqual(mapSignUpErrorMessage(undefined, false), SIGN_UP_FAILED_MESSAGE);
     console.log("  ✅ PASS: 8. sign-up error mapper handles all duplicate variants + the generic historical message");
   }
 

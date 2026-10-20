@@ -58,13 +58,13 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          Your password has been reset. You can now log in with your new password.
+          আপনার পাসওয়ার্ড রিসেট হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগ ইন করতে পারবেন।
         </p>
         <Link
           href="/login"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          Go to login
+          লগ ইনে যান
         </Link>
       </div>
     );
@@ -73,12 +73,12 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="Reset Password"
+      submitLabel="পাসওয়ার্ড রিসেট করুন"
       loading={loading}
       error={formError}
     >
       <PasswordField
-        label="New Password"
+        label="নতুন পাসওয়ার্ড"
         value={values.password}
         onChange={(password) => update({ password })}
         error={errors.password}
@@ -86,7 +86,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         required
       />
       <PasswordField
-        label="Confirm New Password"
+        label="নতুন পাসওয়ার্ড নিশ্চিত করুন"
         value={values.confirmPassword}
         onChange={(confirmPassword) => update({ confirmPassword })}
         error={errors.confirmPassword}

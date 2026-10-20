@@ -37,6 +37,7 @@ import { runProductSaveFeedbackGuardTests } from "../src/components/admin/produc
 import { runServiceWorkerBehaviorTests } from "../src/components/pwa/sw-behavior.test";
 import { runAdminOrderItemDisplayTests } from "../src/lib/admin/orderItemDisplay.test";
 import { runCartVariantImageTests } from "../src/lib/cart/variantImage.test";
+import { runAuthMessageTests } from "../src/lib/auth/messages.test";
 import { runCheckoutOrderSnapshotTests } from "../src/lib/checkout/order.test";
 import { runListingParamsTests } from "../src/lib/storefront/listingParams.test";
 import { runListingWhereTests } from "../src/lib/storefront/listing.test";
@@ -326,6 +327,13 @@ async function main() {
     runCartVariantImageTests();
   } catch (error) {
     console.error("❌ Cart Variant Image suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runAuthMessageTests();
+  } catch (error) {
+    console.error("❌ Auth Message Localization suite failed:", error);
     hasErrors = true;
   }
 

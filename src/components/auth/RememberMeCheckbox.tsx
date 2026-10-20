@@ -19,7 +19,7 @@ export default function RememberMeCheckbox({ checked, onChange }: RememberMeChec
         onChange={(event) => onChange(event.target.checked)}
         className="size-4 rounded border-gray-300 text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
       />
-      Remember me
+      আমাকে মনে রাখুন
     </label>
   );
 }

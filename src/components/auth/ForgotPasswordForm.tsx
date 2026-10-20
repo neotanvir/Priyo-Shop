@@ -39,14 +39,13 @@ export default function ForgotPasswordForm() {
           <MailCheck className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          If an account exists for <span className="font-semibold">{values.email}</span>, we&apos;ve
-          sent a link to reset your password.
+          যদি <span className="font-semibold">{values.email}</span> ইমেইলে কোনো অ্যাকাউন্ট থাকে, তাহলে আমরা পাসওয়ার্ড রিসেট করার একটি লিংক পাঠিয়েছি।
         </p>
         <Link
           href="/login"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          Back to login
+          লগ ইনে ফিরে যান
         </Link>
       </div>
     );
@@ -55,19 +54,19 @@ export default function ForgotPasswordForm() {
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="Send Reset Link"
+      submitLabel="রিসেট লিংক পাঠান"
       loading={loading}
       footer={
         <p className="text-center text-sm text-ink-500">
-          Remembered it?{" "}
+          মনে পড়েছে?{" "}
           <Link href="/login" className="font-semibold text-primary-600 hover:text-primary-700">
-            Back to login
+            লগ ইনে ফিরে যান
           </Link>
         </p>
       }
     >
       <TextField
-        label="Email"
+        label="ইমেইল"
         type="email"
         inputMode="email"
         value={values.email}
