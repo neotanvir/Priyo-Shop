@@ -9,8 +9,8 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   ...buildMetadata({
-    title: "Shopping Cart | Priyo Shop",
-    description: "Review the shawls in your cart before you order.",
+    title: "কেনাকাটার কার্ট | প্রিয় শপ (Priyo Shop)",
+    description: "অর্ডার করার আগে আপনার কার্টের শালগুলো দেখে নিন।",
     path: "/cart",
   }),
   robots: { index: false, follow: false },
@@ -24,11 +24,11 @@ export default async function CartPage() {
   return (
     <div className="py-8 sm:py-10">
       <Container className="flex flex-col gap-6">
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Cart" }]} />
+        <Breadcrumb items={[{ label: "হোম", href: "/" }, { label: "কার্ট" }]} />
 
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Shopping Cart</h1>
-          <p className="mt-2 text-sm text-ink-600">Review your items before you order.</p>
+          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">কেনাকাটার কার্ট</h1>
+          <p className="mt-2 text-sm text-ink-600">অর্ডার করার আগে আপনার পণ্যগুলো দেখে নিন।</p>
         </div>
 
         <CartView recommendations={recommendations} />

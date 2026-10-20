@@ -31,14 +31,14 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
         }`}
       >
         <CheckCircle2 className="size-4" aria-hidden="true" />
-        {inStock ? "In Stock" : "Out of Stock"}
+        {inStock ? "স্টকে আছে" : "স্টকে নেই"}
       </p>
 
       {/* Inside Dhaka */}
       <div className="flex items-center justify-between gap-2 text-ink-600">
         <span className="flex items-center gap-2">
           <MapPin className="size-4 shrink-0 text-primary-600" aria-hidden="true" />
-          Inside Dhaka
+          ঢাকার ভিতরে
         </span>
         <span className="flex items-center gap-1.5 text-right">
           <span className="font-semibold text-ink-800">{formatTaka(insideCharge)}</span>
@@ -53,7 +53,7 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
         <div className="flex items-center justify-between gap-2 text-ink-600">
           <span className="flex items-center gap-2">
             <Zap className="size-4 shrink-0 text-primary-600" aria-hidden="true" />
-            Same-day (Dhaka)
+            একই দিনে (ঢাকা)
           </span>
           <span className="text-right text-xs text-ink-500">{sameDayEta}</span>
         </div>
@@ -63,7 +63,7 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
       <div className="flex items-center justify-between gap-2 text-ink-600">
         <span className="flex items-center gap-2">
           <Truck className="size-4 shrink-0 text-primary-600" aria-hidden="true" />
-          Outside Dhaka
+          ঢাকার বাইরে
         </span>
         <span className="flex items-center gap-1.5 text-right">
           <span className="font-semibold text-ink-800">{formatTaka(outsideCharge)}</span>
@@ -76,7 +76,7 @@ export default function DeliveryInfo({ delivery, inStock, stock, deliveryCharges
       {delivery.cashOnDelivery && (
         <p className="flex items-center gap-2 text-ink-600">
           <Wallet className="size-4 shrink-0 text-primary-600" aria-hidden="true" />
-          Cash on Delivery available
+          ক্যাশ অন ডেলিভারি পাওয়া যাবে
         </p>
       )}
 

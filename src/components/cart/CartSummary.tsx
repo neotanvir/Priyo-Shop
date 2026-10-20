@@ -14,19 +14,19 @@ interface CartSummaryProps {
 export default function CartSummary({ totals, className = "" }: CartSummaryProps) {
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
-      <h2 className="text-base font-bold text-ink-900">Order Summary</h2>
+      <h2 className="text-base font-bold text-ink-900">অর্ডারের সারসংক্ষেপ</h2>
 
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex items-center justify-between">
           <dt className="text-ink-500">
-            Subtotal ({totals.itemCount} {totals.itemCount === 1 ? "item" : "items"})
+            সাবটোটাল ({totals.itemCount}টি পণ্য)
           </dt>
           <dd className="font-semibold text-ink-900">{formatTaka(totals.subtotal)}</dd>
         </div>
 
         {totals.savings > 0 && (
           <div className="flex items-center justify-between">
-            <dt className="text-ink-500">You save</dt>
+            <dt className="text-ink-500">আপনার সাশ্রয়</dt>
             <dd className="font-semibold text-accent-500">
               −{formatTaka(totals.savings)}
             </dd>
@@ -36,7 +36,7 @@ export default function CartSummary({ totals, className = "" }: CartSummaryProps
       </dl>
 
       <div className="flex items-center justify-between border-t border-gray-100 pt-3">
-        <span className="text-sm font-semibold text-ink-800">Total</span>
+        <span className="text-sm font-semibold text-ink-800">সর্বমোট</span>
         <span className="text-lg font-bold text-ink-900">{formatTaka(totals.subtotal)}</span>
       </div>
     </div>

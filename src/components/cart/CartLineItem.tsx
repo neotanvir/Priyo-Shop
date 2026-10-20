@@ -65,7 +65,7 @@ export default function CartLineItem({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`Remove ${product.name} from cart`}
+            aria-label={`কার্ট থেকে ${product.name} সরান`}
             className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-gray-50 hover:text-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
             <Trash2 className="size-4" aria-hidden="true" />

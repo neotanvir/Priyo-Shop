@@ -190,7 +190,7 @@ export default function ProductGallery({
               className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-ink-600 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100"
             >
               <Maximize2 className="size-3.5" />
-              Hover to zoom
+              জুম করতে মাউস রাখুন
             </span>
           )}
 
@@ -203,7 +203,7 @@ export default function ProductGallery({
             <button
               type="button"
               onClick={() => goTo(activeIndex - 1)}
-              aria-label="Previous image"
+              aria-label="আগের ছবি"
               className="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm transition hover:bg-white hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
@@ -211,7 +211,7 @@ export default function ProductGallery({
             <button
               type="button"
               onClick={() => goTo(activeIndex + 1)}
-              aria-label="Next image"
+              aria-label="পরের ছবি"
               className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm transition hover:bg-white hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               <ChevronRight className="size-5" aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function ProductGallery({
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          aria-label="View image fullscreen"
+          aria-label="ছবি পূর্ণ পর্দায় দেখুন"
           className="absolute bottom-3 left-3 flex size-10 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm transition hover:bg-white hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <Maximize2 className="size-4" aria-hidden="true" />
@@ -248,7 +248,7 @@ export default function ProductGallery({
       {hasMultiple && (
         <ul
           className="hidden gap-3 sm:grid sm:grid-cols-4"
-          aria-label={`${productName} images`}
+          aria-label={`${productName} এর ছবি`}
         >
           {gallery.map((image, index) => {
             const isActive = index === activeIndex;
@@ -258,7 +258,7 @@ export default function ProductGallery({
                   type="button"
                   onClick={() => setActiveIndex(index)}
                   aria-pressed={isActive}
-                  aria-label={`Show image ${index + 1} of ${gallery.length}`}
+                  aria-label={`${gallery.length}টির মধ্যে ${index + 1} নম্বর ছবি দেখুন`}
                   className={`block w-full overflow-hidden rounded-xl border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                     isActive
                       ? "border-primary-600 ring-1 ring-primary-600"
@@ -286,14 +286,14 @@ export default function ProductGallery({
           ref={lightboxRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`${productName} image ${activeIndex + 1} of ${gallery.length}`}
+          aria-label={`${productName} — ${gallery.length}টির মধ্যে ${activeIndex + 1} নম্বর ছবি`}
           tabIndex={-1}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 outline-none"
         >
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            aria-label="Close image viewer"
+            aria-label="ছবির ভিউয়ার বন্ধ করুন"
             className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <X className="size-5" aria-hidden="true" />
@@ -303,7 +303,7 @@ export default function ProductGallery({
             <button
               type="button"
               onClick={() => goTo(activeIndex - 1)}
-              aria-label="Previous image"
+              aria-label="আগের ছবি"
               className="absolute left-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ChevronLeft className="size-6" aria-hidden="true" />
@@ -329,7 +329,7 @@ export default function ProductGallery({
             <button
               type="button"
               onClick={() => goTo(activeIndex + 1)}
-              aria-label="Next image"
+              aria-label="পরের ছবি"
               className="absolute right-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ChevronRight className="size-6" aria-hidden="true" />
@@ -344,7 +344,7 @@ export default function ProductGallery({
                   key={image.id}
                   type="button"
                   onClick={() => setActiveIndex(index)}
-                  aria-label={`Go to image ${index + 1}`}
+                  aria-label={`${index + 1} নম্বর ছবিতে যান`}
                   aria-current={index === activeIndex}
                   className={`h-2 rounded-full transition-all ${
                     index === activeIndex ? "w-6 bg-white" : "w-2 bg-white/40 hover:bg-white/70"

@@ -29,14 +29,14 @@ export default function ProductMeta({ name, brand, categoryLabel, rating, review
       )}
 
       <p className="text-sm text-ink-600">
-        Brand: <span className="font-semibold text-ink-800">{brand}</span>
+        ব্র্যান্ড: <span className="font-semibold text-ink-800">{brand}</span>
       </p>
 
       {reviewCount > 0 ? (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-ink-600">
           <RatingStars rating={rating} starClassName="size-4" />
           <span className="font-semibold text-ink-800">{rating}</span>
-          <span>({reviewCount} reviews)</span>
+          <span>({reviewCount}টি রিভিউ)</span>
         </div>
       ) : (
         <p className="pt-1 text-sm text-ink-600">এখনো কোনো রিভিউ নেই</p>

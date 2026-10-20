@@ -33,8 +33,8 @@ export function productDetailHref(product: Pick<Product, "slug">): string {
 
 /** Stock badge tone + label from on-hand units (premium card micro-info). */
 function stockBadge(product: Product): { label: string; className: string } | null {
-  if (!product.inStock) return { label: "Out of Stock", className: "bg-ink-900/85 text-white" };
-  if (product.stock <= 10) return { label: "Low Stock", className: "bg-accent-500/90 text-white" };
+  if (!product.inStock) return { label: "স্টকে নেই", className: "bg-ink-900/85 text-white" };
+  if (product.stock <= 10) return { label: "স্টক কম", className: "bg-accent-500/90 text-white" };
   return null; // "In stock" is the default — no badge needed to avoid clutter.
 }
 
@@ -135,7 +135,7 @@ export default function ProductCard({
           {/* Visible name + a real link for SEO/assistive tech (the stretched
               link handles pointer navigation). */}
           <span className="pointer-events-none">{product.name}</span>
-          <span className="sr-only"> — view product details</span>
+          <span className="sr-only"> — পণ্যের বিস্তারিত দেখুন</span>
         </h3>
 
         <div className="pointer-events-none flex flex-col gap-2">

@@ -391,16 +391,16 @@ export class StorefrontProductService {
     const gallery: GalleryImage[] = baseProduct.images.map((src, index) => ({
       id: `${record.id}-img-${index + 1}`,
       src,
-      alt: `${record.name} — image ${index + 1}`,
+      alt: `${record.name} — ছবি ${index + 1}`,
     }));
 
     // Build Specifications
     const specifications: Specification[] = [
-      { label: "Brand", value: baseProduct.brand },
-      { label: "Category", value: typedRecord.category?.name || "General" },
+      { label: "ব্র্যান্ড", value: baseProduct.brand },
+      { label: "ক্যাটাগরি", value: typedRecord.category?.name || "সাধারণ" },
       { label: "SKU", value: baseProduct.sku },
-      { label: "Rating", value: `${baseProduct.rating} / 5 (${baseProduct.reviewCount} reviews)` },
-      { label: "Availability", value: baseProduct.inStock ? "In Stock" : "Out of Stock" },
+      { label: "রেটিং", value: `${baseProduct.rating} / 5 (${baseProduct.reviewCount}টি রিভিউ)` },
+      { label: "প্রাপ্যতা", value: baseProduct.inStock ? "স্টকে আছে" : "স্টকে নেই" },
     ];
 
     // Build Reviews
@@ -459,7 +459,7 @@ export class StorefrontProductService {
     return [
       {
         id: "variant",
-        name: "Option",
+        name: "অপশন",
         type: "option",
         options,
       },

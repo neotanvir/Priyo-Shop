@@ -45,7 +45,7 @@ export default function ProductTabs({ tabs, defaultTabId }: ProductTabsProps) {
     <div className="flex flex-col gap-6">
       <div
         role="tablist"
-        aria-label="Product information"
+        aria-label="পণ্যের তথ্য"
         onKeyDown={onKeyDown}
         className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-gray-100 bg-gray-50/60 p-1"
       >

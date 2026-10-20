@@ -55,7 +55,7 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
     <div
       className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 px-3 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden"
       role="region"
-      aria-label="Purchase actions"
+      aria-label="কেনার অপশন"
     >
       <div className="flex items-center gap-2">
         {/* Price — compact, truncates if needed */}
@@ -70,7 +70,7 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
           type="button"
           onClick={() => toggle(product)}
           aria-pressed={wishlisted}
-          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={wishlisted ? "পছন্দের তালিকা থেকে সরান" : "পছন্দের তালিকায় যোগ করুন"}
           className="flex size-12 shrink-0 items-center justify-center rounded-full border border-gray-200 text-ink-500 transition hover:text-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <Heart
@@ -87,7 +87,7 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
           className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-primary-600 px-2 text-sm font-bold text-primary-600 transition-colors hover:bg-primary-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
         >
           <ShoppingCart className="size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">Cart</span>
+          <span className="truncate">কার্ট</span>
         </button>
 
         {/* Buy Now — flexes, never overflows */}
@@ -98,7 +98,7 @@ export default function MobilePurchaseBar({ product }: MobilePurchaseBarProps) {
           className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-primary-600 px-2 text-sm font-bold text-white transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
         >
           <ShoppingBag className="size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">Buy Now</span>
+          <span className="truncate">এখনই কিনুন</span>
         </button>
       </div>
     </div>

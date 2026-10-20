@@ -43,7 +43,7 @@ export default function ProductCardActions({ product }: ProductCardActionsProps)
       <p
         className={`pointer-events-none text-xs font-semibold ${inStock ? "text-success-600" : "text-ink-400"}`}
       >
-        {inStock ? "In Stock" : "Out of Stock"}
+        {inStock ? "স্টকে আছে" : "স্টকে নেই"}
       </p>
 
       <div className="pointer-events-auto relative z-10 mt-auto grid grid-cols-2 gap-2 pt-2">
@@ -52,20 +52,20 @@ export default function ProductCardActions({ product }: ProductCardActionsProps)
           disabled={!inStock}
           onClick={handleAddToCart}
           className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 text-xs font-semibold whitespace-nowrap text-ink-700 transition-all hover:border-primary-300 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
-          aria-label={`Add ${name} to cart`}
+          aria-label={`${name} কার্টে যোগ করুন`}
         >
           <ShoppingCart className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">Cart</span>
+          <span className="whitespace-nowrap">কার্ট</span>
         </button>
         <button
           type="button"
           disabled={!inStock}
           onClick={handleBuyNow}
           className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary-600 px-2 text-xs font-semibold whitespace-nowrap text-white transition-all hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
-          aria-label={`Buy ${name} now`}
+          aria-label={`${name} এখনই কিনুন`}
         >
           <Zap className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">Buy Now</span>
+          <span className="whitespace-nowrap">এখনই কিনুন</span>
         </button>
       </div>
     </>

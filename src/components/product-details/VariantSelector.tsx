@@ -50,7 +50,7 @@ export default function VariantSelector({ groups, selections, onChange }: Varian
               <span className="text-xs text-ink-500">
                 {selected ? selected.label : "—"}
                 {typeof selected?.stock === "number" && (
-                  <span className="ml-1.5 text-ink-400">· Stock: {selected.stock}</span>
+                  <span className="ml-1.5 text-ink-400">· স্টকে আছে: {selected.stock}</span>
                 )}
               </span>
             </div>

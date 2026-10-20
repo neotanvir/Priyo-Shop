@@ -4,6 +4,9 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Changed
+- Cart and product page UI is now in Bengali (polite "আপনি" tone): cart, cart drawer, empty state, quantity stepper, buy box, tabs, reviews, share, gallery labels, product cards, specification labels.
+
 ### Fixed
 - Admin order detail now shows the order line's real SKU and variant name instead of the internal product id.
 - Cart and checkout thumbnails now show the image of the selected variant, not always the first product image.

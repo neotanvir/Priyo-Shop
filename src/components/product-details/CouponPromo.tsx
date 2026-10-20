@@ -37,7 +37,7 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
       <div className="flex items-center gap-2">
         <span
           className="flex flex-1 items-center gap-2 rounded-xl border border-dashed border-primary-300 bg-primary-50/50 px-3.5 py-2.5 font-mono text-sm font-semibold tracking-wide text-primary-700"
-          aria-label={`Coupon code ${code}`}
+          aria-label={`কুপন কোড ${code}`}
         >
           <Ticket className="size-4 shrink-0 text-primary-500" aria-hidden="true" />
           {code}
@@ -45,7 +45,7 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={copied ? "Coupon code copied" : "Copy coupon code"}
+          aria-label={copied ? "কুপন কোড কপি হয়েছে" : "কুপন কোড কপি করুন"}
           className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
             copied
               ? "bg-success-500 text-white"
@@ -55,12 +55,12 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
           {copied ? (
             <>
               <Check className="size-4" aria-hidden="true" />
-              Copied
+              কপি হয়েছে
             </>
           ) : (
             <>
               <Copy className="size-4" aria-hidden="true" />
-              Copy
+              কপি করুন
             </>
           )}
         </button>

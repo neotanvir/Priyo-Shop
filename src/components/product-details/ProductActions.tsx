@@ -43,7 +43,7 @@ export default function ProductActions({
           className="flex-1"
         >
           <ShoppingBag className="size-5" aria-hidden="true" />
-          Buy Now
+          এখনই কিনুন
         </Button>
 
         <Button
@@ -55,7 +55,7 @@ export default function ProductActions({
           className="flex-1"
         >
           <ShoppingCart className="size-5" aria-hidden="true" />
-          Add to Cart
+          কার্টে যোগ করুন
         </Button>
       </div>
 
@@ -66,7 +66,7 @@ export default function ProductActions({
               type="button"
               onClick={onToggleWishlist}
               aria-pressed={wishlisted}
-              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              aria-label={wishlisted ? "পছন্দের তালিকা থেকে সরান" : "পছন্দের তালিকায় যোগ করুন"}
               className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-ink-600 transition hover:text-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               <Heart
@@ -74,7 +74,7 @@ export default function ProductActions({
                 fill={wishlisted ? "currentColor" : "none"}
                 aria-hidden="true"
               />
-              <span className={wishlisted ? "text-accent-500" : ""}>Wishlist</span>
+              <span className={wishlisted ? "text-accent-500" : ""}>পছন্দের তালিকা</span>
             </button>
           ) : (
             <span aria-hidden="true" />

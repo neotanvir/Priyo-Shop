@@ -12,12 +12,12 @@ export default function EmptyCart({ onBrowse, className = "" }: EmptyCartProps) 
   return (
     <EmptyState
       icon={ShoppingCart}
-      title="Your cart is empty"
-      description="Browse our shawls and add your favourites to your cart."
+      title="আপনার কার্টে কোনো পণ্য নেই"
+      description="আমাদের শালের সংগ্রহ দেখুন এবং পছন্দের পণ্য কার্টে যোগ করুন।"
       className={className}
       action={
         <Button href="/products" onClick={onBrowse}>
-          Browse Products
+          পণ্য দেখুন
         </Button>
       }
     />

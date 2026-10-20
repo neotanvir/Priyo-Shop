@@ -50,11 +50,11 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
     try {
       await navigator.clipboard.writeText(buildCopyText(share));
       setCopied(true);
-      success("Product info & link copied to clipboard!");
+      success("পণ্যের তথ্য ও লিংক কপি করা হয়েছে!");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(false);
-      error("Failed to copy link to clipboard");
+      error("লিংক কপি করা যায়নি");
     }
   }
 
@@ -63,14 +63,14 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
 
   if (compact) {
     return (
-      <div className="flex items-center gap-2" role="group" aria-label="Share this product">
-        <button type="button" onClick={handleNativeShare} aria-label="Share" className={iconBtn}>
+      <div className="flex items-center gap-2" role="group" aria-label="পণ্যটি শেয়ার করুন">
+        <button type="button" onClick={handleNativeShare} aria-label="শেয়ার" className={iconBtn}>
           <Share2 className="size-4" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => openShare(buildWhatsAppUrl(share))}
-          aria-label="Share on WhatsApp"
+          aria-label="হোয়াটসঅ্যাপে শেয়ার করুন"
           className={iconBtn}
         >
           <MessageCircle className="size-4" aria-hidden="true" />
@@ -78,7 +78,7 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
         <button
           type="button"
           onClick={() => openShare(buildMessengerUrl(share))}
-          aria-label="Share on Messenger"
+          aria-label="মেসেঞ্জারে শেয়ার করুন"
           className={iconBtn}
         >
           <Send className="size-4" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
         <button
           type="button"
           onClick={() => openShare(buildFacebookShareUrl(share))}
-          aria-label="Share on Facebook"
+          aria-label="ফেসবুকে শেয়ার করুন"
           className={iconBtn}
         >
           <ThumbsUp className="size-4" aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={copied ? "Link copied" : "Copy link"}
+          aria-label={copied ? "লিংক কপি হয়েছে" : "লিংক কপি করুন"}
           className={iconBtn}
         >
           {copied ? (
@@ -108,7 +108,7 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
   }
 
   return (
-    <div className="flex flex-col gap-2.5" role="group" aria-label="Share this product">
+    <div className="flex flex-col gap-2.5" role="group" aria-label="পণ্যটি শেয়ার করুন">
       <div className="flex items-center gap-2">
         <button
           type="button"

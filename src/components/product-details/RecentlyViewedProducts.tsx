@@ -20,9 +20,9 @@ export default function RecentlyViewedProducts({
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 id="recently-viewed-heading" className="text-xl font-bold text-ink-900 sm:text-2xl">
-            Recently Viewed
+            সম্প্রতি দেখা পণ্য
           </h2>
-          <p className="text-xs text-ink-500">Products you inspected recently</p>
+          <p className="text-xs text-ink-500">আপনি সম্প্রতি যে পণ্যগুলো দেখেছেন</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

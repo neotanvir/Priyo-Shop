@@ -8,7 +8,7 @@ export default function ProductSpecifications({ specifications }: ProductSpecifi
   return (
     <section aria-labelledby="specifications-heading" className="flex flex-col gap-3">
       <h2 id="specifications-heading" className="text-lg font-bold text-ink-900">
-        Specifications
+        বৈশিষ্ট্য
       </h2>
 
       <dl className="overflow-hidden rounded-2xl border border-gray-100">

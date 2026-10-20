@@ -163,7 +163,7 @@ export function galleryForSelection(
   const lead: GalleryImage = {
     id: `variant-${option?.variantId ?? option?.id ?? "image"}`,
     src: variantImage,
-    alt: option?.label ? `${option.label} variant image` : "Variant image",
+    alt: option?.label ? `${option.label} ভ্যারিয়েন্টের ছবি` : "ভ্যারিয়েন্টের ছবি",
   };
   return [lead, ...gallery.filter((image) => image.src !== variantImage)];
 }

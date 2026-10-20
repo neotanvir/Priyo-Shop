@@ -18,6 +18,7 @@ import MobilePurchaseBar from "@/components/product-details/MobilePurchaseBar";
 import ProductViewTracker from "@/components/product-details/ProductViewTracker";
 import { storefrontProductService } from "@/lib/services/storefrontProductService";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { PRIMARY_CATEGORIES } from "@/lib/storefront/constants";
 import { getDeliveryCharges } from "@/lib/delivery/settings";
 import { cache } from "react";
 
@@ -39,7 +40,7 @@ export async function generateMetadata({
   const product = await getCachedProductBySlug(slug);
 
   if (!product) {
-    return { title: `Product Not Found | ${SITE_NAME}` };
+    return { title: `পণ্য পাওয়া যায়নি | ${SITE_NAME}` };
   }
 
   const title = `${product.name} | ${SITE_NAME}`;
@@ -78,6 +79,9 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     getViewerReviewStateAction(product.id),
   ]);
   const categoryLabel = product.categorySlug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  // Visible label uses the Bengali category name; JSON-LD keeps the slug-derived label.
+  const categoryDisplayLabel =
+    PRIMARY_CATEGORIES.find((category) => category.slug === product.categorySlug)?.name ?? categoryLabel;
   const productUrl = `${SITE_ORIGIN}/products/${product.slug}`;
 
   // JSON-LD structured data for rich results.
@@ -117,8 +121,8 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       <Container className="flex flex-col gap-8 sm:gap-10 lg:gap-12">
         <Breadcrumb
           items={[
-            { label: "Home", href: "/" },
-            { label: "All Shawls", href: "/products" },
+            { label: "হোম", href: "/" },
+            { label: "সব শাল", href: "/products" },
             { label: product.name },
           ]}
         />
@@ -140,7 +144,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 <ProductMeta
                   name={product.name}
                   brand={product.brand}
-                  categoryLabel={categoryLabel}
+                  categoryLabel={categoryDisplayLabel}
                   rating={product.rating}
                   reviewCount={product.reviewCount}
                   isDemo={product.isDemo}
@@ -157,17 +161,17 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
           tabs={[
             {
               id: "description",
-              label: "Description",
+              label: "বিবরণ",
               content: <ProductDescription description={product.description} />,
             },
             {
               id: "specifications",
-              label: "Specifications",
+              label: "বৈশিষ্ট্য",
               content: <ProductSpecifications specifications={product.specifications} />,
             },
             {
               id: "reviews",
-              label: `Reviews (${product.reviewCount})`,
+              label: `রিভিউ (${product.reviewCount})`,
               content: (
                 <ProductReviews
                   reviews={product.reviews}
@@ -187,7 +191,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             },
             {
               id: "faq",
-              label: "FAQ",
+              label: "সাধারণ জিজ্ঞাসা",
               content: <FaqAccordion faqs={product.content.faqs} />,
             },
           ]}

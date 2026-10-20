@@ -21,7 +21,7 @@ export default function ProductPricing({
       )}
       {savings > 0 && (
         <span className="rounded-full bg-accent-500/10 px-3 py-1 text-xs font-bold text-accent-500">
-          Save {formatTaka(savings)} ({discountPercent}%)
+          সাশ্রয় {formatTaka(savings)} ({discountPercent}%)
         </span>
       )}
     </div>

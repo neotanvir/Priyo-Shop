@@ -41,15 +41,15 @@ export default function ReviewForm({
   if (!signedIn) {
     return (
       <div className="rounded-2xl border border-gray-100 bg-white p-5 text-sm text-ink-600">
-        <p className="font-semibold text-ink-800">Share your experience</p>
+        <p className="font-semibold text-ink-800">আপনার অভিজ্ঞতা জানান</p>
         <p className="mt-1">
           <Link
             href={`/login?redirect=${encodeURIComponent(`/products/${productSlug}`)}`}
             className="font-semibold text-primary-600 underline underline-offset-2 hover:text-primary-700"
           >
-            Log in
+            লগ ইন করুন
           </Link>{" "}
-          to write a review for this product.
+          এবং এই পণ্যের রিভিউ লিখুন।
         </p>
       </div>
     );
@@ -61,12 +61,12 @@ export default function ReviewForm({
     return (
       <div className="rounded-2xl border border-gray-100 bg-white p-5 text-sm text-ink-600">
         <p className="font-semibold text-ink-800">
-          {submitted ? "Thank you for your review" : "You have already reviewed this product"}
+          {submitted ? "আপনার রিভিউয়ের জন্য ধন্যবাদ" : "আপনি ইতিমধ্যে এই পণ্যের রিভিউ দিয়েছেন"}
         </p>
         <p className="mt-1">
           {submitted
-            ? "It has been submitted for approval and will appear once published."
-            : "Only one review per product is allowed."}
+            ? "রিভিউটি অনুমোদনের জন্য জমা হয়েছে এবং প্রকাশিত হলে এখানে দেখা যাবে।"
+            : "প্রতিটি পণ্যের জন্য একটি রিভিউ দেওয়া যাবে।"}
         </p>
       </div>
     );
@@ -77,7 +77,7 @@ export default function ReviewForm({
     setError(null);
 
     if (rating < 1) {
-      setError("Please select a star rating.");
+      setError("অনুগ্রহ করে তারকা রেটিং বেছে নিন।");
       return;
     }
 
@@ -90,7 +90,7 @@ export default function ReviewForm({
         setError(result.error);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।");
     } finally {
       setSubmitting(false);
     }
@@ -101,14 +101,14 @@ export default function ReviewForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-5">
       <div>
-        <h3 className="text-sm font-semibold text-ink-800">Write a Review</h3>
+        <h3 className="text-sm font-semibold text-ink-800">রিভিউ লিখুন</h3>
         <p className="mt-0.5 text-xs text-ink-500">
-          Reviews are checked by our team before they appear.
+          আমাদের টিম যাচাই করার পরই রিভিউ প্রকাশিত হয়।
         </p>
       </div>
 
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-xs font-semibold text-ink-700">Your rating *</legend>
+        <legend className="text-xs font-semibold text-ink-700">আপনার রেটিং *</legend>
         <div className="flex items-center gap-1" onMouseLeave={() => setHovered(0)}>
           {[1, 2, 3, 4, 5].map((star) => {
             const filled = star <= (hovered || rating);
@@ -118,7 +118,7 @@ export default function ReviewForm({
                 type="button"
                 onClick={() => setRating(star)}
                 onMouseEnter={() => setHovered(star)}
-                aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                aria-label={`${star} তারকা`}
                 aria-pressed={rating === star}
                 className="rounded p-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
               >
@@ -131,34 +131,34 @@ export default function ReviewForm({
               </button>
             );
           })}
-          <span className="ml-2 text-xs text-ink-500">{rating > 0 ? `${rating} / 5` : "Select a rating"}</span>
+          <span className="ml-2 text-xs text-ink-500">{rating > 0 ? `${rating} / 5` : "রেটিং বেছে নিন"}</span>
         </div>
       </fieldset>
 
       <label className="flex flex-col gap-1 text-xs font-semibold text-ink-700">
-        Title (optional)
+        শিরোনাম (ঐচ্ছিক)
         <input
           type="text"
           value={title}
           maxLength={TITLE_MAX_LENGTH}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Sum up your experience"
+          placeholder="সংক্ষেপে আপনার অভিজ্ঞতা লিখুন"
           className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal text-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         />
       </label>
 
       <label className="flex flex-col gap-1 text-xs font-semibold text-ink-700">
-        Your review *
+        আপনার রিভিউ *
         <textarea
           value={body}
           rows={4}
           maxLength={BODY_MAX_LENGTH}
           onChange={(event) => setBody(event.target.value)}
-          placeholder="What did you think of the product?"
+          placeholder="পণ্যটি আপনার কেমন লেগেছে?"
           className="resize-y rounded-xl border border-gray-200 p-3 text-sm font-normal leading-relaxed text-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         />
         <span className="text-[11px] font-normal text-ink-400">
-          {bodyLength} / {BODY_MAX_LENGTH} characters (minimum {BODY_MIN_LENGTH})
+          {bodyLength} / {BODY_MAX_LENGTH} অক্ষর (সর্বনিম্ন {BODY_MIN_LENGTH})
         </span>
       </label>
 
@@ -175,7 +175,7 @@ export default function ReviewForm({
           className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {submitting ? "Submitting…" : "Submit Review"}
+          {submitting ? "জমা হচ্ছে…" : "রিভিউ জমা দিন"}
         </button>
       </div>
     </form>

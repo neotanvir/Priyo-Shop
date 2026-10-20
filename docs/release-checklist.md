@@ -34,7 +34,7 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 
 ## P1: before launch
 
-- [ ] 6. Remaining English UI in checkout, cart, login and some admin text translated to Bengali (customer-facing first)
+- [ ] 6. Bengali translation of customer-facing UI (plan approved 2026-10-20). **Stage 1 (cart + product page) done locally and verified in the browser, uncommitted at time of writing.** Remaining: Stage 2 checkout, validation/server messages and order confirmation; Stage 3 login/register/forgot/reset/verify (and removal of the placeholder Google/Facebook buttons); Stage 4 English-phrase guard test
 - [ ] 7. Email: configure SMTP, or hide password-reset / verification / order-mail flows
 - [ ] 8. Priyo Shop Cloudinary account for admin image uploads (demo products use local SVGs)
 - [ ] 9. Delivery fallback charges (৳70/100/130) confirmed or removed
@@ -79,6 +79,8 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 - **D5:** English UI remains on the product page ("Buy Now", "Add to Cart", "Stock"), cart, checkout, order confirmation, login, and admin. Also login shows Google/Facebook buttons although no social login is configured (not tested).
 - **D6 (minor):** immediately after sign-in the `/login` page showed an empty body before the redirect; admin showed "Loading dashboard…" for several seconds under the dev server.
 - **D7 (minor, new):** the cart page briefly shows "Your cart is empty" before the client cart hydrates.
+- **D8 (new, found during Stage 1 mobile check):** on mobile widths the sticky product purchase bar (`MobilePurchaseBar`, y 743–812) is partly covered by the fixed bottom navigation (`MobileBottomNav`, y 757–812); both use z-index 40, so the bar's "কার্ট"/"এখনই কিনুন" buttons are hidden behind the nav. Not fixed (layout, out of translation scope).
+- Stage 1 remaining English (server-side, planned for Stage 2): cart stock-issue messages from `validateCartInventoryAction` and review submit errors from `reviewActions.ts`.
 - Test-only note: Address line 2 contained a duplicate of the address because of how the test typed the form; it is not an application defect.
 - Local test order `26102000001` and its stock change were left in the local database (not reset, per instructions).
 

@@ -13,7 +13,7 @@ interface FaqAccordionProps {
 export default function FaqAccordion({ faqs }: FaqAccordionProps) {
   if (faqs.length === 0) {
     return (
-      <p className="text-sm text-ink-500">No frequently asked questions yet.</p>
+      <p className="text-sm text-ink-500">এখনো কোনো সাধারণ জিজ্ঞাসা নেই।</p>
     );
   }
 

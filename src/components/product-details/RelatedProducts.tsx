@@ -11,7 +11,7 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
 
   return (
     <section aria-labelledby="related-products-heading">
-      <SectionHeading title="Related Products" className="mb-6" />
+      <SectionHeading title="সম্পর্কিত পণ্য" className="mb-6" />
 
       <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {products.map((product) => (
