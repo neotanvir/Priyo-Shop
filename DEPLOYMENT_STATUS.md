@@ -1,18 +1,48 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-19 21:20 UTC
+- **Last updated:** 2026-10-20 08:00 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
 - **Status file commit:** the commit that last touched this file (`git log -1 -- DEPLOYMENT_STATUS.md`); a file cannot contain its own commit SHA
-- **Overall status:** In progress — site reachable over HTTPS, one known defect open (plain HTTP)
+- **Overall status:** In progress — **production site currently failing (HTTP 500 on database-dependent pages); hosting-side resource limit under investigation; not resolved**
 - **Production app restarted:** Yes — once, by touching `tmp/restart.txt` at 2026-10-19 21:16 UTC (03:16 server time, UTC+6)
 
 > Evidence rule: everything under "Verified" was run by Claude Code during the milestone it names. Items copied from earlier hand-over notes are labelled **reported** and are not current facts.
 
 ## Latest Milestone
 
+**2026-10-20 — Production incident recorded; local development started.** The live site no longer serves pages (see Incident below). Hosting support is being contacted. Development continues locally. Nothing is resolved yet.
+
+Previous milestone:
+
 **2026-10-19 21:16 UTC — Production restart and first live checks.** The Passenger app was restarted once and `https://priyo-shop.xyz` serves the Priyo Shop storefront from the production database.
+
+## Incident: production failing and hosting resource limit (open, unresolved)
+
+**Verified by Claude Code (HTTP checks from outside, 2026-10-20 ~07:58 UTC):**
+- `https://priyo-shop.xyz/` returns **500**. `/api/version` returns 200.
+- On 2026-10-19 ~21:25 UTC, `/`, `/products`, `/collections/under-500`, `/contact`, `/delivery`, `/login`, `/sitemap.xml` and `/api/auth/get-session` all returned 500, while `/api/version`, `/robots.txt` and the `/admin` redirect worked. These pages had returned 200 at ~21:17–21:19 UTC, so the site regressed after the restart check.
+- The error page shows Next.js digest `1351488887`, emitted by the root layout (it appears on every page, including pages with no product queries). The running build is the one built on 2026-10-19.
+- SSH has been reset by the server ("Connection reset by peer") on every attempt since ~21:18 UTC, including attempts on 2026-10-19 ~21:25 UTC and later. No server logs have been read.
+
+**Reported by the owner (not independently verified):**
+- cPanel → Resource Usage and Setup Node.js App show `cagefs_enter: Unable to fork`.
+- cPanel reports Number of Processes at **120/120 (100%)**.
+- The owner has prepared a ticket for Hostever support.
+
+**Hypothesis (not proven):** the process limit blocks new processes/threads, which would explain the SSH resets, the earlier build/seed thread errors and failing database-backed pages. The underlying exception for digest `1351488887` has not been seen. Part of the load may come from leftover Priyo Shop test or build processes started during this deployment; this is unconfirmed and cannot be checked until process-level access returns.
+
+**Not done / pending:** no process inspection, no log reading, no cleanup, no restart. No production change has been made since the single 2026-10-19 21:16 UTC restart.
+
+## Local development (started 2026-10-20)
+
+Read-only local audit completed 2026-10-20 (nothing modified):
+- Path `D:Projectspriyo-shop`, branch `main`, HEAD equals `origin/main`, working tree clean, no stashes. Local code equals the latest application commit plus the status-file commits.
+- Node v24.18.0 (production uses 22.23.3), npm 11.16.0, Git 2.55. `node_modules` installed and Prisma client generated.
+- **No local MySQL/MariaDB** installed, nothing listening on port 3306, no Docker. **No local `.env`** (only `.env.example`).
+- **Blocker for running locally:** a local MySQL/MariaDB and a `.env` pointing at it. Proposed next steps (awaiting owner approval): install MariaDB, create an empty local database and user, create `.env`, `prisma migrate deploy`, `npm run db:seed`, `npm run dev`.
+- The local database does not exist, so there is no local data to preserve; production data is not involved.
 
 ## Verified Results
 
@@ -91,6 +121,8 @@
 
 ## Blockers and Required Approval
 
+0. **Hosting:** Hostever must clear or explain the 120/120 process usage and the `cagefs_enter: Unable to fork` errors. Until then SSH is unusable and the site returns 500. Awaiting the ticket outcome.
+
 1. Owner action in cPanel: enable **Force HTTPS Redirect** for `priyo-shop.xyz` (or approve me to add an HTTPS redirect rule) so plain-HTTP visitors are not shown a 500.
 2. Owner decision when SSH access is restored: approve a read-only look at the application error log to diagnose the HTTP 500.
 3. Owner action: retrieve the generated admin credential file from the server over a secure channel (SFTP / File Manager), sign in, and change the password.
@@ -98,10 +130,13 @@
 
 ## Next Recommended Action
 
-Enable "Force HTTPS Redirect" for `priyo-shop.xyz` in cPanel → Domains, then re-test `http://priyo-shop.xyz/` (expected: 301 to HTTPS).
+1. Wait for the Hostever ticket; when SSH works, do a read-only process and log check first (no kill, no restart without approval).
+2. Locally: approve the MariaDB install and `.env` setup so development can continue.
+3. Later: enable Force HTTPS Redirect in cPanel and re-test plain HTTP.
 
 ## Milestone History
 
+- **2026-10-20 08:00 UTC** — Incident recorded (500s, process limit 120/120, `cagefs_enter` errors, support ticket prepared). Read-only local audit completed. Nothing resolved; no production change.
 - **2026-10-19 21:20 UTC** — Status file created. Code state `dcb805a`. Live HTTPS checks pass; plain-HTTP 500 and SSH resets recorded as open items. Owner approval needed for the HTTPS redirect.
 - **2026-10-19 21:16 UTC** — Passenger restarted once (`tmp/restart.txt`). `https://priyo-shop.xyz` serves the storefront; compression `br`; TLS valid; 10 demo products read from the production database. Needed approval: given.
 - **2026-10-19 ≈21:10–21:13 UTC** — Production build succeeded (webpack, low concurrency) after a Turbopack build failed on host thread limits; 43/43 read-only smoke checks passed on a temporary port against the production database. Approval: given.
