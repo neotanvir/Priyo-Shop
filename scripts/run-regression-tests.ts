@@ -35,6 +35,7 @@ import { runCheckoutErrorSanitizerTests } from "../src/lib/checkout/errorSanitiz
 import { runCloudinaryTransformTests } from "../src/lib/media/cloudinaryTransform.test";
 import { runProductSaveFeedbackGuardTests } from "../src/components/admin/products/productSaveFeedback.test";
 import { runServiceWorkerBehaviorTests } from "../src/components/pwa/sw-behavior.test";
+import { runCheckoutOrderSnapshotTests } from "../src/lib/checkout/order.test";
 import { runListingParamsTests } from "../src/lib/storefront/listingParams.test";
 import { runListingWhereTests } from "../src/lib/storefront/listing.test";
 import { runInstallPromptDetectionTests } from "../src/lib/pwa/installDetection.test";
@@ -309,6 +310,13 @@ async function main() {
     runRateLimitTests();
   } catch (error) {
     console.error("❌ M5 Rate Limiter suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runCheckoutOrderSnapshotTests();
+  } catch (error) {
+    console.error("❌ Checkout Order Snapshot suite failed:", error);
     hasErrors = true;
   }
 

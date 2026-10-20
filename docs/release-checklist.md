@@ -29,7 +29,7 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 - [ ] 1. Hostever incident resolved (process limit, SSH resets, Prisma "timer has gone away" panics) and the production `.env` limits (`connection_limit`, thread cap) applied, with one verified restart
 - [ ] 2. Backup and rollback plan agreed before deploy: database dump, previous build kept, placeholder app preserved
 - [ ] 3. Real business data: delivery charges saved in admin, real catalogue and photos replacing demo products, owner confirms address, phone and email
-- [x] 4. Browser test of checkout (local DB only) completed 2026-10-20: order, stock deduction and admin visibility verified. **Defects found, see "Checkout test results" below** (D1 must be fixed before launch)
+- [x] 4. Browser test of checkout (local DB only) completed 2026-10-20: order, stock deduction and admin visibility verified. **Defects found, see "Checkout test results" below** (D1 fixed and re-verified, see below)
 - [ ] 5. Production admin login and password change (credentials were generated server-side; not yet used)
 
 ## P1: before launch
@@ -71,7 +71,8 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 
 ### Defects and observations
 
-- **D1 (must fix before launch):** the order confirmation page shows Delivery ৳0 and Total ৳640, but the order was stored and charged as shipping ৳70 and total ৳710 (admin and DB agree). The customer sees the wrong total. Reproduce: add navy `demo-winter-01` ×2, checkout, district Dhaka, city Dhaka City (North), COD, place order, compare the success page with the checkout summary. Likely cause: the success page uses the generic "Standard Delivery" method (fee 0) instead of `order.shippingTotal`.
+- **D1 (FIXED locally 2026-10-20, re-verified in browser):** the order confirmation page shows Delivery ৳0 and Total ৳640, but the order was stored and charged as shipping ৳70 and total ৳710 (admin and DB agree). The customer sees the wrong total. Reproduce: add navy `demo-winter-01` ×2, checkout, district Dhaka, city Dhaka City (North), COD, place order, compare the success page with the checkout summary. Likely cause: the success page uses the generic "Standard Delivery" method (fee 0) instead of `order.shippingTotal`.
+  Fix: `createOrder()` now takes the delivery method the customer was charged (`src/lib/checkout/order.ts`, passed from `CheckoutClient.tsx`); regression test `src/lib/checkout/order.test.ts` (fails without the fix). Re-test: guest order `26102000002` (grey ×1, Dhaka City North, COD): confirmation page showed Delivery ৳70, Total ৳390, matching checkout and the DB (shipping 70, grand total 390); grey stock 25 → 24, navy unchanged at 16; 2 orders total, no server errors.
 - **D2:** admin order items show the product id as "SKU" instead of the variant SKU (`DEMO-WINTER-01-NAV`) and do not show the variant name.
 - **D3:** cart and checkout thumbnails show the grey image for the navy variant (cart stores the default variant image).
 - **D4:** no `InventoryLog` row was written for the stock deduction (quantity changed, log empty). Confirm whether stock history is expected.

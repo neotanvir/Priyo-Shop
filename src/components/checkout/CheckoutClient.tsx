@@ -161,7 +161,18 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const order = createOrder({ form, items, subtotal });
+      const order = createOrder({
+        form,
+        items,
+        subtotal,
+        deliveryMethod: {
+          id: "standard",
+          label: deliveryInfo.label,
+          description: "ঠিকানায় ডেলিভারি",
+          fee: deliveryFee,
+          etaDays: deliveryInfo.eta,
+        },
+      });
 
 
       // 1. Submit to Server Action to persist in the database & execute atomic inventory reservation.

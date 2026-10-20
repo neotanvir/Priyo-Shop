@@ -2,7 +2,7 @@ import type { CartItem } from "@/lib/cart";
 import { getDeliveryMethod } from "./deliveryMethods";
 import { getPaymentMethod } from "./paymentMethods";
 import { computeOrderTotals, couponDiscountFor } from "./pricing";
-import type { CheckoutFormState, PlacedOrder } from "./types";
+import type { CheckoutFormState, DeliveryMethod, PlacedOrder } from "./types";
 
 /** Generates a human-readable mock order number, e.g. BIT-20260720-4821. */
 export function generateOrderNumber(now: Date = new Date()): string {
@@ -17,6 +17,12 @@ export interface CreateOrderInput {
   form: CheckoutFormState;
   items: CartItem[];
   subtotal: number;
+  /**
+   * The delivery method (label + zone fee) the customer saw and was charged at
+   * checkout. Without it the snapshot falls back to the static method, whose
+   * fee is 0, and the confirmation page would understate the total.
+   */
+  deliveryMethod?: DeliveryMethod;
 }
 
 /**
@@ -29,8 +35,9 @@ export function createOrder({
   form,
   items,
   subtotal,
+  deliveryMethod: chargedDeliveryMethod,
 }: CreateOrderInput): PlacedOrder {
-  const deliveryMethod = getDeliveryMethod(form.deliveryMethodId);
+  const deliveryMethod = chargedDeliveryMethod ?? getDeliveryMethod(form.deliveryMethodId);
   const paymentMethod = getPaymentMethod(form.paymentMethodId);
   const discount = couponDiscountFor(form.coupon, subtotal);
   const totals = computeOrderTotals(subtotal, deliveryMethod.fee, discount);

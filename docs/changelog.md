@@ -4,6 +4,9 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 
 ## [Unreleased]
 
+### Fixed
+- Order confirmation page showed Delivery ৳0 and the wrong total for guest orders; it now shows the delivery fee the customer was charged (regression test added).
+
 ### Added
 - Priyo Shop storefront: Bengali hero ("শীতের সঙ্গী, সাশ্রয়ী শাল"), category cards,
   *Under BDT 500* grid, *New Arrivals* (hidden when empty) / featured fallback, benefits strip, footer.
