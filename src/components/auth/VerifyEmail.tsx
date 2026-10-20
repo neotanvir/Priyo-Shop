@@ -5,6 +5,8 @@ import Link from "next/link";
 import { CheckCircle2, Loader2, MailCheck, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { resendVerificationEmailAction } from "@/app/actions/auth/verificationActions";
+import { RESEND_MESSAGES } from "@/lib/auth/resendVerification";
 
 interface VerifyEmailProps {
   token?: string;
@@ -15,7 +17,21 @@ type VerifyStatus = "pending" | "verifying" | "success" | "error";
 export default function VerifyEmail({ token }: VerifyEmailProps) {
   const { verifyEmail } = useAuth();
   const [status, setStatus] = useState<VerifyStatus>(token ? "verifying" : "pending");
-  const [resent, setResent] = useState(false);
+  const [resend, setResend] = useState<{ state: "idle" | "sending" | "sent" | "error"; message: string }>({
+    state: "idle",
+    message: "",
+  });
+
+  async function handleResend() {
+    if (resend.state === "sending") return;
+    setResend({ state: "sending", message: "" });
+    try {
+      const result = await resendVerificationEmailAction();
+      setResend({ state: result.ok ? "sent" : "error", message: result.message });
+    } catch {
+      setResend({ state: "error", message: RESEND_MESSAGES.FAILED });
+    }
+  }
 
   useEffect(() => {
     if (!token) return;
@@ -76,13 +92,21 @@ export default function VerifyEmail({ token }: VerifyEmailProps) {
         <MailCheck className="size-6" aria-hidden="true" />
       </span>
       <p className="text-sm text-ink-600">
-        আমরা আপনার ইমেইলে একটি যাচাইকরণ লিংক পাঠিয়েছি। অ্যাকাউন্ট নিশ্চিত করতে লিংকটি খুলুন।
+        আপনার ইমেইল যাচাই করতে ইমেইলে পাঠানো লিংকটি খুলুন। ইমেইল না পেলে নিচের বোতামে আবার পাঠানোর অনুরোধ করুন।
       </p>
-      {resent ? (
-        <p className="text-sm font-medium text-success-600">যাচাইকরণ ইমেইল পাঠানো হয়েছে।</p>
-      ) : (
-        <Button type="button" variant="outline" onClick={() => setResent(true)}>
-          যাচাইকরণ ইমেইল আবার পাঠান
+      {resend.state === "sent" && (
+        <p role="status" className="text-sm font-medium text-success-600">
+          {resend.message}
+        </p>
+      )}
+      {resend.state === "error" && (
+        <p role="alert" className="text-sm font-medium text-accent-500">
+          {resend.message}
+        </p>
+      )}
+      {resend.state !== "sent" && (
+        <Button type="button" variant="outline" onClick={handleResend} disabled={resend.state === "sending"}>
+          {resend.state === "sending" ? "পাঠানো হচ্ছে…" : "যাচাইকরণ ইমেইল আবার পাঠান"}
         </Button>
       )}
       <Link href="/" className="text-sm font-semibold text-ink-500 hover:text-primary-600">

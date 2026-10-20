@@ -4,18 +4,21 @@ Local-first workflow: build and test locally on a local database only. Deploy
 to production only after the P0 items below are done and the owner explicitly
 approves. Never copy local demo data into production. Never commit secrets.
 
-Status key: `[x]` done, `[ ]` open. Update this file after each milestone and
-mirror the summary in `DEPLOYMENT_STATUS.md`.
+Status key (evidence required for DONE — nothing is marked done without it):
+- **DONE** — verified with evidence recorded below
+- **PARTIAL** — some of it is done and verified, the rest is open
+- **BLOCKED** — cannot proceed until something outside the code changes (hosting, owner decision)
+- **UNVERIFIED** — believed true or planned, but not checked
 
-Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
+Last reviewed: 2026-10-20 10:34 UTC, repository at `c42b845` plus uncommitted local changes (D7/D9 fixes, see "Local production build and start"). **Deployment is not authorised and is blocked; production is unchanged by this work.**
 
 ## Baseline (verified locally 2026-10-20)
 
-- [x] `npx tsc --noEmit` passes
-- [x] `npm run lint` passes
-- [x] `npm run test:regression` passes (all suites)
-- [x] Local dev server: 25 public routes return 200; `/profile` and `/admin*` redirect to login
-- [ ] `npm run build` and production-mode start (not run; needs the dev server stopped)
+- **DONE** `npx tsc --noEmit` passes (exit 0)
+- **DONE** `npm run lint` passes (no output)
+- **DONE** `npm run test:regression` passes: 311 PASS lines, 0 failures, all suites
+- **DONE** Local production build and start (Next 15.5.20, Node v24.18.0): `npm run build` exit 0 in 1m19s with no warnings; `next start` ready in 1.6 s; 24 public routes return 200 and `/profile`, `/admin` redirect (307); see "Local production build and start"
+- **DONE** Bengali UI guard test proven to fail on a reintroduced English label (`ProductActions.tsx` line 52 reported, file restored, no diff)
 
 ## Already implemented
 
@@ -26,29 +29,29 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 
 ## P0: release blockers
 
-- [ ] 1. Hostever incident resolved (process limit, SSH resets, Prisma "timer has gone away" panics) and the production `.env` limits (`connection_limit`, thread cap) applied, with one verified restart
-- [ ] 2. Backup and rollback plan agreed before deploy: database dump, previous build kept, placeholder app preserved
-- [ ] 3. Real business data: delivery charges saved in admin, real catalogue and photos replacing demo products, owner confirms address, phone and email
-- [x] 4. Browser test of checkout (local DB only) completed 2026-10-20: order, stock deduction and admin visibility verified. **Defects found, see "Checkout test results" below** (D1 fixed and re-verified, see below)
-- [ ] 5. Production admin login and password change (credentials were generated server-side; not yet used)
+- **BLOCKED** 1. Hostever incident (process limit 120/120, `cagefs_enter: Unable to fork`, SSH resets, Prisma "timer has gone away" panics, production HTTP 500). Evidence: external checks on 2026-10-19/20 (500 on database-backed pages, `/api/version` 200); owner-reported cPanel messages; `stderr.log` excerpt pasted by the owner. **Hostever replied suggesting terminal process inspection — recorded as a support response, not a fix; the incident is not resolved.** The proposed `.env` limits (`connection_limit=1&pool_timeout=20`, `TOKIO_WORKER_THREADS=2`) have not been applied and are not proven to help. No production check has been made since ~2026-10-20 08:00 UTC.
+- **UNVERIFIED** 2. Backup and rollback plan: not written or agreed (production database dump, previous build kept, placeholder app preserved). Nothing exists as a restorable artefact except schema backups taken on the server before seeding (not re-checked).
+- **PARTIAL** 3. Real business data: contact details and Facebook page are in the site (taken from the owner's Facebook page screenshot) but **not owner-confirmed**; delivery charges not saved in admin (checkout uses fallback ৳70/100/130); catalogue is 10 labelled demo products with local SVG placeholders; no real products or photos.
+- **DONE** 4. Browser test of checkout on the local database: orders `26102000001`–`26102000005` (COD) stored correctly (totals, shipping, stock, admin visibility); re-run on the production build (order `26102000005`). Defects found were fixed — see "Checkout test results".
+- **UNVERIFIED** 5. Production admin login and password change: the admin credential was generated on the server and has never been used or retrieved by Claude Code; production sign-in is impossible to test while the site returns 500.
 
 ## P1: before launch
 
-- [ ] 6. Bengali translation of customer-facing UI (plan approved 2026-10-20). **Stages 1-3 pushed (`70c3189`, `eb58354`, `1ced488`). Stage 4 (English-phrase guard test, `src/lib/i18n/bengaliUiGuard.test.ts`) done locally and passing, uncommitted at time of writing.** Not yet translated: the `/profile` customer pages, email templates (SMTP not configured), thrown service errors without a mapping, district/upazila names; the admin area stays English by decision
-- [ ] 7. Email: configure SMTP, or hide password-reset / verification / order-mail flows
-- [ ] 8. Priyo Shop Cloudinary account for admin image uploads (demo products use local SVGs)
-- [ ] 9. Delivery fallback charges (৳70/100/130) confirmed or removed
-- [ ] 10. Payments: only cash on delivery is implemented; remove bKash/Nagad/card options from the UI/schema or plan gateway work
-- [ ] 11. Terms, privacy and returns wording reviewed by the owner
+- **PARTIAL** 6. Bengali translation of customer-facing UI (Stages 1–4 pushed: `70c3189`, `eb58354`, `1ced488`, `a2f269f`; guard test in the suite). Still English: the `/profile` customer pages, email templates, district/upazila names and division sub-labels in the location dropdown, unmapped thrown service errors (passed through unchanged), and the admin area (English by decision; admin login/settings validation messages are Bengali because they share validators, so that area is mixed). Remaining English text is not exhaustively inventoried outside the guarded files.
+- **BLOCKED** 7. Email (verification, password reset, order mail): SMTP is not configured locally or on production, so no email can be sent. D9 is fixed so the UI no longer pretends otherwise (see D9). Decide: configure SMTP mailboxes, or hide the email flows.
+- **UNVERIFIED** 8. Cloudinary image uploads: no Priyo Shop Cloudinary account configured; upload code path untested. Demo products use local SVGs.
+- **UNVERIFIED** 9. Delivery fallback charges (৳70/100/130): working as designed at checkout (verified in orders 2–5), but not confirmed by the owner as real charges.
+- **PARTIAL** 10. Payments: only cash on delivery works (verified); bKash/Nagad/card options are shown disabled with "শীঘ্রই" (soon). Owner decision still needed: keep the disabled options or remove them until gateways exist.
+- **UNVERIFIED** 11. Terms, privacy and returns wording: generic Bengali text, not reviewed by the owner or a lawyer.
 
 ## P2: quality and hardening
 
-- [ ] 12. End-to-end browser tests (home, filters, cart, checkout)
-- [ ] 13. Local `npm run build` and production-mode start
-- [ ] 14. Mobile / slow-network performance (Lighthouse), accessibility, keyboard navigation
-- [ ] 15. Security headers, production rate-limit config, admin role review
-- [ ] 16. Use Node 22.x locally to match production (22.23.3); local is v24
-- [ ] 17. Restrict the local MariaDB to localhost (`bind-address=127.0.0.1`)
+- **UNVERIFIED** 12. End-to-end browser tests: manual browser checks only; the suite has no browser layer (layout and flow regressions are not automatically caught).
+- **DONE** 13. Local production build and start (see Baseline and "Local production build and start").
+- **UNVERIFIED** 14. Performance (Lighthouse), accessibility audit, keyboard navigation, slow-network behaviour: not run.
+- **PARTIAL** 15. Security headers: production-mode responses carry **no** security headers (no HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy or CSP; `X-Powered-By: Next.js` is sent). Rate limiting exists for auth and checkout lookups (tests pass) but its production configuration is unverified; admin role review not done.
+- **UNVERIFIED** 16. Node 22 locally: local is v24.18.0, production is 22.23.3; the build/start was tested on v24 only.
+- **UNVERIFIED** 17. Local MariaDB listens on all interfaces (`0.0.0.0:3306`); `bind-address=127.0.0.1` not applied (owner action).
 
 ## Checkout test results (local, 2026-10-20)
 
@@ -78,15 +81,30 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 - **D4 (FIXED locally, verified):** investigation showed this was a gap, not intended behaviour: admin adjustments and reservations wrote `InventoryLog` rows, but the three order paths that change on-hand stock (placement raw `UPDATE`, restock on cancel/return, re-deduct on reopen) wrote none, so stock history could not explain a drop. They now record each movement in the same transaction through `src/lib/inventory/stockLedger.ts` (`ORDER_PLACED`, `ORDER_RESTOCK`, `ORDER_REOPENED`, with the order id as reference and quantity/reserved after). Verified on the local DB with order `26102000004`: placed (navy stock 15 → 14, log −1), cancelled in admin (→ 15, log +1), reopened (→ 14, log −1). Tests: `stockLedger.test.ts`. Note: nothing in the UI reads `InventoryLog` yet; the rows are an audit trail for a future stock-history view.
 - **D5:** English UI remains on the product page ("Buy Now", "Add to Cart", "Stock"), cart, checkout, order confirmation, login, and admin. Also login shows Google/Facebook buttons although no social login is configured (not tested).
 - **D6 (minor):** immediately after sign-in the `/login` page showed an empty body before the redirect; admin showed "Loading dashboard…" for several seconds under the dev server.
-- **D7 (minor, new):** the cart page briefly shows "Your cart is empty" before the client cart hydrates.
+- **D7 (FIXED locally, uncommitted, verified):** the cart page showed "আপনার কার্টে কোনো পণ্য নেই" for a moment before the client cart loaded (`CartView` ignored the provider's `hydrated` flag). It now renders a skeleton (`aria-busy`) until hydration. Evidence: the server-rendered HTML of `/cart` contains the skeleton and no empty-state text (it contained the empty state before); after hydration a seeded cart shows its item and an empty cart shows the empty state. The brief flash itself cannot be captured by the tooling, so the proof is the server HTML plus the end states.
 - **D8 (FIXED locally, verified at 375px and 320px):** the sticky product purchase bar (`MobilePurchaseBar`) was covered by the fixed bottom navigation (`MobileBottomNav`); both were `bottom-0 z-40`. The bar now sits directly above the nav (`bottom-[calc(3.5rem+safe-area)]`, `z-30`), the product page has enough bottom padding, and the Buy button is wider (the bag icon is hidden below 360px) so "এখনই কিনুন" is no longer truncated. Verified: bar bottom meets nav top with no overlap, all three bar buttons receive taps, no horizontal overflow, footer content stays reachable. There is no automated layout test for this (the suite has no browser layer; see item 12).
 - Stage 2 verification (local, guest, browser): checkout page, validation errors (empty form, invalid phone, invalid postcode), invalid coupon, over-stock cart warning and order confirmation all render in Bengali; COD order `26102000003` stored as subtotal 320 + shipping 70 = 390 and navy stock 16 → 15; no server errors; no horizontal overflow at 375px. Remaining English after Stage 2: district/upazila names and division sub-labels in the location dropdown (data), `optionalEmailError` and other `lib/auth` validation messages (Stage 3), moderation/admin messages in `reviewActions.ts`, and unmapped thrown service errors (passed through unchanged by `sanitizeCheckoutError`).
 - Stage 3 verification (local, browser): login, register, forgot-password, reset-password and verify-email pages and all their validation/server errors render in Bengali (empty-form errors, wrong password, duplicate phone, password mismatch, invalid email, fake reset/verify tokens); a local test customer sign-up, customer account menu and logout work; the local admin sign-in with redirect to `/admin/orders` still works; no horizontal overflow at 375px. Local test customer `TEST Customer` (fake phone) was left in the local database.
-- **D9 (new, found in Stage 3):** the verify-email page "Resend verification email" button only flips a UI flag and shows "Verification email sent." without sending anything; and password-reset / verification emails cannot be sent until SMTP is configured (checklist item 7).
+- **D9 (FIXED locally, uncommitted; send path UNVERIFIED):** the verify-email page "Resend verification email" button only flipped a UI flag and claimed "Verification email sent." — there was no backend call at all, and the page text also said a link had already been sent. Now `resendVerificationEmailAction` (`src/app/actions/auth/verificationActions.ts`) decides via the pure `decideResendVerification` (`src/lib/auth/resendVerification.ts`) and reports the real outcome: not signed in → ask to log in; phone-only account (sentinel email) → no email on the account; already verified → says so; SMTP not configured (`isSmtpConfigured()`, presence check only) → says email cannot be sent now; otherwise it calls Better Auth `sendVerificationEmail`, throttled to 3/min per user, and says a *request* was made (delivery cannot be confirmed). Verified in the browser on the local DB: signed out → "ইমেইল আবার পাঠাতে হলে আগে লগ ইন করুন।"; local admin (verified email) → "আপনার ইমেইল ইতিমধ্যে যাচাই করা হয়েছে।"; TEST Customer (phone only) → "…কোনো ইমেইল ঠিকানা নেই…". **Not verified:** the actual send (needs SMTP and a real unverified email). Tests: `resendVerification.test.ts` (4 checks).
 - Stage 3 notes: the shared `emailError`/`phoneError` validators now return Bengali, so the admin login and admin settings forms show Bengali validation text while the rest of the admin UI stays English; the admin account menu keeps its English "Logout" (new optional `logoutLabel` prop); unknown/technical auth errors are replaced by a Bengali fallback instead of being shown raw.
 - Stage 4 guard (local): `bengaliUiGuard.test.ts` scans 63 customer-facing `.tsx` files (cart, checkout, product page, auth, product-card actions, quantity stepper, product route) for banned English phrases, English-only labels/placeholders/aria-labels and English JSX text lines, ignoring comments, brand names, email and numeric format hints; it also asserts the placeholder social buttons stay removed. Proven to fail with file:line when an English label is put back (checked on `ProductActions.tsx`, then restored). It found and fixed one leftover in the share block (`ShareActions.tsx`, "Link copied" / "Share / Copy link"; that non-compact variant is not currently rendered on any page, so it was not checked visually).
 - Test-only note: Address line 2 contained a duplicate of the address because of how the test typed the form; it is not an application defect.
-- Local test order `26102000001` and its stock change were left in the local database (not reset, per instructions).
+- Local test data preserved (not reset): orders `26102000001`–`26102000005` (order 4 was cancelled then reopened during stock-ledger verification and is active; order 5 was placed on the production build), the `TEST Customer` account (fake phone), and the resulting stock levels (grey 23, navy 14).
+
+## Local production build and start (2026-10-20, `priyo_local` only)
+
+| Check | Result |
+| --- | --- |
+| Dev server stopped | only this project's own `next dev` processes were stopped (verified by command line); port 3000 free afterwards; MariaDB left running |
+| `npm run build` | exit 0, 1m19s, Next 15.5.20 (Turbopack), Node v24.18.0, no warnings; BUILD_ID present; middleware 39.3 kB; shared first-load JS 196 kB |
+| `next start -H 127.0.0.1 -p 3000` | ready in 1.6 s, no errors in the server log |
+| Routes | `/api/version`, `/`, `/products`, `/products/demo-winter-01`, `/collections/*`, `/categories`, `/cart`, `/checkout`, `/search`, `/contact`, `/delivery`, `/returns`, `/terms`, `/privacy`, `/login`, `/register`, `/forgot-password`, `/verify-email`, `/wishlist`, sitemap, robots, manifest, OG image → 200 (≤0.21 s); `/profile`, `/admin` → 307 |
+| Cart | seeded cart renders item and totals (৳320 × 1) with no empty-state text |
+| COD checkout (guest) | order `26102000005`: checkout summary ৳320 + ৳70 = ৳390, confirmation page the same; DB subtotal 320, shipping 70, grand total 390 (matches); grey stock 24 → 23; `InventoryLog` row `ORDER_PLACED` −1, quantity after 23, referencing the order |
+| Admin sign-in | local admin sign-in with redirect to `/admin/orders` works in production mode; order 5 listed ("Showing 1–5 of 5") |
+| Mobile purchase bar | 375px and 320px: bar bottom 756/584 vs nav top 757/585 (no overlap), all three bar buttons receive taps, no label truncated, no horizontal overflow |
+| Response headers | `X-Priyo-Commit: c42b845`; no `content-encoding` (`compress:false` by design — compression is expected from the web-server layer; not verifiable locally); no security headers (see item 15) |
+| Not covered | `server.js`/LiteSpeed `lsnode` startup path (tested with `next start`, not the production wrapper), Node 22, Hostever limits, sustained load |
 
 ## Known risks
 
@@ -102,4 +120,5 @@ Production and local `.env` files are separate; production secrets never live in
 
 ## Bugs / issues log
 
-- Production returns 500 on database-backed pages (Prisma P1001 and engine panics); under investigation with Hostever. See `DEPLOYMENT_STATUS.md`.
+- Production returned 500 on database-backed pages at the last check (Prisma P1001 and engine panics); not resolved; Hostever's terminal-inspection reply is a support response, not a fix. See `DEPLOYMENT_STATUS.md`.
+- D7/D9 fixes and this documentation are uncommitted at the time of writing.

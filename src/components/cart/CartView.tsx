@@ -6,6 +6,7 @@ import { AlertTriangle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ProductCard from "@/components/home/ProductCard";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Skeleton from "@/components/ui/Skeleton";
 import CartLineItem from "@/components/cart/CartLineItem";
 import CartSummary from "@/components/cart/CartSummary";
 import EmptyCart from "@/components/cart/EmptyCart";
@@ -24,7 +25,7 @@ interface CartViewProps {
 }
 
 export default function CartView({ recommendations = [] }: CartViewProps) {
-  const { items, totals, isEmpty, updateQuantity, removeItem, clear } = useCart();
+  const { items, totals, isEmpty, hydrated, updateQuantity, removeItem, clear } = useCart();
   const { success } = useToast();
   const [issues, setIssues] = useState<CartInventoryIssue[]>([]);
 
@@ -57,7 +58,14 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
 
   return (
     <div className="flex flex-col gap-12">
-      {isEmpty ? (
+      {!hydrated ? (
+        // The persisted cart loads after mount; show a placeholder instead of flashing
+        // "your cart is empty" for a cart that is about to appear (D7).
+        <div className="grid gap-8 lg:grid-cols-[1fr_360px]" aria-busy="true">
+          <Skeleton className="h-40 w-full rounded-2xl" />
+          <Skeleton className="h-56 w-full rounded-2xl" />
+        </div>
+      ) : isEmpty ? (
         <EmptyCart />
       ) : (
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">

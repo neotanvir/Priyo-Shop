@@ -1,9 +1,9 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 10:07 UTC
+- **Last updated:** 2026-10-20 10:34 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
-- **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
+- **Latest pushed commit:** `c42b8452b55236905c0aa96ae05d4e007ed629de` (`origin/main`). **Production is still running the 2026-10-19 build of `dcb805a`** — none of the later commits has been deployed. Local, uncommitted: D7 and D9 fixes (see Milestone History).
 - **Status file commit:** the commit that last touched this file (`git log -1 -- DEPLOYMENT_STATUS.md`); a file cannot contain its own commit SHA
 - **Overall status:** In progress — **production site currently failing (HTTP 500 on database-dependent pages); hosting-side resource limit under investigation; not resolved**
 - **Production app restarted:** Yes — once, by touching `tmp/restart.txt` at 2026-10-19 21:16 UTC (03:16 server time, UTC+6)
@@ -12,7 +12,7 @@
 
 ## Latest Milestone
 
-**2026-10-20 — Production incident recorded; local development started.** The live site no longer serves pages (see Incident below). Hosting support is being contacted. Development continues locally. Nothing is resolved yet.
+**2026-10-20 — Local stabilisation pass.** Local code verified (`tsc`, lint, 311 regression checks, local production build and start, COD checkout, stock ledger, auth, mobile layout); D7 and D9 fixed locally (uncommitted). **Production is unchanged and the Hostever incident is unresolved; deployment is blocked and not authorised.**
 
 Previous milestone:
 
@@ -37,12 +37,16 @@ Previous milestone:
 
 **Hypothesis (not proven):** the process limit blocks new processes/threads, which would explain the SSH resets, the earlier build/seed thread errors and failing database-backed pages. The underlying exception for digest `1351488887` has not been seen. Part of the load may come from leftover Priyo Shop test or build processes started during this deployment; this is unconfirmed and cannot be checked until process-level access returns.
 
-**Not done / pending:** no process inspection, no log reading, no cleanup, no restart. No production change has been made since the single 2026-10-19 21:16 UTC restart.
+**Support response (recorded, not a fix):** the owner received a Hostever reply suggesting inspecting processes from a terminal. That is a suggestion, not evidence the underlying limit problem is resolved; SSH to the host has been reset on every attempt, and no process was killed by Claude Code. Hostever had earlier killed the account's processes (owner-forwarded message); the site still failed afterwards with the same database-layer errors.
+
+**Evidence from the owner-pasted `stderr.log`:** `P1001 Can't reach database server at localhost:3306` (digest `1351488887`) and Prisma engine panics `PANIC: timer has gone away` (digests `883598327`, `3463367020`), plus earlier start-up errors from before `.env`/the build existed. Consistent with thread/process exhaustion, not proven.
+
+**Not done / pending:** no process inspection, no log reading by Claude Code, no cleanup, no restart. No production change has been made since the single 2026-10-19 21:16 UTC restart.
 
 ## Local development (started 2026-10-20)
 
 Read-only local audit completed 2026-10-20 (nothing modified):
-- Path `D:Projectspriyo-shop`, branch `main`, HEAD equals `origin/main`, working tree clean, no stashes. Local code equals the latest application commit plus the status-file commits.
+- Path `D:\Projects\priyo-shop`, branch `main`, HEAD equals `origin/main`, working tree clean, no stashes. Local code equals the latest application commit plus the status-file commits.
 - Node v24.18.0 (production uses 22.23.3), npm 11.16.0, Git 2.55. `node_modules` installed and Prisma client generated.
 - **No local MySQL/MariaDB** installed, nothing listening on port 3306, no Docker. **No local `.env`** (only `.env.example`).
 - The audit blocker (no local MySQL/MariaDB, no `.env`) has since been resolved — see "Local setup result" below.
@@ -51,9 +55,9 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 - MariaDB 11.4.13 installed locally by the owner (same series as production); service running.
 - Empty database `priyo_local` and a dedicated local user created by the owner running a prepared SQL file; `.env` generated locally (gitignored; values never printed or committed).
 - `prisma migrate deploy`: applied `20261020000000_init` successfully. `npm run db:seed`: completed.
-- `npm run dev` runs at http://localhost:3000. Checked: `/`, `/products`, `/collections/under-500`, `/collections/new-arrivals`, `/contact`, `/api/version` all return 200; `/products` lists 10 demo products; `/admin` redirects to login (307). Not tested locally: checkout, admin sign-in, regression suite after this setup.
+- `npm run dev` ran at http://localhost:3000 (stopped on 2026-10-20 for the production build test). Checked at setup: key routes 200, `/products` lists 10 demo products, `/admin` redirects to login. Checkout, admin sign-in and the regression suite were tested afterwards — see the checklist and Milestone History.
 - Local-only; production, its database and Bitoron were not touched. MariaDB currently listens on all interfaces locally (owner may restrict with `bind-address=127.0.0.1`).
-- The local database does not exist, so there is no local data to preserve; production data is not involved.
+- Local test data now exists and is preserved: 5 test COD orders, the `TEST Customer` account, stock changes (grey 23, navy 14). Production data is not involved.
 
 ## Verified Results
 
@@ -118,8 +122,8 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 **Access issue.** SSH connections to the server started to be reset by the peer at about 21:18 UTC, after many sessions; cause unknown (likely a login/connection throttle). Application error logs have therefore not been re-read since the restart.
 
-**Not verified:**
-- Customer checkout and a cash-on-delivery order in a real browser (only a script on the disposable database)
+**Not verified (production):**
+- Customer checkout and a cash-on-delivery order on the live site (verified only locally and by script on the disposable database)
 - Admin sign-in on production (the generated admin password has not been used or retrieved by Claude Code)
 - Email sending (SMTP not configured)
 - Behaviour under sustained use, Passenger auto-restart, and the application error log after the restart
@@ -141,12 +145,14 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Next Recommended Action
 
-1. Wait for the Hostever ticket; when SSH works, do a read-only process and log check first (no kill, no restart without approval).
-2. Locally: approve the MariaDB install and `.env` setup so development can continue.
-3. Later: enable Force HTTPS Redirect in cPanel and re-test plain HTTP.
+1. Owner: review this status and the checklist; decide what to commit/push (D7/D9 and docs are uncommitted).
+2. Hostever: ask them to state the account's process/thread limits and what holds the 120 processes; do not treat the terminal-inspection suggestion as a fix. When SSH works, do a read-only process and log check first (no kill, no restart without approval).
+3. Before any deploy: backup and rollback plan, the `.env` limits fix, real business data, SMTP decision — then a fresh approval.
+4. Later: Force HTTPS Redirect in cPanel and re-test plain HTTP.
 
 ## Milestone History
 
+- **2026-10-20 10:34 UTC** — Stabilisation and verification pass (local only, `priyo_local`). Git: `main` = `origin/main` = `c42b845`, clean at start, only `origin` has an enabled push URL (`bitoron-upstream` push is disabled), 0 stashes — every earlier change was already pushed. Checks: `tsc` exit 0, lint clean, regression 311 PASS / 0 failures, Bengali guard proven to catch a reintroduced English label. Fixed locally and left **uncommitted**: D7 (cart skeleton until hydration) and D9 (honest resend-verification action). Local production build (exit 0, 1m19s) and `next start` verified: 24 public routes 200, COD order `26102000005` (৳390, stock 24→23, stock-ledger row), admin sign-in, cart, mobile bar at 375/320px. Dev and production servers stopped afterwards. Existing local test orders, `TEST Customer` and stock preserved. Nothing pushed or deployed; production untouched; Hostever incident unresolved.
 - **2026-10-20 10:07 UTC** — D8 (mobile purchase bar hidden behind bottom nav) and D4 (no stock log for order stock changes) fixed locally and verified on `priyo_local` / in the browser; D4 has regression tests. `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched. Local test order `26102000004` was cancelled and reopened during verification and is now an active test order.
 - **2026-10-20 09:58 UTC** — Bengali translation Stage 4: regression guard (`bengaliUiGuard.test.ts`) added; it passes on the current tree and was shown to fail when an English label is reintroduced; one leftover English string in `ShareActions.tsx` fixed. `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.
 - **2026-10-20 09:25 UTC** — Bengali translation Stage 3 (login, register, forgot/reset password, verify email, auth messages, customer account menu; inactive Google/Facebook placeholder buttons removed) implemented locally and verified in the browser on `priyo_local` (including a local test sign-up and admin sign-in); `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.

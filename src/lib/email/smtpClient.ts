@@ -58,3 +58,13 @@ export function getSmtpTransport(sender: EmailSender): nodemailer.Transporter {
   transporters.set(sender, transport);
   return transport;
 }
+
+/**
+ * True when the server environment has the SMTP settings needed to send system
+ * email. Checks presence only — it never connects and never exposes a value.
+ */
+export function isSmtpConfigured(sender: EmailSender = "system"): boolean {
+  const user = sender === "support" ? process.env.SMTP_SUPPORT_USER : process.env.SMTP_SYSTEM_USER;
+  const pass = sender === "support" ? process.env.SMTP_SUPPORT_PASS : process.env.SMTP_SYSTEM_PASS;
+  return Boolean(process.env.SMTP_HOST && user && pass);
+}

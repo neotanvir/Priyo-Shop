@@ -17,6 +17,8 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 - Non-functional Google/Facebook sign-in buttons (no OAuth was configured) from the login and register forms.
 
 ### Fixed
+- Cart page no longer flashes "your cart is empty" before the saved cart loads (skeleton until hydration).
+- "Resend verification email" no longer claims success without sending: it now reports the real outcome (not signed in, no email on the account, already verified, email not configured, or a send request made).
 - Order stock movements (placement, cancel/return restock, reopen re-deduct) are now recorded in the stock audit log (`InventoryLog`).
 - On phones the product page purchase bar no longer sits behind the bottom navigation, and its Buy button label is no longer truncated.
 - Admin order detail now shows the order line's real SKU and variant name instead of the internal product id.
