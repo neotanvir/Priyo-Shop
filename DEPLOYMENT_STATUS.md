@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 08:41 UTC
+- **Last updated:** 2026-10-20 08:47 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -19,6 +19,8 @@ Previous milestone:
 **2026-10-19 21:16 UTC — Production restart and first live checks.** The Passenger app was restarted once and `https://priyo-shop.xyz` serves the Priyo Shop storefront from the production database.
 
 **Release checklist:** see [docs/release-checklist.md](docs/release-checklist.md) (prioritized features, tests, bugs, configuration, blockers). Local-first workflow: develop and test locally; deploy only after P0 items pass, the Hostever incident is resolved, a backup/rollback plan exists, and the owner approves.
+
+**Local checkout test (2026-10-20, local database only):** a real-browser cash-on-delivery order was placed, persisted correctly (order total ৳710), deducted stock correctly (navy variant 18 → 16) and appeared correctly in the local admin. One launch-blocking defect was found: the order confirmation page shows the wrong delivery fee and total (৳0 / ৳640 instead of ৳70 / ৳710). Further minor defects are listed in `docs/release-checklist.md`. No code was changed, nothing was deployed, production was not touched.
 
 ## Incident: production failing and hosting resource limit (open, unresolved)
 
@@ -145,6 +147,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 08:47 UTC** — Local browser checkout/COD test completed on `priyo_local`: order, stock and admin visibility verified; defects D1–D6 recorded (D1 blocks launch). No code change, no production change.
 - **2026-10-20 08:41 UTC** — Release checklist added (`docs/release-checklist.md`); local-first workflow adopted. Docs only; no production change.
 - **2026-10-20 08:24 UTC** — Local development environment set up and verified (MariaDB 11.4.13, migrate, seed, dev server, key pages 200). No production change; incident still open.
 - **2026-10-20 08:00 UTC** — Incident recorded (500s, process limit 120/120, `cagefs_enter` errors, support ticket prepared). Read-only local audit completed. Nothing resolved; no production change.

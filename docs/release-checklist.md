@@ -29,7 +29,7 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 - [ ] 1. Hostever incident resolved (process limit, SSH resets, Prisma "timer has gone away" panics) and the production `.env` limits (`connection_limit`, thread cap) applied, with one verified restart
 - [ ] 2. Backup and rollback plan agreed before deploy: database dump, previous build kept, placeholder app preserved
 - [ ] 3. Real business data: delivery charges saved in admin, real catalogue and photos replacing demo products, owner confirms address, phone and email
-- [ ] 4. Browser test of checkout (local DB only): add to cart, cash-on-delivery order, success page, stock deduction, order visible in admin
+- [x] 4. Browser test of checkout (local DB only) completed 2026-10-20: order, stock deduction and admin visibility verified. **Defects found, see "Checkout test results" below** (D1 must be fixed before launch)
 - [ ] 5. Production admin login and password change (credentials were generated server-side; not yet used)
 
 ## P1: before launch
@@ -49,6 +49,36 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 - [ ] 15. Security headers, production rate-limit config, admin role review
 - [ ] 16. Use Node 22.x locally to match production (22.23.3); local is v24
 - [ ] 17. Restrict the local MariaDB to localhost (`bind-address=127.0.0.1`)
+
+## Checkout test results (local, 2026-10-20)
+
+Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), local MariaDB 11.4.13, database `priyo_local` (verified before the test), built-in browser at 1024x768. No application code was changed. Test data is fake (name "TEST Local Order", fake phone); no personal data recorded here.
+
+| # | Step | Result | Evidence |
+| --- | --- | --- | --- |
+| 1 | Open storefront | PASS | home and product pages load (200), Bengali UI |
+| 2 | Open product, choose variant and quantity | PASS | `demo-winter-01`, variant Navy (stock 18), quantity 2 |
+| 3 | Add to cart | PASS | cart state held 1 line, qty 2, navy variant id |
+| 4 | Verify cart | PASS | ৳320 × 2 = ৳640 subtotal and total (delivery not yet applied) |
+| 5 | Checkout with valid test data | PASS | delivery recalculated: Inside Dhaka City ৳70, total ৳710; city/district selectors worked |
+| 6 | Select Cash on Delivery, submit once | PASS | bKash/Card options correctly disabled ("Soon"); one submit |
+| 7 | Confirmation page and order number | PASS with defect D1 | order `26102000001` shown; **page showed Delivery ৳0 and Total ৳640** |
+| 8 | Order persisted in local DB | PASS | 1 order: subtotal 640, shipping 70, grand total 710, status/financial status PENDING; 1 item (qty 2, unit 320, line 640); payment COD PENDING 710 |
+| 9 | Inventory decreases correctly | PASS | `DEMO-WINTER-01-NAV` 18 → 16, grey variant unchanged at 25, `reserved` 0 |
+| 10 | Admin sign-in (local test admin) | PASS | sign-in 200; admin pages load |
+| 11 | Admin order list and detail | PASS with defect D2 | order, customer, address, items, subtotal ৳640, shipping ৳70, total ৳710, Cash on Delivery, Pending/Pending |
+| 12 | Duplicates, wrong totals, console/network/server errors | PASS (see D-list) | exactly 1 order; no console errors (dev-only LCP warnings); no failed requests apart from aborted router prefetches; no server errors in the dev log |
+
+### Defects and observations
+
+- **D1 (must fix before launch):** the order confirmation page shows Delivery ৳0 and Total ৳640, but the order was stored and charged as shipping ৳70 and total ৳710 (admin and DB agree). The customer sees the wrong total. Reproduce: add navy `demo-winter-01` ×2, checkout, district Dhaka, city Dhaka City (North), COD, place order, compare the success page with the checkout summary. Likely cause: the success page uses the generic "Standard Delivery" method (fee 0) instead of `order.shippingTotal`.
+- **D2:** admin order items show the product id as "SKU" instead of the variant SKU (`DEMO-WINTER-01-NAV`) and do not show the variant name.
+- **D3:** cart and checkout thumbnails show the grey image for the navy variant (cart stores the default variant image).
+- **D4:** no `InventoryLog` row was written for the stock deduction (quantity changed, log empty). Confirm whether stock history is expected.
+- **D5:** English UI remains on the product page ("Buy Now", "Add to Cart", "Stock"), cart, checkout, order confirmation, login, and admin. Also login shows Google/Facebook buttons although no social login is configured (not tested).
+- **D6 (minor):** immediately after sign-in the `/login` page showed an empty body before the redirect; admin showed "Loading dashboard…" for several seconds under the dev server.
+- Test-only note: Address line 2 contained a duplicate of the address because of how the test typed the form; it is not an application defect.
+- Local test order `26102000001` and its stock change were left in the local database (not reset, per instructions).
 
 ## Known risks
 
