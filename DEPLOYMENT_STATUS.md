@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 09:25 UTC
+- **Last updated:** 2026-10-20 09:58 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -147,6 +147,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 09:58 UTC** — Bengali translation Stage 4: regression guard (`bengaliUiGuard.test.ts`) added; it passes on the current tree and was shown to fail when an English label is reintroduced; one leftover English string in `ShareActions.tsx` fixed. `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.
 - **2026-10-20 09:25 UTC** — Bengali translation Stage 3 (login, register, forgot/reset password, verify email, auth messages, customer account menu; inactive Google/Facebook placeholder buttons removed) implemented locally and verified in the browser on `priyo_local` (including a local test sign-up and admin sign-in); `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.
 - **2026-10-20 09:16 UTC** — Bengali translation Stage 2 (checkout, validation and server messages, order confirmation, review-submit messages) implemented locally and verified in the browser on `priyo_local` (new local COD order, validation, coupon and stock-warning messages); `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.
 - **2026-10-20 09:05 UTC** — Bengali translation Stage 1 (cart + product page) implemented locally and verified in the browser (desktop and 375px mobile); `tsc`, lint and all regression suites pass. Text-only changes; not committed, not deployed; production untouched. New defect D8 (mobile purchase bar hidden behind bottom nav) logged.

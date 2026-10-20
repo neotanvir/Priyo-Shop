@@ -143,12 +143,12 @@ export default function ShareActions({ share, compact = false }: ShareActionsPro
         {copied ? (
           <>
             <Check className="size-4 text-success-600" aria-hidden="true" />
-            Link copied
+            লিংক কপি হয়েছে
           </>
         ) : (
           <>
             <Share2 className="size-4" aria-hidden="true" />
-            Share / Copy link
+            শেয়ার / লিংক কপি করুন
           </>
         )}
       </button>
