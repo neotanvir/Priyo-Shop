@@ -60,24 +60,24 @@ export async function submitReviewAction(input: SubmitReviewInput): Promise<Subm
   try {
     const identity = await requireAuth();
     const user = await tryGetAuthenticatedUser();
-    if (!user) return { success: false, error: "You must be signed in to write a review." };
+    if (!user) return { success: false, error: "রিভিউ লিখতে হলে আগে লগ ইন করতে হবে।" };
     if (!canAuthorReview(user.roles)) {
-      return { success: false, error: "Your account is not permitted to write reviews." };
+      return { success: false, error: "আপনার অ্যাকাউন্ট দিয়ে রিভিউ লেখা যাবে না।" };
     }
 
     const validation = validateReviewDraft(input);
     if (!validation.ok) return { success: false, error: validation.error };
 
     const productId = typeof input.productId === "string" ? input.productId.trim() : "";
-    if (!productId) return { success: false, error: "Product not specified." };
+    if (!productId) return { success: false, error: "পণ্যটি নির্দিষ্ট করা হয়নি।" };
 
     const product = await prisma.product.findFirst({
       where: { id: productId, deletedAt: null },
       select: { id: true, slug: true, status: true },
     });
-    if (!product) return { success: false, error: "Product not found." };
+    if (!product) return { success: false, error: "পণ্যটি পাওয়া যায়নি।" };
     if (product.status !== "ACTIVE") {
-      return { success: false, error: "This product is not open for reviews." };
+      return { success: false, error: "এই পণ্যের জন্য এখন রিভিউ নেওয়া হচ্ছে না।" };
     }
 
     await prisma.$transaction(async (tx) => {
@@ -103,14 +103,14 @@ export async function submitReviewAction(input: SubmitReviewInput): Promise<Subm
     return { success: true, status: "PENDING" };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { success: false, error: "You have already reviewed this product." };
+      return { success: false, error: "আপনি ইতিমধ্যে এই পণ্যের রিভিউ দিয়েছেন।" };
     }
     const message = error instanceof Error ? error.message : "Failed to submit review.";
     if (message.startsWith("UNAUTHENTICATED") || message.includes("FORBIDDEN")) {
-      return { success: false, error: "You must be signed in to write a review." };
+      return { success: false, error: "রিভিউ লিখতে হলে আগে লগ ইন করতে হবে।" };
     }
     console.error("[reviews] submit failed:", message);
-    return { success: false, error: "Failed to submit review. Please try again." };
+    return { success: false, error: "রিভিউ জমা দেওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।" };
   }
 }
 

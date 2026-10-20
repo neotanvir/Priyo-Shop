@@ -34,7 +34,7 @@ Last reviewed: 2026-10-20 (local audit at commit `3a8576e`).
 
 ## P1: before launch
 
-- [ ] 6. Bengali translation of customer-facing UI (plan approved 2026-10-20). **Stage 1 (cart + product page) done locally and verified in the browser, uncommitted at time of writing.** Remaining: Stage 2 checkout, validation/server messages and order confirmation; Stage 3 login/register/forgot/reset/verify (and removal of the placeholder Google/Facebook buttons); Stage 4 English-phrase guard test
+- [ ] 6. Bengali translation of customer-facing UI (plan approved 2026-10-20). **Stage 1 (cart + product page) pushed (`70c3189`). Stage 2 (checkout, validation/server messages, order confirmation, review-submit messages) done locally and verified in the browser, uncommitted at time of writing.** Remaining: Stage 3 login/register/forgot/reset/verify (and removal of the placeholder Google/Facebook buttons); Stage 4 English-phrase guard test
 - [ ] 7. Email: configure SMTP, or hide password-reset / verification / order-mail flows
 - [ ] 8. Priyo Shop Cloudinary account for admin image uploads (demo products use local SVGs)
 - [ ] 9. Delivery fallback charges (৳70/100/130) confirmed or removed
@@ -80,7 +80,7 @@ Environment: Windows, local dev server (`npm run dev`, Turbopack, Node 24), loca
 - **D6 (minor):** immediately after sign-in the `/login` page showed an empty body before the redirect; admin showed "Loading dashboard…" for several seconds under the dev server.
 - **D7 (minor, new):** the cart page briefly shows "Your cart is empty" before the client cart hydrates.
 - **D8 (new, found during Stage 1 mobile check):** on mobile widths the sticky product purchase bar (`MobilePurchaseBar`, y 743–812) is partly covered by the fixed bottom navigation (`MobileBottomNav`, y 757–812); both use z-index 40, so the bar's "কার্ট"/"এখনই কিনুন" buttons are hidden behind the nav. Not fixed (layout, out of translation scope).
-- Stage 1 remaining English (server-side, planned for Stage 2): cart stock-issue messages from `validateCartInventoryAction` and review submit errors from `reviewActions.ts`.
+- Stage 2 verification (local, guest, browser): checkout page, validation errors (empty form, invalid phone, invalid postcode), invalid coupon, over-stock cart warning and order confirmation all render in Bengali; COD order `26102000003` stored as subtotal 320 + shipping 70 = 390 and navy stock 16 → 15; no server errors; no horizontal overflow at 375px. Remaining English after Stage 2: district/upazila names and division sub-labels in the location dropdown (data), `optionalEmailError` and other `lib/auth` validation messages (Stage 3), moderation/admin messages in `reviewActions.ts`, and unmapped thrown service errors (passed through unchanged by `sanitizeCheckoutError`).
 - Test-only note: Address line 2 contained a duplicate of the address because of how the test typed the form; it is not an application defect.
 - Local test order `26102000001` and its stock change were left in the local database (not reset, per instructions).
 

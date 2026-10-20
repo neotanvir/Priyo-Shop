@@ -77,7 +77,7 @@ export default function BangladeshLocationSelect({
       {/* District Dropdown */}
       <div ref={districtRef} className="relative flex flex-col gap-1.5">
         <label htmlFor={districtInputId} className="text-sm font-medium text-ink-800">
-          District <span className="text-accent-500">*</span>
+          জেলা <span className="text-accent-500">*</span>
         </label>
         <button
           id={districtInputId}
@@ -95,7 +95,7 @@ export default function BangladeshLocationSelect({
           aria-expanded={districtOpen}
         >
           <span className={districtValue ? "font-medium text-ink-900" : "text-ink-400"}>
-            {districtValue || "Select District"}
+            {districtValue || "জেলা বেছে নিন"}
           </span>
           <ChevronDown className="size-4 text-ink-400" aria-hidden="true" />
         </button>
@@ -110,7 +110,7 @@ export default function BangladeshLocationSelect({
                   type="text"
                   value={districtSearch}
                   onChange={(e) => setDistrictSearch(e.target.value)}
-                  placeholder="Search district..."
+                  placeholder="জেলা খুঁজুন..."
                   className="h-8 w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-2 text-xs text-ink-900 focus:bg-white focus:outline-none"
                   autoFocus
                 />
@@ -118,7 +118,7 @@ export default function BangladeshLocationSelect({
             </div>
             <ul className="max-h-48 overflow-y-auto p-1 text-xs" role="listbox">
               {filteredDistricts.length === 0 ? (
-                <li className="p-3 text-center text-ink-400">No district found</li>
+                <li className="p-3 text-center text-ink-400">কোনো জেলা পাওয়া যায়নি</li>
               ) : (
                 filteredDistricts.map((d) => {
                   const isSelected = d.name.toLowerCase() === districtValue.toLowerCase();
@@ -151,7 +151,7 @@ export default function BangladeshLocationSelect({
       {/* City / Upazila Dropdown */}
       <div ref={cityRef} className="relative flex flex-col gap-1.5">
         <label htmlFor={cityInputId} className="text-sm font-medium text-ink-800">
-          City / Upazila <span className="text-accent-500">*</span>
+          শহর / উপজেলা <span className="text-accent-500">*</span>
         </label>
         <button
           id={cityInputId}
@@ -171,8 +171,8 @@ export default function BangladeshLocationSelect({
         >
           <span className={cityValue ? "font-medium text-ink-900" : "text-ink-400"}>
             {!districtValue
-              ? "Select District First"
-              : cityValue || "Select City / Upazila"}
+              ? "আগে জেলা বেছে নিন"
+              : cityValue || "শহর / উপজেলা বেছে নিন"}
           </span>
           <ChevronDown className="size-4 text-ink-400" aria-hidden="true" />
         </button>
@@ -187,7 +187,7 @@ export default function BangladeshLocationSelect({
                   type="text"
                   value={citySearch}
                   onChange={(e) => setCitySearch(e.target.value)}
-                  placeholder="Search upazila / area..."
+                  placeholder="উপজেলা / এলাকা খুঁজুন..."
                   className="h-8 w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-2 text-xs text-ink-900 focus:bg-white focus:outline-none"
                   autoFocus
                 />
@@ -195,7 +195,7 @@ export default function BangladeshLocationSelect({
             </div>
             <ul className="max-h-48 overflow-y-auto p-1 text-xs" role="listbox">
               {filteredUpazilas.length === 0 ? (
-                <li className="p-3 text-center text-ink-400">No upazila found</li>
+                <li className="p-3 text-center text-ink-400">কোনো উপজেলা পাওয়া যায়নি</li>
               ) : (
                 filteredUpazilas.map((u) => {
                   const isSelected = u.toLowerCase() === cityValue.toLowerCase();

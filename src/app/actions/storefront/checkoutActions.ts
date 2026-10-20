@@ -17,6 +17,7 @@ import { hashPassword } from "@better-auth/utils/password";
 import { createPhoneEmail, normalizePhone, optionalEmailError } from "@/lib/auth/validation";
 import { validateStorefrontShipping, isValidPaymentMethod } from "@/lib/checkout/validationServer";
 import { sanitizeCheckoutError } from "@/lib/checkout/errorSanitizer";
+import { ORDER_FAILED_MESSAGE } from "@/lib/checkout/messages";
 
 const orderRepository = new PrismaOrderRepository();
 
@@ -96,11 +97,11 @@ export async function submitStorefrontOrderAction(input: StorefrontCheckoutInput
     }
 
     if (!input.items || input.items.length === 0) {
-      return { success: false as const, error: "Your cart is empty." };
+      return { success: false as const, error: "আপনার কার্টে কোনো পণ্য নেই।" };
     }
 
     if (!isValidPaymentMethod(input.paymentMethod)) {
-      return { success: false as const, error: "Please select a valid payment method." };
+      return { success: false as const, error: "অনুগ্রহ করে একটি সঠিক পেমেন্ট পদ্ধতি বেছে নিন।" };
     }
 
     // Server-side guard (H1): this action is a public callable endpoint, so
@@ -267,7 +268,7 @@ export async function submitStorefrontOrderAction(input: StorefrontCheckoutInput
       const quantity = Number(item.quantity);
       if (!Number.isInteger(quantity) || quantity <= 0) {
         await rollbackCreatedUser();
-        return { success: false as const, error: "Invalid item quantity." };
+        return { success: false as const, error: "পণ্যের পরিমাণ সঠিক নয়।" };
       }
 
       const product = productMap.get(item.productId);
@@ -275,7 +276,7 @@ export async function submitStorefrontOrderAction(input: StorefrontCheckoutInput
         await rollbackCreatedUser();
         return {
           success: false as const,
-          error: "One or more items in your cart are no longer available.",
+          error: "আপনার কার্টের এক বা একাধিক পণ্য আর পাওয়া যাচ্ছে না।",
         };
       }
 
@@ -286,7 +287,7 @@ export async function submitStorefrontOrderAction(input: StorefrontCheckoutInput
         await rollbackCreatedUser();
         return {
           success: false as const,
-          error: `The selected option for ${product.name} is no longer available.`,
+          error: `${product.name} পণ্যের নির্বাচিত অপশনটি আর পাওয়া যাচ্ছে না।`,
         };
       }
 
@@ -468,12 +469,12 @@ export async function submitStorefrontOrderAction(input: StorefrontCheckoutInput
         console.error("[submitStorefrontOrderAction] Error:", error.message);
         return {
           success: false as const,
-          error: "An account already exists with this phone number. Please log in to continue.",
+          error: "এই ফোন নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। চালিয়ে যেতে অনুগ্রহ করে লগ ইন করুন।",
         };
       }
     }
 
-    const sanitizedMsg = sanitizeCheckoutError(error, "Failed to place order. Please try again.");
+    const sanitizedMsg = sanitizeCheckoutError(error, ORDER_FAILED_MESSAGE);
     return {
       success: false as const,
       error: sanitizedMsg,
@@ -496,18 +497,18 @@ export async function setCheckoutAccountPasswordAction(
     const { orderNumber, phone, password, confirmPassword, setupToken } = input;
 
     if (!setupToken || typeof setupToken !== "string" || !setupToken.trim()) {
-      return { success: false, error: "Valid setup token is required." };
+      return { success: false, error: "সঠিক সেটআপ টোকেন প্রয়োজন।" };
     }
     if (!password || password.length < 8) {
-      return { success: false, error: "Password must be at least 8 characters long." };
+      return { success: false, error: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।" };
     }
     if (password !== confirmPassword) {
-      return { success: false, error: "Passwords do not match." };
+      return { success: false, error: "পাসওয়ার্ড দুটি মেলেনি।" };
     }
 
     const normalizedPhone = normalizePhone(phone);
     if (!normalizedPhone) {
-      return { success: false, error: "Invalid phone number." };
+      return { success: false, error: "ফোন নম্বর সঠিক নয়।" };
     }
 
     const order = await prisma.order.findUnique({
@@ -516,7 +517,7 @@ export async function setCheckoutAccountPasswordAction(
     });
 
     if (!order || !order.user || normalizePhone(order.user.phone) !== normalizedPhone) {
-      return { success: false, error: "Order or account matching this phone number was not found." };
+      return { success: false, error: "এই ফোন নম্বরের কোনো অর্ডার বা অ্যাকাউন্ট পাওয়া যায়নি।" };
     }
 
     // Compute token hash to match server-side sha256 storage
@@ -535,7 +536,7 @@ export async function setCheckoutAccountPasswordAction(
     if (!verificationRecord) {
       return {
         success: false,
-        error: "Invalid or expired password setup token. Please try logging in or resetting your password.",
+        error: "পাসওয়ার্ড সেটআপের লিংকটি সঠিক নয় বা মেয়াদ শেষ হয়েছে। অনুগ্রহ করে লগ ইন করুন অথবা পাসওয়ার্ড রিসেট করুন।",
       };
     }
 
@@ -559,7 +560,7 @@ export async function setCheckoutAccountPasswordAction(
     return { success: true };
   } catch (error) {
     console.error("[setCheckoutAccountPasswordAction] Error setting password:", error);
-    return { success: false, error: "Failed to set password. Please try again." };
+    return { success: false, error: "পাসওয়ার্ড সেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।" };
   }
 }
 
@@ -646,15 +647,15 @@ export async function getLatestCustomerOrderAction(): Promise<PlacedOrder | null
       },
       deliveryMethod: {
         id: "standard",
-        label: "Standard Delivery",
+        label: "ডেলিভারি",
         description: "ঠিকানায় ডেলিভারি",
         fee: Number(dbOrder.shippingTotal || 0),
         etaDays: "",
       },
       paymentMethod: {
         id: "cod",
-        label: "Cash on Delivery",
-        description: "Pay when you receive",
+        label: "ক্যাশ অন ডেলিভারি",
+        description: "পণ্য হাতে পেয়ে টাকা দিন",
         enabled: true,
       },
       coupon: null,
@@ -756,7 +757,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: true,
           isInsufficient: false,
           reason: "NOT_FOUND",
-          message: "This product is no longer available.",
+          message: "এই পণ্যটি আর পাওয়া যাচ্ছে না।",
         });
         continue;
       }
@@ -771,7 +772,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: true,
           isInsufficient: false,
           reason: "INACTIVE",
-          message: `"${product.name}" is currently unavailable for purchase.`,
+          message: `"${product.name}" বর্তমানে কেনার জন্য পাওয়া যাচ্ছে না।`,
         });
         continue;
       }
@@ -791,7 +792,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: true,
           isInsufficient: false,
           reason: "VARIANT_NOT_FOUND",
-          message: `The selected option for "${product.name}" is no longer available.`,
+          message: `"${product.name}" পণ্যের নির্বাচিত অপশনটি আর পাওয়া যাচ্ছে না।`,
         });
         continue;
       }
@@ -810,7 +811,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: true,
           isInsufficient: false,
           reason: "OUT_OF_STOCK",
-          message: `"${product.name}" is currently out of stock.`,
+          message: `"${product.name}" বর্তমানে স্টকে নেই।`,
         });
       } else if (requestedQuantity > availableQuantity) {
         issues.push({
@@ -822,7 +823,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: false,
           isInsufficient: true,
           reason: "INSUFFICIENT_STOCK",
-          message: `Only ${availableQuantity} ${availableQuantity === 1 ? "unit" : "units"} available for "${product.name}" (Requested: ${requestedQuantity}).`,
+          message: `"${product.name}" পণ্যের মাত্র ${availableQuantity}টি স্টকে আছে (আপনি চেয়েছেন: ${requestedQuantity}টি)।`,
         });
       }
     }
@@ -846,7 +847,7 @@ export async function validateCartInventoryAction(
           isOutOfStock: false,
           isInsufficient: false,
           reason: "NOT_FOUND",
-          message: "Failed to validate inventory. Please try again.",
+          message: "স্টক যাচাই করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
         },
       ],
     };

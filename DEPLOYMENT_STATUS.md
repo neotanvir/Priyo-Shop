@@ -1,6 +1,6 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 09:05 UTC
+- **Last updated:** 2026-10-20 09:16 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
 - **Latest application commit:** `dcb805a8e90734b7e45035acdbc697d6632e3ada`
@@ -147,6 +147,7 @@ Read-only local audit completed 2026-10-20 (nothing modified):
 
 ## Milestone History
 
+- **2026-10-20 09:16 UTC** — Bengali translation Stage 2 (checkout, validation and server messages, order confirmation, review-submit messages) implemented locally and verified in the browser on `priyo_local` (new local COD order, validation, coupon and stock-warning messages); `tsc`, lint and all regression suites pass. Not committed, not deployed; production untouched.
 - **2026-10-20 09:05 UTC** — Bengali translation Stage 1 (cart + product page) implemented locally and verified in the browser (desktop and 375px mobile); `tsc`, lint and all regression suites pass. Text-only changes; not committed, not deployed; production untouched. New defect D8 (mobile purchase bar hidden behind bottom nav) logged.
 - **2026-10-20 08:56 UTC** — D2 (admin order line SKU/variant name) and D3 (cart image for chosen variant) fixed locally with regression tests and verified in the browser on `priyo_local`; `tsc`, lint and all regression suites pass. Not deployed; production untouched.
 - **2026-10-20 08:51 UTC** — D1 (confirmation page delivery fee/total) fixed locally with regression test and verified in the browser on `priyo_local`; `tsc`, lint and all regression suites pass. Not deployed; production untouched.

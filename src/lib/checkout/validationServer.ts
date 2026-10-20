@@ -56,7 +56,7 @@ export interface StorefrontShippingValidationError {
 
 function lengthError(value: string, max: number, label: string): string | undefined {
   if (value.trim().length > max) {
-    return `${label} must be ${max} characters or fewer.`;
+    return `${label} সর্বোচ্চ ${max} অক্ষরের হতে পারবে।`;
   }
   return undefined;
 }
@@ -78,36 +78,36 @@ export function validateStorefrontShipping(
   const postcode = (input.postcode ?? "").trim();
   const contactEmail = (input.contactEmail ?? "").trim();
 
-  if (!fullName) return { field: "fullName", error: "Full name is required." };
-  const fullNameLength = lengthError(fullName, MAX_NAME_LENGTH, "Full name");
+  if (!fullName) return { field: "fullName", error: "পূর্ণ নাম লিখুন।" };
+  const fullNameLength = lengthError(fullName, MAX_NAME_LENGTH, "পূর্ণ নাম");
   if (fullNameLength) return { field: "fullName", error: fullNameLength };
 
   const phone = phoneError(input.phone ?? "");
   if (phone) return { field: "phone", error: phone };
 
-  if (!line1) return { field: "line1", error: "Address is required." };
-  const line1Length = lengthError(line1, MAX_ADDRESS_LINE_LENGTH, "Address");
+  if (!line1) return { field: "line1", error: "ঠিকানা লিখুন।" };
+  const line1Length = lengthError(line1, MAX_ADDRESS_LINE_LENGTH, "ঠিকানা");
   if (line1Length) return { field: "line1", error: line1Length };
 
-  const line2Length = lengthError(line2, MAX_ADDRESS_LINE_LENGTH, "Apartment, suite, etc.");
+  const line2Length = lengthError(line2, MAX_ADDRESS_LINE_LENGTH, "ঠিকানার দ্বিতীয় লাইন");
   if (line2Length) return { field: "line2", error: line2Length };
 
-  if (!city) return { field: "city", error: "City is required." };
-  const cityLength = lengthError(city, MAX_CITY_DISTRICT_LENGTH, "City");
+  if (!city) return { field: "city", error: "শহর / উপজেলা বেছে নিন।" };
+  const cityLength = lengthError(city, MAX_CITY_DISTRICT_LENGTH, "শহর / উপজেলা");
   if (cityLength) return { field: "city", error: cityLength };
 
-  if (!district) return { field: "district", error: "District is required." };
-  const districtLength = lengthError(district, MAX_CITY_DISTRICT_LENGTH, "District");
+  if (!district) return { field: "district", error: "জেলা বেছে নিন।" };
+  const districtLength = lengthError(district, MAX_CITY_DISTRICT_LENGTH, "জেলা");
   if (districtLength) return { field: "district", error: districtLength };
 
   // Postcode is optional — only its format/length is checked when provided
   // (same rule as the client form).
   if (postcode) {
     if (postcode.length > MAX_POSTCODE_LENGTH) {
-      return { field: "postcode", error: `Postcode must be ${MAX_POSTCODE_LENGTH} characters or fewer.` };
+      return { field: "postcode", error: `পোস্টকোড সর্বোচ্চ ${MAX_POSTCODE_LENGTH} অক্ষরের হতে পারবে।` };
     }
     if (!POSTCODE_PATTERN.test(postcode)) {
-      return { field: "postcode", error: "Enter a valid 4-digit postcode." };
+      return { field: "postcode", error: "সঠিক ৪ সংখ্যার পোস্টকোড লিখুন।" };
     }
   }
 

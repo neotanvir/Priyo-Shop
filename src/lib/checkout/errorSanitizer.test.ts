@@ -1,5 +1,7 @@
 import assert from "node:assert";
 import { sanitizeCheckoutError } from "./errorSanitizer";
+import { COUPON_PER_USER_LIMIT_MESSAGE } from "./couponRules";
+import { ORDER_FAILED_MESSAGE, SERVER_BUSY_MESSAGE, localizeCheckoutMessage } from "./messages";
 
 class MockPrismaKnownRequestError extends Error {
   code: string;
@@ -16,12 +18,16 @@ class MockPrismaKnownRequestError extends Error {
 export function runCheckoutErrorSanitizerTests() {
   console.log("=== M13 CHECKOUT ERROR SANITIZER TESTS ===");
 
-  // 1. Stock Domain Error passes through verbatim
+  // 1. Stock Domain Error is recognised as safe and shown to the customer in Bengali
   {
     const err = new Error("Insufficient stock available for Premium Wireless Earbuds. Requested: 5.");
     const sanitized = sanitizeCheckoutError(err);
-    assert.strictEqual(sanitized, err.message, "Stock domain validation message is preserved");
-    console.log("  ✅ PASS: 1. Stock domain error preserved");
+    assert.strictEqual(
+      sanitized,
+      'দুঃখিত, "Premium Wireless Earbuds" পণ্যের পর্যাপ্ত স্টক নেই (আপনি চেয়েছেন: 5টি)।',
+      "Stock domain validation message is localized to Bengali (product name and quantity kept)",
+    );
+    console.log("  ✅ PASS: 1. Stock domain error localized");
   }
 
   // 2. Coupon Domain Error passes through verbatim
@@ -81,7 +87,7 @@ export function runCheckoutErrorSanitizerTests() {
     const sanitized = sanitizeCheckoutError(prismaErr);
     assert.strictEqual(
       sanitized,
-      "Server is currently experiencing high load. Please try placing your order again in a moment.",
+      SERVER_BUSY_MESSAGE,
       "Prisma P2024 connection pool error returns clean high-load message",
     );
     console.log("  ✅ PASS: 7. Prisma P2024 connection pool error sanitized");
@@ -97,6 +103,33 @@ export function runCheckoutErrorSanitizerTests() {
       "Generic JS TypeError is sanitized to user-friendly fallback",
     );
     console.log("  ✅ PASS: 8. Generic unhandled exception sanitized");
+  }
+
+  // 9. Default fallback is the Bengali order-failed message
+  {
+    const sanitized = sanitizeCheckoutError(new Error("TypeError: boom"));
+    assert.strictEqual(sanitized, ORDER_FAILED_MESSAGE, "default fallback is Bengali");
+    console.log("  ✅ PASS: 9. default fallback message is Bengali");
+  }
+
+  // 10. Known coupon messages are localized; unknown safe messages pass through unchanged
+  {
+    assert.strictEqual(localizeCheckoutMessage("This coupon is no longer active."), "এই কুপনটি আর সক্রিয় নেই।");
+    assert.strictEqual(
+      localizeCheckoutMessage("This coupon has reached its maximum usage limit."),
+      "এই কুপনের ব্যবহারের সর্বোচ্চ সীমা শেষ হয়েছে।",
+    );
+    assert.strictEqual(
+      localizeCheckoutMessage(COUPON_PER_USER_LIMIT_MESSAGE),
+      "আপনি এই কুপনটি সর্বোচ্চ সংখ্যক বার ব্যবহার করে ফেলেছেন।",
+    );
+    assert.strictEqual(localizeCheckoutMessage("Something unmapped"), "Something unmapped", "unknown text unchanged");
+    // The sanitizer still recognises the English coupon error as safe, then localizes it.
+    assert.strictEqual(
+      sanitizeCheckoutError(new Error("This coupon is no longer active.")),
+      "এই কুপনটি আর সক্রিয় নেই।",
+    );
+    console.log("  ✅ PASS: 10. coupon messages localized, unknown text unchanged");
   }
 
   console.log("✅ ALL CHECKOUT ERROR SANITIZER TESTS PASSED!\n");

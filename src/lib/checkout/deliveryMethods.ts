@@ -9,7 +9,7 @@ import type { DeliveryMethod, DeliveryMethodId } from "./types";
 export const deliveryMethods: DeliveryMethod[] = [
   {
     id: "standard",
-    label: "Standard Delivery",
+    label: "ডেলিভারি",
     description: "ঠিকানায় ডেলিভারি",
     fee: 0,
     etaDays: "",

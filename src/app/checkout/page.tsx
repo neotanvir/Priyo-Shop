@@ -5,8 +5,8 @@ import CheckoutClient from "@/components/checkout/CheckoutClient";
 import { getDeliveryCharges } from "@/lib/delivery/settings";
 
 export const metadata: Metadata = {
-  title: "Checkout | Priyo Shop",
-  description: "Complete your Priyo Shop order — contact, shipping, delivery, and payment.",
+  title: "চেকআউট | প্রিয় শপ (Priyo Shop)",
+  description: "আপনার অর্ডার সম্পন্ন করুন — যোগাযোগ, ঠিকানা, ডেলিভারি ও পেমেন্ট।",
 };
 
 export default async function CheckoutPage() {
@@ -17,16 +17,16 @@ export default async function CheckoutPage() {
       <Container className="flex flex-col gap-6">
         <Breadcrumb
           items={[
-            { label: "Home", href: "/" },
-            { label: "Cart", href: "/cart" },
-            { label: "Checkout" },
+            { label: "হোম", href: "/" },
+            { label: "কার্ট", href: "/cart" },
+            { label: "চেকআউট" },
           ]}
         />
 
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Checkout</h1>
+          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">চেকআউট</h1>
           <p className="mt-2 text-sm text-ink-500">
-            Enter your details and review your order before placing it.
+            আপনার তথ্য দিন এবং অর্ডার করার আগে সবকিছু দেখে নিন।
           </p>
         </div>
 

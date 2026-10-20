@@ -19,7 +19,7 @@ interface OrderSummaryProps {
 export default function OrderSummary({ items, totals, deliveryLabel, onRemove, onQuantityChange }: OrderSummaryProps) {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-base font-bold text-ink-900">Order Summary</h2>
+      <h2 className="text-base font-bold text-ink-900">অর্ডারের সারসংক্ষেপ</h2>
 
       <ul className="flex flex-col gap-4">
         {items.map(({ product, quantity }) => (
@@ -42,7 +42,7 @@ export default function OrderSummary({ items, totals, deliveryLabel, onRemove, o
                 <button
                   type="button"
                   onClick={() => onRemove(product.id, product.variantId)}
-                  aria-label={`Remove ${product.name} from order`}
+                  aria-label={`অর্ডার থেকে ${product.name} সরান`}
                   className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-red-50 hover:text-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
                 >
                   <X className="size-4" aria-hidden="true" />
@@ -59,7 +59,7 @@ export default function OrderSummary({ items, totals, deliveryLabel, onRemove, o
                   showLabel={false}
                 />
               ) : (
-                <span className="text-xs text-ink-500">Qty: {quantity}</span>
+                <span className="text-xs text-ink-500">পরিমাণ: {quantity}</span>
               )}
               <span className="text-right text-sm font-semibold text-ink-900">
                 {formatTaka(product.price)} × {quantity} = {formatTaka(product.price * quantity)}
@@ -71,18 +71,18 @@ export default function OrderSummary({ items, totals, deliveryLabel, onRemove, o
 
       <dl className="flex flex-col gap-2 border-t border-gray-100 pt-4 text-sm">
         <div className="flex items-center justify-between">
-          <dt className="text-ink-500">Subtotal</dt>
+          <dt className="text-ink-500">সাবটোটাল</dt>
           <dd className="font-semibold text-ink-900">{formatTaka(totals.subtotal)}</dd>
         </div>
 
         <div className="flex items-center justify-between">
-          <dt className="text-ink-500">Delivery ({deliveryLabel})</dt>
+          <dt className="text-ink-500">ডেলিভারি ({deliveryLabel})</dt>
           <dd className="font-semibold text-ink-900">{formatTaka(totals.deliveryFee)}</dd>
         </div>
 
         {totals.discount > 0 && (
           <div className="flex items-center justify-between">
-            <dt className="text-ink-500">Discount</dt>
+            <dt className="text-ink-500">ছাড়</dt>
             <dd className="font-semibold text-accent-500">−{formatTaka(totals.discount)}</dd>
           </div>
         )}
@@ -90,7 +90,7 @@ export default function OrderSummary({ items, totals, deliveryLabel, onRemove, o
       </dl>
 
       <div className="flex items-center justify-between border-t border-gray-100 pt-4">
-        <span className="text-sm font-semibold text-ink-800">Total</span>
+        <span className="text-sm font-semibold text-ink-800">সর্বমোট</span>
         <span className="text-lg font-bold text-ink-900">{formatTaka(totals.total)}</span>
       </div>
     </div>

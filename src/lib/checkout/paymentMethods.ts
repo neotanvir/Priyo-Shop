@@ -9,20 +9,20 @@ import type { PaymentMethod, PaymentMethodId } from "./types";
 export const paymentMethods: PaymentMethod[] = [
   {
     id: "cod",
-    label: "Cash on Delivery",
-    description: "Pay in cash when your order arrives",
+    label: "ক্যাশ অন ডেলিভারি",
+    description: "অর্ডার হাতে পাওয়ার সময় নগদ টাকা দিন",
     enabled: true,
   },
   {
     id: "sslcommerz",
-    label: "bKash / Nagad / Card (SSLCommerz)",
-    description: "Online payment — coming soon",
+    label: "বিকাশ / নগদ / কার্ড (SSLCommerz)",
+    description: "অনলাইন পেমেন্ট — শীঘ্রই আসছে",
     enabled: false,
   },
   {
     id: "stripe",
-    label: "International Card (Stripe)",
-    description: "Pay with an international card — coming soon",
+    label: "আন্তর্জাতিক কার্ড (Stripe)",
+    description: "আন্তর্জাতিক কার্ডে পেমেন্ট — শীঘ্রই আসছে",
     enabled: false,
   },
 ];

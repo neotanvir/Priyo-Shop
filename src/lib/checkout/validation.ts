@@ -13,15 +13,15 @@ export function validateContact(contact: ContactInfo): FieldErrors<ContactInfo> 
   const errors: FieldErrors<ContactInfo> = {};
 
   if (isBlank(contact.fullName)) {
-    errors.fullName = "Full name is required.";
+    errors.fullName = "পূর্ণ নাম লিখুন।";
   }
   if (!isBlank(contact.email) && !EMAIL_PATTERN.test(contact.email.trim())) {
-    errors.email = "Enter a valid email address.";
+    errors.email = "সঠিক ইমেইল ঠিকানা লিখুন।";
   }
   if (isBlank(contact.phone)) {
-    errors.phone = "Phone number is required.";
+    errors.phone = "ফোন নম্বর লিখুন।";
   } else if (!BD_PHONE_PATTERN.test(contact.phone.replace(/[\s-]/g, ""))) {
-    errors.phone = "Enter a valid Bangladeshi mobile number.";
+    errors.phone = "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।";
   }
 
   return errors;
@@ -31,17 +31,17 @@ export function validateAddress(address: ShippingAddress): FieldErrors<ShippingA
   const errors: FieldErrors<ShippingAddress> = {};
 
   if (isBlank(address.line1)) {
-    errors.line1 = "Address is required.";
+    errors.line1 = "ঠিকানা লিখুন।";
   }
   if (isBlank(address.city)) {
-    errors.city = "City is required.";
+    errors.city = "শহর / উপজেলা বেছে নিন।";
   }
   if (isBlank(address.district)) {
-    errors.district = "District is required.";
+    errors.district = "জেলা বেছে নিন।";
   }
   // Postcode is optional — only validate its format when the customer provides one.
   if (!isBlank(address.postcode) && !POSTCODE_PATTERN.test(address.postcode.trim())) {
-    errors.postcode = "Enter a valid 4-digit postcode.";
+    errors.postcode = "সঠিক ৪ সংখ্যার পোস্টকোড লিখুন।";
   }
 
   return errors;

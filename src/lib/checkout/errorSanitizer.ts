@@ -1,3 +1,5 @@
+import { ORDER_FAILED_MESSAGE, SERVER_BUSY_MESSAGE, localizeCheckoutMessage } from "./messages";
+
 /**
  * Known business validation substrings that are intentional, human-friendly,
  * and safe to pass directly to the client UI.
@@ -44,7 +46,7 @@ function isPrismaError(error: unknown): boolean {
  */
 export function sanitizeCheckoutError(
   error: unknown,
-  fallbackMessage = "Failed to place order. Please try again.",
+  fallbackMessage = ORDER_FAILED_MESSAGE,
 ): string {
   if (!(error instanceof Error)) {
     return fallbackMessage;
@@ -67,7 +69,7 @@ export function sanitizeCheckoutError(
 
     const code = (error as { code?: unknown }).code;
     if (code === "P2024") {
-      return "Server is currently experiencing high load. Please try placing your order again in a moment.";
+      return SERVER_BUSY_MESSAGE;
     }
 
     return fallbackMessage;
@@ -77,7 +79,7 @@ export function sanitizeCheckoutError(
   const isSafeDomainMessage = SAFE_DOMAIN_PATTERNS.some((pattern) => lower.includes(pattern));
 
   if (isSafeDomainMessage) {
-    return message;
+    return localizeCheckoutMessage(message);
   }
 
   // Unrecognized internal exception — log server-side and sanitize

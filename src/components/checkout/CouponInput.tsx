@@ -41,7 +41,7 @@ export default function CouponInput({ coupon, onApply, onRemove }: CouponInputPr
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`Remove coupon ${coupon.code}`}
+          aria-label={`কুপন ${coupon.code} সরান`}
           className="flex size-7 items-center justify-center rounded-full text-ink-400 transition-colors duration-150 hover:bg-gray-50 hover:text-accent-500 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <X className="size-4" aria-hidden="true" />
@@ -67,14 +67,14 @@ export default function CouponInput({ coupon, onApply, onRemove }: CouponInputPr
                 handleApply();
               }
             }}
-            placeholder="Coupon code"
-            aria-label="Coupon code"
+            placeholder="কুপন কোড"
+            aria-label="কুপন কোড"
             disabled={checking}
             className="h-11 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-ink-900 uppercase placeholder:normal-case placeholder:text-ink-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           />
         </div>
         <Button type="button" variant="secondary" onClick={handleApply} disabled={checking}>
-          {checking ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : "Apply"}
+          {checking ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : "প্রয়োগ করুন"}
         </Button>
       </div>
       {error && <p className="text-xs font-medium text-accent-500">{error}</p>}

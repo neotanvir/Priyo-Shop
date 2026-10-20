@@ -88,10 +88,10 @@ export function calculateDeliveryCharge(
   const zone = config[zoneType] ?? DEFAULT_DELIVERY_CONFIG[zoneType];
   const label =
     zoneType === "insideDhaka"
-      ? "Inside Dhaka City"
+      ? "ঢাকা সিটির ভিতরে"
       : zoneType === "dhakaPeripheral"
-        ? "Dhaka Surrounding Area"
-        : "Outside Dhaka";
+        ? "ঢাকার আশপাশের এলাকা"
+        : "ঢাকার বাইরে";
 
   return {
     zoneType,

@@ -45,6 +45,7 @@ import {
   type FieldErrors,
   type ShippingAddress,
 } from "@/lib/checkout";
+import { ORDER_FAILED_MESSAGE } from "@/lib/checkout/messages";
 
 function createIdempotencyKey(): string {
   return `ord_chk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -146,7 +147,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
     if (submittingRef.current) return;
 
     if (inventoryIssues.length > 0) {
-      error("Stock availability changed. Please update your cart before placing your order.");
+      error("স্টকের তথ্য পরিবর্তিত হয়েছে। অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।");
       return;
     }
 
@@ -206,7 +207,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
 
       if (!serverResult.success) {
         console.warn("[Checkout] Server Action warning:", serverResult.error);
-        error(serverResult.error ?? "Failed to place order. Please try again.");
+        error(serverResult.error ?? ORDER_FAILED_MESSAGE);
         return;
       }
 
@@ -227,12 +228,12 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
         order.accountExists = true;
       }
 
-      success("Order placed successfully!");
+      success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
       orderStorageRef.current.saveLast(order);
       clear();
       router.push("/checkout/success");
     } catch {
-      error("Failed to place order. Please try again.");
+      error(ORDER_FAILED_MESSAGE);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -252,9 +253,9 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
     return (
       <EmptyState
         icon={ShoppingCart}
-        title="Your cart is empty"
-        description="Add products to your cart before checking out."
-        action={<Button href="/products">Browse Products</Button>}
+        title="আপনার কার্টে কোনো পণ্য নেই"
+        description="চেকআউট করার আগে কার্টে পণ্য যোগ করুন।"
+        action={<Button href="/products">পণ্য দেখুন</Button>}
       />
     );
   }
@@ -266,7 +267,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <div className="flex items-center gap-2 font-bold text-amber-950">
               <AlertTriangle className="size-5 shrink-0 text-amber-600" aria-hidden="true" />
-              <span>Stock Availability Changed</span>
+              <span>স্টকের তথ্য পরিবর্তিত হয়েছে</span>
             </div>
             <ul className="mt-2 flex flex-col gap-1 text-amber-850">
               {inventoryIssues.map((issue) => (
@@ -276,7 +277,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
               ))}
             </ul>
             <p className="mt-2 text-xs font-medium text-amber-800">
-              Please update your cart before placing your order.
+              অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।
             </p>
           </div>
         )}
@@ -297,10 +298,10 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
                   />
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-ink-900">
-                      Create a Priyo Shop account for me
+                      আমার জন্য একটি প্রিয় শপ অ্যাকাউন্ট তৈরি করুন
                     </span>
                     <span className="text-xs text-ink-600">
-                      Track your orders, save delivery addresses, and enjoy faster checkout next time.
+                      অর্ডার ট্র্যাক করুন, ডেলিভারির ঠিকানা সংরক্ষণ করুন এবং পরের বার আরও দ্রুত অর্ডার করুন।
                     </span>
                   </div>
                 </label>
@@ -333,17 +334,17 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
 
           <div className="mt-8 flex items-center justify-between border-t border-gray-100 pt-5">
             <Link href="/products" className="text-xs font-semibold text-ink-600 hover:text-ink-900">
-              Return to shopping
+              কেনাকাটায় ফিরে যান
             </Link>
 
             <Button onClick={placeOrder} disabled={submitting}>
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  Placing order…
+                  অর্ডার হচ্ছে…
                 </>
               ) : (
-                `Place Order (${paymentMethod.label})`
+                `অর্ডার নিশ্চিত করুন (${paymentMethod.label})`
               )}
             </Button>
           </div>

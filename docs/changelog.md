@@ -5,6 +5,7 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Changed
+- Checkout, order confirmation, validation and server messages (stock, coupon, payment, review submit) are now in Bengali; known English domain errors are localized by `localizeCheckoutMessage`, unknown ones pass through unchanged.
 - Cart and product page UI is now in Bengali (polite "আপনি" tone): cart, cart drawer, empty state, quantity stepper, buy box, tabs, reviews, share, gallery labels, product cards, specification labels.
 
 ### Fixed

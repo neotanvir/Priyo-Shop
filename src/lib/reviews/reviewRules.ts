@@ -39,20 +39,20 @@ export type ReviewValidation =
 export function validateReviewDraft(draft: ReviewDraft): ReviewValidation {
   const ratingNumber = typeof draft.rating === "number" ? draft.rating : Number(draft.rating);
   if (!Number.isInteger(ratingNumber) || ratingNumber < RATING_MIN || ratingNumber > RATING_MAX) {
-    return { ok: false, error: `Rating must be a whole number from ${RATING_MIN} to ${RATING_MAX}.` };
+    return { ok: false, error: `রেটিং ${RATING_MIN} থেকে ${RATING_MAX}-এর মধ্যে একটি পূর্ণ সংখ্যা হতে হবে।` };
   }
 
   const bodyRaw = typeof draft.body === "string" ? draft.body.trim() : "";
   if (bodyRaw.length < BODY_MIN_LENGTH) {
-    return { ok: false, error: `Please write at least ${BODY_MIN_LENGTH} characters.` };
+    return { ok: false, error: `অনুগ্রহ করে কমপক্ষে ${BODY_MIN_LENGTH} অক্ষর লিখুন।` };
   }
   if (bodyRaw.length > BODY_MAX_LENGTH) {
-    return { ok: false, error: `Review must be ${BODY_MAX_LENGTH} characters or fewer.` };
+    return { ok: false, error: `রিভিউ সর্বোচ্চ ${BODY_MAX_LENGTH} অক্ষরের হতে পারবে।` };
   }
 
   const titleRaw = typeof draft.title === "string" ? draft.title.trim() : "";
   if (titleRaw.length > TITLE_MAX_LENGTH) {
-    return { ok: false, error: `Title must be ${TITLE_MAX_LENGTH} characters or fewer.` };
+    return { ok: false, error: `শিরোনাম সর্বোচ্চ ${TITLE_MAX_LENGTH} অক্ষরের হতে পারবে।` };
   }
 
   return { ok: true, value: { rating: ratingNumber, title: titleRaw || null, body: bodyRaw } };

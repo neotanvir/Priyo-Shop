@@ -18,25 +18,25 @@ export default function ShippingAddressForm({
   return (
     <section aria-labelledby="shipping-heading" className="flex flex-col gap-4">
       <h2 id="shipping-heading" className="text-lg font-bold text-ink-900">
-        Shipping Address
+        ডেলিভারির ঠিকানা
       </h2>
 
       <TextField
-        label="Address"
+        label="ঠিকানা"
         value={value.line1}
         onChange={(line1) => onChange({ line1 })}
         error={errors.line1}
         autoComplete="address-line1"
-        placeholder="House, road, area"
+        placeholder="বাসা, রাস্তা, এলাকা"
         required
       />
 
       <TextField
-        label="Address line 2 (optional)"
+        label="ঠিকানার দ্বিতীয় লাইন (ঐচ্ছিক)"
         value={value.line2}
         onChange={(line2) => onChange({ line2 })}
         autoComplete="address-line2"
-        placeholder="Apartment, landmark"
+        placeholder="অ্যাপার্টমেন্ট, ল্যান্ডমার্ক"
       />
 
       <BangladeshLocationSelect
@@ -49,7 +49,7 @@ export default function ShippingAddressForm({
       />
 
       <TextField
-        label="Postcode (optional)"
+        label="পোস্টকোড (ঐচ্ছিক)"
         inputMode="numeric"
         value={value.postcode}
         onChange={(postcode) => onChange({ postcode })}

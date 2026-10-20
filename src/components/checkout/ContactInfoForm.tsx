@@ -13,11 +13,11 @@ export default function ContactInfoForm({ value, errors, onChange }: ContactInfo
   return (
     <section aria-labelledby="contact-heading" className="flex flex-col gap-4">
       <h2 id="contact-heading" className="text-lg font-bold text-ink-900">
-        Contact Information
+        যোগাযোগের তথ্য
       </h2>
 
       <TextField
-        label="Full Name"
+        label="পূর্ণ নাম"
         value={value.fullName}
         onChange={(fullName) => onChange({ fullName })}
         error={errors.fullName}
@@ -27,7 +27,7 @@ export default function ContactInfoForm({ value, errors, onChange }: ContactInfo
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="Phone"
+          label="ফোন"
           type="tel"
           inputMode="tel"
           value={value.phone}
@@ -38,7 +38,7 @@ export default function ContactInfoForm({ value, errors, onChange }: ContactInfo
           required
         />
         <TextField
-          label="Email (optional)"
+          label="ইমেইল (ঐচ্ছিক)"
           type="email"
           inputMode="email"
           value={value.email}

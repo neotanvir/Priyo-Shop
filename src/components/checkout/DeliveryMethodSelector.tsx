@@ -18,11 +18,11 @@ export default function DeliveryMethodSelector({
   return (
     <section aria-labelledby="delivery-heading" className="flex flex-col gap-4">
       <h2 id="delivery-heading" className="text-lg font-bold text-ink-900">
-        Delivery Method
+        ডেলিভারি পদ্ধতি
       </h2>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="sr-only">Choose a delivery method</legend>
+        <legend className="sr-only">ডেলিভারি পদ্ধতি বেছে নিন</legend>
         {methods.map((method) => {
           const isSelected = method.id === selectedId;
           return (

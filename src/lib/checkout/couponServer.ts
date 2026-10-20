@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { couponPerUserLimitError } from "./couponRules";
+import { localizeCheckoutMessage } from "./messages";
 import type { CouponType } from "./types";
 
 export interface ResolvedCoupon {
@@ -33,7 +34,7 @@ export async function resolveCoupon(
 ): Promise<CouponResolution> {
   const code = codeInput.trim().toUpperCase();
   if (!code) {
-    return { ok: false, error: "Enter a coupon code." };
+    return { ok: false, error: "কুপন কোড লিখুন।" };
   }
 
   const coupon = await prisma.coupon.findUnique({ where: { code } });
@@ -49,7 +50,7 @@ export async function resolveCoupon(
   if (!isValid) {
     return {
       ok: false,
-      error: coupon ? "This coupon is no longer valid." : "This coupon code is not valid.",
+      error: coupon ? "এই কুপনটি আর বৈধ নয়।" : "এই কুপন কোডটি সঠিক নয়।",
     };
   }
 
@@ -59,7 +60,7 @@ export async function resolveCoupon(
     });
     const perUserError = couponPerUserLimitError(coupon.perUserLimit, priorRedemptions);
     if (perUserError) {
-      return { ok: false, error: perUserError };
+      return { ok: false, error: localizeCheckoutMessage(perUserError) };
     }
   }
 

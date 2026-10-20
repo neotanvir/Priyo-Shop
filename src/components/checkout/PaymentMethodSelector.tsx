@@ -22,11 +22,11 @@ export default function PaymentMethodSelector({
   return (
     <section aria-labelledby="payment-heading" className="flex flex-col gap-4">
       <h2 id="payment-heading" className="text-lg font-bold text-ink-900">
-        Payment Method
+        পেমেন্ট পদ্ধতি
       </h2>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="sr-only">Choose a payment method</legend>
+        <legend className="sr-only">পেমেন্ট পদ্ধতি বেছে নিন</legend>
         {methods.map((method) => {
           const isSelected = method.id === selectedId;
           const disabled = !method.enabled;
@@ -61,7 +61,7 @@ export default function PaymentMethodSelector({
               </span>
               {disabled && (
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-ink-500">
-                  Soon
+                  শীঘ্রই
                 </span>
               )}
             </label>
