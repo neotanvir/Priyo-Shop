@@ -61,6 +61,8 @@ Use a throw-away database, never the production one and never a Bitoron database
    ```
    (`npm ci` runs `prisma generate` via `postinstall`.)
 
+   **Build commit:** the commit shown by `/api/version` and the `X-Priyo-Commit` header is fixed at **build** time. A build without a `.git` folder (an uploaded copy) reports `unknown` unless you prefix the build with `PRIYO_BUILD_COMMIT=<short sha>`. The running server never runs `git` to find it. CI builds take it from `GITHUB_SHA` automatically.
+
    **Verified on the target server (CloudLinux, Node 22.23.3, MariaDB 11.4):** a plain `npm run build`
    fails there with Turbopack "thread pool" and `spawn … EAGAIN` errors because the account's thread/process
    limits are far below the visible CPU count. The three variables above fix it (build ≈ 1 min).

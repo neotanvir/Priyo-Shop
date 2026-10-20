@@ -8,6 +8,7 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 - Regression guard that fails if English UI text returns in the translated customer-facing files (`src/lib/i18n/bengaliUiGuard.test.ts`).
 
 ### Changed
+- Server start no longer runs `git` to find the build commit (one fewer short-lived process per start). The commit is captured at build time (`PRIYO_BUILD_COMMIT`, CI `GITHUB_SHA`, or `git` during `next build`/`next dev`) and baked into the build; `/api/version` and `X-Priyo-Commit` are unchanged. A regression test (`src/lib/buildInfo.test.ts`) verifies no child process is spawned at server start.
 - Login, register, forgot/reset password, verify email, auth validation/server messages and the customer account menu are now in Bengali; Better Auth server messages are localized and raw technical errors are no longer shown.
 - Checkout, order confirmation, validation and server messages (stock, coupon, payment, review submit) are now in Bengali; known English domain errors are localized by `localizeCheckoutMessage`, unknown ones pass through unchanged.
 - Share block labels ("Link copied", "Share / Copy link") on the product page are now in Bengali.

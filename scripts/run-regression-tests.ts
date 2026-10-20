@@ -45,6 +45,7 @@ import { runCheckoutOrderSnapshotTests } from "../src/lib/checkout/order.test";
 import { runListingParamsTests } from "../src/lib/storefront/listingParams.test";
 import { runListingWhereTests } from "../src/lib/storefront/listing.test";
 import { runInstallPromptDetectionTests } from "../src/lib/pwa/installDetection.test";
+import { runBuildInfoTests } from "../src/lib/buildInfo.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -379,6 +380,13 @@ async function main() {
     runListingWhereTests();
   } catch (error) {
     console.error("❌ Storefront Listing Query suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runBuildInfoTests();
+  } catch (error) {
+    console.error("❌ Build Commit Lookup suite failed:", error);
     hasErrors = true;
   }
 
