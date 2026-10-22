@@ -395,3 +395,35 @@ export async function updateThemeSettingsAction(
     return { success: false, error: message };
   }
 }
+
+export async function updateHeroSlidesAction(
+  input: import("@/lib/homepage/heroSlides").HeroSlideInput[],
+): Promise<{ success: true; slides: import("@/lib/homepage/heroSlides").HeroSlide[] } | { success: false; error: string }> {
+  try {
+    const admin = await requireRole(["ADMIN", "SUPER_ADMIN"]);
+    const { validateHeroSlides } = await import("@/lib/homepage/heroSlides");
+    const validation = validateHeroSlides(input);
+    if (!validation.ok) {
+      return { success: false, error: validation.error };
+    }
+
+    const { setHeroSlides } = await import("@/lib/homepage/heroSlidesStore");
+    const saved = await setHeroSlides(validation.slides);
+
+    await AuditLogService.logAction({
+      actorId: admin.id,
+      action: "HERO_SLIDES_UPDATED",
+      targetType: "SystemSetting",
+      targetId: "homepage_hero_slides",
+      remarks: `Updated homepage slider: ${saved.length} slide(s)`,
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/settings/homepage-slider");
+
+    return { success: true, slides: saved };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to save the homepage slider.";
+    return { success: false, error: message };
+  }
+}

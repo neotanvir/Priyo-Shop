@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HeroBanner from "@/components/storefront/HeroBanner";
+import HeroSlider from "@/components/storefront/HeroSlider";
 import CategoryCards from "@/components/storefront/CategoryCards";
 import ProductSection from "@/components/storefront/ProductSection";
 import BenefitsSection from "@/components/storefront/BenefitsSection";
@@ -12,6 +12,7 @@ import {
   PRIMARY_CATEGORIES,
 } from "@/lib/storefront/constants";
 import { buildMetadata } from "@/lib/seo";
+import { getHeroSlides } from "@/lib/homepage/heroSlidesStore";
 import type { Product } from "@/lib/types";
 
 export const metadata: Metadata = buildMetadata({
@@ -34,10 +35,12 @@ async function getFeaturedFallback(): Promise<Product[]> {
 }
 
 export default async function Home() {
-  const [counts, underProducts, newArrivals] = await Promise.all([
+  const [counts, underProducts, newArrivals, heroSlides] = await Promise.all([
     getPrimaryCategoryCounts(PRIMARY_CATEGORIES.map((category) => category.slug)),
     getUnderPriceProducts(HOME_GRID_SIZE),
     getNewArrivalProducts(HOME_GRID_SIZE),
+    // A slider read problem must never break the homepage: fall back to the standard banner.
+    getHeroSlides().catch(() => []),
   ]);
 
   // "New Arrivals" is hidden when nothing qualifies; featured products fill in
@@ -61,7 +64,7 @@ export default async function Home() {
 
   return (
     <>
-      <HeroBanner />
+      <HeroSlider slides={heroSlides} />
       <CategoryCards counts={counts} />
       <ProductSection
         id="under-500-heading"

@@ -1,0 +1,96 @@
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  MAX_HERO_SLIDES,
+  isSafeImageUrl,
+  isSafeLinkUrl,
+  normalizeStoredHeroSlides,
+  validateHeroSlides,
+} from "./heroSlides";
+
+const CLOUD = "https://res.cloudinary.com/demo/image/upload/v1/priyo-shop/media/a.jpg";
+
+/** Homepage slider: input validation, lenient reads, and the homepage/admin wiring. */
+export function runHeroSlidesTests() {
+  console.log("=== HOMEPAGE SLIDER (ADMIN-MANAGED) TESTS ===");
+
+  // 1. URL safety: https and site paths only.
+  {
+    assert.ok(isSafeImageUrl(CLOUD));
+    assert.ok(isSafeImageUrl("/storefront/hero.jpg"));
+    for (const bad of ["", "javascript:alert(1)", "data:image/png;base64,AAAA", "http://example.com/a.jpg", "//evil.example/a.jpg", "ftp://x/y"]) {
+      assert.ok(!isSafeImageUrl(bad), `must reject ${bad}`);
+    }
+    assert.ok(isSafeLinkUrl("/collections/under-500") && isSafeLinkUrl("https://priyo-shop.xyz/products"));
+    assert.ok(!isSafeLinkUrl("javascript:void(0)"));
+    console.log("  ✅ PASS: 1. only https URLs and site paths are accepted");
+  }
+
+  // 2. Saving: trims, defaults the alt text, keeps order, optional link.
+  {
+    const result = validateHeroSlides([
+      { id: "a", imageUrl: `  ${CLOUD} `, alt: "  Winter sale ", linkUrl: " /products " },
+      { id: "b", imageUrl: "/x.jpg", alt: "", linkUrl: "" },
+    ]);
+    assert.ok(result.ok);
+    if (result.ok) {
+      assert.deepStrictEqual(result.slides.map((slide) => slide.id), ["a", "b"]);
+      assert.strictEqual(result.slides[0].alt, "Winter sale");
+      assert.strictEqual(result.slides[0].linkUrl, "/products");
+      assert.strictEqual(result.slides[1].alt, "প্রিয় শপ");
+      assert.strictEqual(result.slides[1].linkUrl, undefined);
+    }
+    assert.ok(validateHeroSlides([]).ok, "an empty list is valid (falls back to the standard banner)");
+    console.log("  ✅ PASS: 2. valid slides are normalised and ordered; empty list is allowed");
+  }
+
+  // 3. Saving rejects bad input with a message naming the slide.
+  {
+    const noImage = validateHeroSlides([{ imageUrl: "" }]);
+    assert.ok(!noImage.ok && /Slide 1/.test(noImage.error));
+    const badImage = validateHeroSlides([{ imageUrl: CLOUD }, { imageUrl: "javascript:alert(1)" }]);
+    assert.ok(!badImage.ok && /Slide 2/.test(badImage.error));
+    const badLink = validateHeroSlides([{ imageUrl: CLOUD, linkUrl: "javascript:alert(1)" }]);
+    assert.ok(!badLink.ok && /link/.test(badLink.error));
+    const tooMany = validateHeroSlides(Array.from({ length: MAX_HERO_SLIDES + 1 }, () => ({ imageUrl: CLOUD })));
+    assert.ok(!tooMany.ok && /at most/.test(tooMany.error));
+    console.log("  ✅ PASS: 3. missing/unsafe images or links and too many slides are rejected");
+  }
+
+  // 4. Reading stored data never breaks the homepage: bad rows are dropped, list is capped.
+  {
+    assert.deepStrictEqual(normalizeStoredHeroSlides(null), []);
+    assert.deepStrictEqual(normalizeStoredHeroSlides({ slides: "nope" }), []);
+    const stored = normalizeStoredHeroSlides({
+      slides: [{ id: "ok", imageUrl: CLOUD, alt: "A" }, { imageUrl: "javascript:x" }, null, 7, { imageUrl: "/y.jpg" }],
+    });
+    assert.deepStrictEqual(stored.map((slide) => slide.imageUrl), [CLOUD, "/y.jpg"]);
+    const many = normalizeStoredHeroSlides({ slides: Array.from({ length: 30 }, () => ({ imageUrl: CLOUD })) });
+    assert.strictEqual(many.length, MAX_HERO_SLIDES);
+    console.log("  ✅ PASS: 4. stored slides are read leniently and capped");
+  }
+
+  // 5. Wiring: homepage uses the slider with a safe fallback; admin has a page, a link and a guarded action.
+  {
+    const read = (...parts: string[]) => readFileSync(path.join(process.cwd(), ...parts), "utf8");
+    const home = read("src", "app", "page.tsx");
+    assert.ok(/<HeroSlider slides=\{heroSlides\}/.test(home));
+    assert.ok(/getHeroSlides\(\)\.catch\(\(\) => \[\]\)/.test(home), "a slider read failure must not break the homepage");
+
+    const slider = read("src", "components", "storefront", "HeroSlider.tsx");
+    assert.ok(/slides\.length === 0\) return <HeroBanner/.test(slider), "no slides -> standard banner");
+    assert.ok(/unoptimized/.test(slider) && /priority=\{index === 0\}/.test(slider), "first image eager, all unoptimized");
+
+    const controls = read("src", "components", "storefront", "HeroSliderControls.tsx");
+    assert.ok(/prefers-reduced-motion/.test(controls) && /document\.hidden/.test(controls), "autoplay respects reduced motion and hidden tabs");
+
+    const actions = read("src", "app", "actions", "admin", "settingsActions.ts");
+    const start = actions.indexOf("export async function updateHeroSlidesAction");
+    assert.ok(start > 0 && /requireRole\(\["ADMIN", "SUPER_ADMIN"\]\)/.test(actions.slice(start)), "saving requires an admin");
+    assert.ok(/revalidatePath\("\/"\)/.test(actions.slice(start)), "saving refreshes the homepage");
+
+    assert.ok(/homepage-slider/.test(read("src", "app", "admin", "settings", "page.tsx")), "settings page links to the slider page");
+    console.log("  ✅ PASS: 5. homepage fallback, accessible autoplay, admin-only save, settings link");
+  }
+}

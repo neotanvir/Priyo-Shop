@@ -51,6 +51,7 @@ import { runSmtpTimeoutTests } from "../src/lib/email/smtpTimeouts.test";
 import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess.test";
 import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizerGuard.test";
 import { runProductFormFeedbackTests } from "../src/components/admin/products/productFormFeedback.test";
+import { runHeroSlidesTests } from "../src/lib/homepage/heroSlides.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -427,6 +428,13 @@ async function main() {
     runProductFormFeedbackTests();
   } catch (error) {
     console.error("❌ Product Form Feedback suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runHeroSlidesTests();
+  } catch (error) {
+    console.error("❌ Homepage Slider suite failed:", error);
     hasErrors = true;
   }
 

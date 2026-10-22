@@ -5,6 +5,7 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 ## [Unreleased]
 
 ### Added
+- Admin-managed homepage slider: Admin → Settings → Homepage Slider lets an admin add up to 8 slides, upload or pick an image for each (Cloudinary), set an optional link and alt text, and reorder or remove them. The homepage shows the slides; with none configured the standard banner stays. Server-rendered, first image eager, small client script only for autoplay/controls (pauses on hover/focus, off for reduced motion). Stored in `SystemSetting` key `homepage_hero_slides` (no migration).
 - Regression guard that fails if English UI text returns in the translated customer-facing files (`src/lib/i18n/bengaliUiGuard.test.ts`).
 
 ### Changed
