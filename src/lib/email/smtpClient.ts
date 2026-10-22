@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 
 /**
- * Hostinger provides two separate mailboxes, each with its own SMTP
+ * The host provides two separate mailboxes, each with its own SMTP
  * credentials: `noreply@priyo-shop.xyz` for system/transactional mail and
  * `info@priyo-shop.xyz` for anything a recipient might reasonably reply to.
  * Credentials are read from environment variables only — never hardcoded —
@@ -43,6 +43,8 @@ export function senderAddress(sender: EmailSender): string {
 // fully independent.
 const transporters = new Map<EmailSender, nodemailer.Transporter>();
 
+export const SMTP_TIMEOUTS = { connectionMs: 10_000, greetingMs: 10_000, socketMs: 20_000 } as const;
+
 export function getSmtpTransport(sender: EmailSender): nodemailer.Transporter {
   const cached = transporters.get(sender);
   if (cached) return cached;
@@ -53,6 +55,11 @@ export function getSmtpTransport(sender: EmailSender): nodemailer.Transporter {
     port: Number(process.env.SMTP_PORT) || 465,
     secure: (process.env.SMTP_SECURE ?? "true") === "true",
     auth: { user, pass },
+    // Bounded waits: an unreachable or misconfigured mail server must fail in
+    // seconds, never hold a request open (nodemailer's defaults are minutes).
+    connectionTimeout: SMTP_TIMEOUTS.connectionMs,
+    greetingTimeout: SMTP_TIMEOUTS.greetingMs,
+    socketTimeout: SMTP_TIMEOUTS.socketMs,
   });
 
   transporters.set(sender, transport);

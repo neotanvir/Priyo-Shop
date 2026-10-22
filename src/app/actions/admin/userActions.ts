@@ -9,6 +9,7 @@ import { AuditLogService } from "@/lib/services/AuditLogService";
 import { auth } from "@/lib/auth/betterAuth";
 import { isPhoneEmail, normalizePhone } from "@/lib/auth/validation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { randomBytes } from "crypto";
 // Better Auth's own hasher — matches what the login flow actually verifies
@@ -384,14 +385,17 @@ export async function createAdminUserAction(
     });
 
     // Best-effort: let the new user set their own password via the existing
-    // reset-password flow. Never blocks account creation on the email going
-    // out, and never sends to a non-deliverable placeholder.
+    // reset-password flow. Runs after the response (`after()`), so a slow or
+    // unreachable mail server never delays account creation, and it never
+    // sends to a non-deliverable placeholder.
     if (email && !isPhoneEmail(email) && email !== "guest@priyo-shop.xyz") {
-      try {
-        await auth.api.requestPasswordReset({ body: { email, redirectTo: "/reset-password" } });
-      } catch (error) {
-        console.error("[createAdminUserAction] Failed to trigger initial password-reset email:", error);
-      }
+      after(async () => {
+        try {
+          await auth.api.requestPasswordReset({ body: { email, redirectTo: "/reset-password" } });
+        } catch (error) {
+          console.error("[createAdminUserAction] Failed to trigger initial password-reset email:", error);
+        }
+      });
     }
 
     revalidatePath("/admin/users");

@@ -47,6 +47,7 @@ import { runListingWhereTests } from "../src/lib/storefront/listing.test";
 import { runInstallPromptDetectionTests } from "../src/lib/pwa/installDetection.test";
 import { runBuildInfoTests } from "../src/lib/buildInfo.test";
 import { runServerThreadCapTests } from "../src/lib/serverThreadCap.test";
+import { runSmtpTimeoutTests } from "../src/lib/email/smtpTimeouts.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -395,6 +396,13 @@ async function main() {
     runServerThreadCapTests();
   } catch (error) {
     console.error("❌ Server Thread Cap suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runSmtpTimeoutTests();
+  } catch (error) {
+    console.error("❌ SMTP Timeout suite failed:", error);
     hasErrors = true;
   }
 
