@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import GuestOnly from "@/components/auth/GuestOnly";
 import AuthLayout from "@/components/auth/AuthLayout";
 import AuthCard from "@/components/auth/AuthCard";
 import AuthHeader from "@/components/auth/AuthHeader";
@@ -18,14 +17,15 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
   const params = await searchParams;
   const token = Array.isArray(params.token) ? (params.token[0] ?? "") : (params.token ?? "");
 
+  // Deliberately not wrapped in <GuestOnly>: a valid reset link must work even when the
+  // browser already holds a session (e.g. an admin resetting a password), otherwise the
+  // link just redirects to the dashboard and the password is never changed.
   return (
-    <GuestOnly>
-      <AuthLayout>
-        <AuthCard>
-          <AuthHeader title="নতুন পাসওয়ার্ড সেট করুন" subtitle="এমন একটি শক্তিশালী পাসওয়ার্ড দিন যা আপনার মনে থাকবে" />
-          <ResetPasswordForm token={token} />
-        </AuthCard>
-      </AuthLayout>
-    </GuestOnly>
+    <AuthLayout>
+      <AuthCard>
+        <AuthHeader title="নতুন পাসওয়ার্ড সেট করুন" subtitle="এমন একটি শক্তিশালী পাসওয়ার্ড দিন যা আপনার মনে থাকবে" />
+        <ResetPasswordForm token={token} />
+      </AuthCard>
+    </AuthLayout>
   );
 }

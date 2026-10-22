@@ -48,6 +48,7 @@ import { runInstallPromptDetectionTests } from "../src/lib/pwa/installDetection.
 import { runBuildInfoTests } from "../src/lib/buildInfo.test";
 import { runServerThreadCapTests } from "../src/lib/serverThreadCap.test";
 import { runSmtpTimeoutTests } from "../src/lib/email/smtpTimeouts.test";
+import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -403,6 +404,13 @@ async function main() {
     runSmtpTimeoutTests();
   } catch (error) {
     console.error("❌ SMTP Timeout suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runResetPasswordAccessTests();
+  } catch (error) {
+    console.error("❌ Reset Password Access suite failed:", error);
     hasErrors = true;
   }
 
