@@ -12,6 +12,16 @@
  * Environment variables (DATABASE_URL, BETTER_AUTH_SECRET, ...) are read from
  * the cPanel app settings, or from a `.env` file in the application root.
  */
+// Shared hosting (CloudLinux/LVE) counts every thread against the account's process
+// limit (120 on the current plan). Prisma's query engine opens one tokio worker thread
+// per visible CPU core (48 on that host, i.e. 48 of ~60 threads per instance), far more
+// than a small DB-bound site needs. Cap it before Prisma loads. A value already present
+// in the process environment (cPanel app settings) wins; a `.env` value does not, because
+// Next.js loads `.env` later and never overrides variables that are already set.
+if (!process.env.TOKIO_WORKER_THREADS) {
+  process.env.TOKIO_WORKER_THREADS = "2";
+}
+
 const { createServer } = require("node:http");
 const next = require("next");
 

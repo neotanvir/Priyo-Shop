@@ -61,6 +61,8 @@ Use a throw-away database, never the production one and never a Bitoron database
    ```
    (`npm ci` runs `prisma generate` via `postinstall`.)
 
+   **Thread cap:** `server.js` sets `TOKIO_WORKER_THREADS=2` for the running app (Prisma otherwise opens one worker thread per visible CPU core, 48 on the Hostever server, and CloudLinux counts every thread toward the process limit). To change it, set `TOKIO_WORKER_THREADS` in the cPanel app's environment variables; a `.env` value does not override the default. The standalone CI artifact uses Next's generated `server.js`, so its future start wrapper must set the same variable.
+
    **Build commit:** the commit shown by `/api/version` and the `X-Priyo-Commit` header is fixed at **build** time. A build without a `.git` folder (an uploaded copy) reports `unknown` unless you prefix the build with `PRIYO_BUILD_COMMIT=<short sha>`. The running server never runs `git` to find it. CI builds take it from `GITHUB_SHA` automatically.
 
    **Verified on the target server (CloudLinux, Node 22.23.3, MariaDB 11.4):** a plain `npm run build`

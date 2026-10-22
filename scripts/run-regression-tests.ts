@@ -46,6 +46,7 @@ import { runListingParamsTests } from "../src/lib/storefront/listingParams.test"
 import { runListingWhereTests } from "../src/lib/storefront/listing.test";
 import { runInstallPromptDetectionTests } from "../src/lib/pwa/installDetection.test";
 import { runBuildInfoTests } from "../src/lib/buildInfo.test";
+import { runServerThreadCapTests } from "../src/lib/serverThreadCap.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -387,6 +388,13 @@ async function main() {
     runBuildInfoTests();
   } catch (error) {
     console.error("❌ Build Commit Lookup suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runServerThreadCapTests();
+  } catch (error) {
+    console.error("❌ Server Thread Cap suite failed:", error);
     hasErrors = true;
   }
 
