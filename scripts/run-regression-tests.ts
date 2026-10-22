@@ -50,6 +50,7 @@ import { runServerThreadCapTests } from "../src/lib/serverThreadCap.test";
 import { runSmtpTimeoutTests } from "../src/lib/email/smtpTimeouts.test";
 import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess.test";
 import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizerGuard.test";
+import { runProductFormFeedbackTests } from "../src/components/admin/products/productFormFeedback.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -419,6 +420,13 @@ async function main() {
     runImageOptimizerGuardTests();
   } catch (error) {
     console.error("❌ Image Optimizer Guard suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runProductFormFeedbackTests();
+  } catch (error) {
+    console.error("❌ Product Form Feedback suite failed:", error);
     hasErrors = true;
   }
 

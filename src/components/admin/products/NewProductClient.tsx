@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/ToastProvider";
 import { ArrowLeft } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ProductForm from "@/components/admin/products/ProductForm";
@@ -19,6 +20,15 @@ interface NewProductClientProps {
 export default function NewProductClient({ categories, brands }: NewProductClientProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+
+  // The error banner sits at the top of the page while the submit button is at the bottom,
+  // so every failure is also shown as a toast that is visible wherever the admin scrolled.
+  function reportFailure(message: string) {
+    setError(message);
+    toast.error(message);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   // Pre-allocate a stable CUID for the new product session so image uploads
   // land directly in `priyo-shop/products/{preallocatedId}` before publish.
@@ -85,7 +95,7 @@ export default function NewProductClient({ categories, brands }: NewProductClien
             });
 
             if (!res.success) {
-              setError(res.error || "Failed to create product.");
+              reportFailure(res.error || "Failed to create product.");
               return;
             }
             router.push("/admin/products");
@@ -125,7 +135,7 @@ export default function NewProductClient({ categories, brands }: NewProductClien
             });
 
             if (!res.success) {
-              setError(res.error || "Failed to save draft.");
+              reportFailure(res.error || "Failed to save draft.");
               return;
             }
             router.push(`/admin/products/${res.productId}/edit`);

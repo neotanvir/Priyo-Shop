@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Layers, Package, Plus, Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { useToast } from "@/components/ui/ToastProvider";
 import { TextField, TextareaField, SelectField } from "@/components/admin/form";
 import ProductImageUploader from "@/components/admin/products/ProductImageUploader";
 import { formatTaka } from "@/lib/format";
@@ -38,9 +39,9 @@ interface ProductFormProps {
   cancelHref: string;
   /** Optional pre-allocated or existing Product ID for targeting product-specific upload folder. */
   productId?: string;
-  onSubmit: (input: ProductInput) => void;
+  onSubmit: (input: ProductInput) => void | Promise<void>;
   /** Saves the current form state as a DRAFT, bypassing the publish-required-field validation below — a draft may be incomplete. Omit to hide the Save Draft action. */
-  onSaveDraft?: (input: ProductInput) => void;
+  onSaveDraft?: (input: ProductInput) => void | Promise<void>;
 }
 
 type RequiredFieldKey = "name" | "slug" | "categoryId" | "sellingPrice" | "stock" | "images";
@@ -86,6 +87,8 @@ export default function ProductForm({
   const [values, setValues] = useState<ProductFormValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const toast = useToast();
   const slugTouched = useRef(initialValues.slug !== "");
 
   function patch(update: Partial<ProductFormValues>) {
@@ -190,14 +193,18 @@ export default function ProductForm({
     if (!current.name.trim()) nextErrors.name = "Product name is required.";
     if (!current.slug.trim()) nextErrors.slug = "Slug is required.";
     if (!current.categoryId) nextErrors.categoryId = "Category is required.";
+    // Same rules as createAdminProductAction/updateAdminProductAction: price must be a
+    // positive number, and a simple product needs a stock quantity above zero.
     if (!current.sellingPrice.trim()) nextErrors.sellingPrice = "Price is required.";
-    const stockMissing =
-      current.productType === "VARIABLE" ? current.variants.length === 0 : !current.stock.trim();
-    if (stockMissing) {
-      nextErrors.stock =
-        current.productType === "VARIABLE"
-          ? "Generate at least one variant (with stock) before publishing."
-          : "Stock quantity is required.";
+    else if (!(Number(current.sellingPrice) > 0)) nextErrors.sellingPrice = "Price must be greater than zero.";
+    if (current.productType === "VARIABLE") {
+      if (current.variants.length === 0) {
+        nextErrors.stock = "Generate at least one variant (with stock) before publishing.";
+      }
+    } else if (!current.stock.trim()) {
+      nextErrors.stock = "Stock quantity is required.";
+    } else if (!(Number(current.stock) > 0)) {
+      nextErrors.stock = "Stock quantity must be greater than zero.";
     }
     if (current.images.length === 0) nextErrors.images = "At least one product image is required.";
     return nextErrors;
@@ -213,31 +220,51 @@ export default function ProductForm({
     });
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     const nextErrors = findMissingRequiredFields(values);
     setErrors(nextErrors);
 
     const missingKeys = (Object.keys(FIELD_IDS) as RequiredFieldKey[]).filter((key) => nextErrors[key]);
     if (missingKeys.length > 0) {
-      setFormError(
-        `Please complete the following required fields: ${missingKeys.map((key) => FIELD_LABELS[key]).join(", ")}.`,
-      );
+      const message = `Please complete the following required fields: ${missingKeys.map((key) => FIELD_LABELS[key]).join(", ")}.`;
+      setFormError(message);
+      // The banner above sits at the top of a long form; the toast is visible wherever
+      // the admin has scrolled (the submit button is at the bottom).
+      toast.error(message);
       focusFirstInvalidField(nextErrors);
       return;
     }
 
     setFormError(null);
-    onSubmit(productFormToInput(values));
+    setSubmitting(true);
+    try {
+      await onSubmit(productFormToInput(values));
+    } catch (error) {
+      console.error("[ProductForm] submit failed:", error);
+      toast.error("Could not save the product. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   // Draft saves intentionally skip all of the above — incomplete
   // information is expected and allowed; the server persists it with
   // status DRAFT regardless of what's filled in.
-  function handleSaveDraft() {
+  async function handleSaveDraft() {
+    if (submitting) return;
     setErrors({});
     setFormError(null);
-    onSaveDraft?.(productFormToInput(values));
+    setSubmitting(true);
+    try {
+      await onSaveDraft?.(productFormToInput(values));
+    } catch (error) {
+      console.error("[ProductForm] draft save failed:", error);
+      toast.error("Could not save the draft. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -718,11 +745,13 @@ export default function ProductForm({
           Cancel
         </Link>
         {onSaveDraft && (
-          <Button type="button" variant="secondary" onClick={handleSaveDraft}>
+          <Button type="button" variant="secondary" onClick={handleSaveDraft} disabled={submitting}>
             Save Draft
           </Button>
         )}
-        <Button type="submit">{submitLabel}</Button>
+        <Button type="submit" loading={submitting}>
+          {submitting ? "Saving..." : submitLabel}
+        </Button>
       </div>
     </form>
   );
