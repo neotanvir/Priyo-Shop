@@ -251,6 +251,7 @@ export default function CustomerDashboardClient({
                           src={initialOrders[0].items[0].imageUrl}
                           alt={initialOrders[0].items[0].productName}
                           fill
+                          unoptimized
                           className="object-cover"
                         />
                       </div>
@@ -364,7 +365,7 @@ export default function CustomerDashboardClient({
                         <div className="flex items-center gap-3">
                           {item.imageUrl ? (
                             <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
-                              <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />
+                              <Image src={item.imageUrl} alt={item.productName} fill unoptimized className="object-cover" />
                             </div>
                           ) : (
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-ink-400">

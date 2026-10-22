@@ -49,6 +49,7 @@ import { runBuildInfoTests } from "../src/lib/buildInfo.test";
 import { runServerThreadCapTests } from "../src/lib/serverThreadCap.test";
 import { runSmtpTimeoutTests } from "../src/lib/email/smtpTimeouts.test";
 import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess.test";
+import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizerGuard.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -411,6 +412,13 @@ async function main() {
     runResetPasswordAccessTests();
   } catch (error) {
     console.error("❌ Reset Password Access suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runImageOptimizerGuardTests();
+  } catch (error) {
+    console.error("❌ Image Optimizer Guard suite failed:", error);
     hasErrors = true;
   }
 
