@@ -84,4 +84,25 @@ export function runNavigationTests() {
     assert.ok(/"Escape"/.test(navBar), "Escape closes the open menu");
     console.log("  ✅ PASS: 6. no horizontal scroll; both menus translate, expose expanded state and close on Escape");
   }
+
+  // 7. Category tree active: broad categories first in menu, followed by "সব শাল"; footer broad categories + সব শাল + under-500.
+  {
+    const broad = [
+      { slug: "winter-shawls", name: "শীতের শাল", hasTree: true },
+      { slug: "cotton-lightweight-shawls", name: "সুতি ও হালকা শাল", hasTree: true },
+    ];
+    const menuLinks = buildPrimaryNavLinks(broad);
+    assert.deepStrictEqual(
+      menuLinks.map((l) => l.href),
+      ["/", "/categories/winter-shawls", "/categories/cotton-lightweight-shawls", "/products", "/collections/under-500", "/search"],
+      "with a tree: Home -> broad categories -> all shawls -> under-500 -> search",
+    );
+    const footerLinks = buildFooterShopLinks(broad);
+    assert.deepStrictEqual(
+      footerLinks.map((l) => l.label),
+      ["শীতের শাল", "সুতি ও হালকা শাল", "সব শাল", "৫০০ টাকার নিচে"],
+      "footer with a tree: broad categories -> all shawls -> under-500",
+    );
+    console.log("  ✅ PASS: 7. category tree orders broad categories before 'all shawls' in menu and footer");
+  }
 }

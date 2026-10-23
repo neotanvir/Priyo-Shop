@@ -140,4 +140,17 @@ export function runI18nTests() {
     assert.deepStrictEqual(offenders, [], `English label literals in src/app must be Bengali tr() keys:\n${offenders.join("\n")}`);
     console.log(`  ✅ PASS: 8. all ${literals} label literals in src/app pages are Bengali tr() keys (no English "Home"/"Wishlist")`);
   }
+
+  // 9. The header language control is a segmented switch — the active language must be visible (QA T-012).
+  {
+    const toggle = readFileSync(path.join(process.cwd(), "src", "components", "i18n", "LanguageToggle.tsx"), "utf8");
+    assert.ok(toggle.includes('role="group"') && /tr\("ভাষা"\)/.test(toggle), "both options sit in a labelled group");
+    assert.ok(/aria-pressed=\{active\}/.test(toggle), "the active option is marked aria-pressed");
+    assert.ok(/aria-pressed/.test(toggle), "each option exposes its pressed state");
+    assert.ok(/LOCALE_LABELS\.bn\.short/.test(toggle) && /LOCALE_LABELS\.en\.short/.test(toggle), "both languages are rendered side by side (EN stays short)");
+    assert.ok(!/ভাষা পরিবর্তন করুন/.test(toggle) && !/LOCALE_LABELS\[target\]/.test(toggle), "the old single 'switch-to' label is gone");
+    assert.ok(/after:-top-2 after:-bottom-2/.test(toggle), "tap targets are extended to 44 px without growing the header");
+    assert.ok(/h-9/.test(toggle) && /whitespace-nowrap/.test(toggle), "the pill stays compact and never wraps");
+    console.log("  ✅ PASS: 9. language control shows both options, marks the active one, keeps a 44 px hit area");
+  }
 }

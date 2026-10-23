@@ -6,6 +6,7 @@
  */
 export const EN_MESSAGES: Record<string, string> = {
   "ভাষা বেছে নিন": "Choose your language",
+  "ভাষা": "Language",
   "বন্ধ করুন": "Close",
   "ভাষা পরিবর্তন করুন": "Change language",
   "পাসওয়ার্ড সেটআপের লিংকটি সঠিক নয় বা মেয়াদ শেষ হয়েছে।": "The password setup link is invalid or has expired.",
@@ -512,4 +513,14 @@ export const EN_MESSAGES: Record<string, string> = {
   "উল/শীতের শাল": "Wool / Winter shawls",
   "৫০০ টাকার নিচে শাল": "Shawls under BDT 500",
   "বিস্তারিত": "Details",
+  "উপ-ক্যাটাগরি:": "Subcategories:",
+  "উপ-ক্যাটাগরি": "Subcategories",
+  "শীতের শাল": "Winter Shawls",
+  "সুতি ও হালকা শাল": "Cotton & Lightweight Shawls",
+  "ডিজাইনার ও পার্টি শাল": "Designer & Party Shawls",
+  "হ্যান্ডমেড ও ঐতিহ্যবাহী শাল": "Handmade & Traditional Shawls",
+  "কাশ্মিরি, পশমিনা এবং শীতের আরামদায়ক শাল": "Kashmiri, pashmina and comfortable winter shawls",
+  "দৈনন্দিন ব্যবহারের সুতি ও হালকা ওজনের শাল": "Cotton and lightweight shawls for everyday wear",
+  "উৎসব ও অনুষ্ঠানের জন্য সিল্ক ও ভেলভেট শাল": "Silk and velvet shawls for festive occasions",
+  "খাদি, কুশিকাটা ও ঐতিহ্যবাহী জামদানি ডিজাইনের শাল": "Khadi, kushikata and traditional jamdani design shawls",
 };

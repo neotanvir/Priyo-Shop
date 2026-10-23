@@ -966,6 +966,19 @@ export async function createCategoryAction(input: {
     // with an empty slug has no page and a broken storefront link. Ask for an English slug instead.
     if (!slug) return { success: false as const, error: "Slug must contain English letters or numbers (for example kushikata-shawl). Bengali letters cannot be used in the web address." };
 
+    if (input.parentId) {
+      const parent = await prisma.category.findUnique({
+        where: { id: input.parentId },
+        select: { id: true, parentId: true, deletedAt: true },
+      });
+      if (!parent || parent.deletedAt) {
+        return { success: false as const, error: "Parent category not found." };
+      }
+      if (parent.parentId !== null) {
+        return { success: false as const, error: "Parent category must be a top-level category (maximum two levels)." };
+      }
+    }
+
     const category = await prisma.category.create({
       data: {
         name: input.name.trim(),
@@ -1063,6 +1076,28 @@ export async function updateCategoryAction(
     // keeps the existing slug instead of overwriting it with "".
     if (input.slug?.trim() && !requestedSlug) return { success: false as const, error: "Slug must contain English letters or numbers (for example kushikata-shawl). Bengali letters cannot be used in the web address." };
     const slug = requestedSlug || undefined;
+
+    if (input.parentId) {
+      if (input.parentId === id) {
+        return { success: false as const, error: "A category cannot be its own parent." };
+      }
+      const childCount = await prisma.category.count({
+        where: { parentId: id, deletedAt: null },
+      });
+      if (childCount > 0) {
+        return { success: false as const, error: "A category that has child categories cannot itself be given a parent." };
+      }
+      const parent = await prisma.category.findUnique({
+        where: { id: input.parentId },
+        select: { id: true, parentId: true, deletedAt: true },
+      });
+      if (!parent || parent.deletedAt) {
+        return { success: false as const, error: "Parent category not found." };
+      }
+      if (parent.parentId !== null) {
+        return { success: false as const, error: "Parent category must be a top-level category (maximum two levels)." };
+      }
+    }
 
     const category = await prisma.category.update({
       where: { id },

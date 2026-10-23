@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { storefrontProductWhere } from "@/lib/services/storefrontProductService";
 import { COLLECTION_SLUGS } from "@/lib/storefront/constants";
-import { getStorefrontCategories } from "@/lib/storefront/categories";
+import { getAllStorefrontCategories } from "@/lib/storefront/categories";
 import { SITE_URL } from "@/lib/seo";
 
 // Keeps the sitemap bounded; a shop this size will not reach it, but the query
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}${path}`,
     lastModified: new Date(),
   }));
-  const categoryEntries: MetadataRoute.Sitemap = (await getStorefrontCategories()).map((category) => ({
+  const categoryEntries: MetadataRoute.Sitemap = (await getAllStorefrontCategories()).map((category) => ({
     url: `${SITE_URL}/categories/${category.slug}`,
     lastModified: new Date(),
   }));

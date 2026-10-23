@@ -180,22 +180,44 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
     await refreshCategories();
   }
 
-  const parentOptions = (editing ? categories.filter((c) => c.id !== editing.id) : categories).map(
-    (c) => ({ value: c.id, label: c.name }),
-  );
+  const editingHasChildren = editing ? categories.some((c) => c.parentId === editing.id) : false;
+  const parentOptions = editingHasChildren
+    ? []
+    : categories
+        .filter((c) => !c.parentId && (!editing || c.id !== editing.id))
+        .map((c) => ({ value: c.id, label: c.name }));
 
   const columns: Column<AdminCategoryRow>[] = [
     {
       header: "Name",
-      cell: (category) => (
-        <button
-          type="button"
-          onClick={() => openEdit(category)}
-          className="text-left font-medium text-ink-900 underline-offset-2 hover:text-primary-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-        >
-          {category.name}
-        </button>
-      ),
+      cell: (category) => {
+        const isChild = Boolean(category.parentId);
+        return (
+          <div className={isChild ? "flex items-center gap-1.5 pl-4" : ""}>
+            {isChild && (
+              <span className="select-none text-xs text-ink-400" aria-hidden="true">
+                ↳
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => openEdit(category)}
+              className="text-left font-medium text-ink-900 underline-offset-2 hover:text-primary-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+            >
+              {category.name}
+            </button>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Parent",
+      hideOnMobile: true,
+      cell: (category) => {
+        if (!category.parentId) return <span className="text-ink-400">—</span>;
+        const parent = categories.find((c) => c.id === category.parentId);
+        return <span className="text-sm text-ink-700">{parent?.name ?? "—"}</span>;
+      },
     },
     {
       header: "Slug",
@@ -313,7 +335,8 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
             label="Parent category"
             value={draft.parentId ?? ""}
             onChange={(value) => patch({ parentId: value || null })}
-            placeholder="None (top level)"
+            placeholder={editingHasChildren ? "Cannot have parent (has subcategories)" : "None (top level)"}
+            disabled={editingHasChildren}
             options={parentOptions}
           />
           <div className="flex flex-col gap-2">
@@ -386,7 +409,11 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
       <ConfirmDialog
         open={deleteTarget !== null}
         title={deleteTarget ? `Delete “${deleteTarget.name}”?` : ""}
-        description="Products in this category won't be deleted, but they'll lose their category."
+        description={
+          deleteTarget && categories.some((c) => c.parentId === deleteTarget.id)
+            ? "This category has child categories. Deleting it will leave its children as top-level categories. Products in this category won't be deleted, but they'll lose their category."
+            : "Products in this category won't be deleted, but they'll lose their category."
+        }
         confirmLabel="Delete"
         danger
         onConfirm={async () => {

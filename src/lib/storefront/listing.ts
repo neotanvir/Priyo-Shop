@@ -26,7 +26,7 @@ import { totalPagesFor, type ListingQuery } from "./listingParams";
 
 export type ListingScope =
   | { kind: "all" }
-  | { kind: "category"; slug: string }
+  | { kind: "category"; slug: string; childSlugs?: string[] }
   | { kind: "under"; limit: number }
   | { kind: "new"; days: number };
 
@@ -46,6 +46,9 @@ export const DEFAULT_LISTING_QUERY: ListingQuery = {
 function scopeWhere(scope: ListingScope, now: Date): Prisma.ProductWhereInput {
   switch (scope.kind) {
     case "category":
+      if (scope.childSlugs && scope.childSlugs.length > 0) {
+        return { category: { slug: { in: [scope.slug, ...scope.childSlugs] } } };
+      }
       return { category: { slug: scope.slug } };
     case "under":
       // "Below BDT 500" — the actual selling price, strictly less than the limit.

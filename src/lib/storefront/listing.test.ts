@@ -40,6 +40,25 @@ export function runListingWhereTests() {
     console.log("  ✅ PASS: 4. fixed category scope overrides the category filter");
   }
 
+  // 4b. Broad category scope includes products of its child categories
+  {
+    const broadScoped = buildListingWhere(
+      DEFAULT_LISTING_QUERY,
+      {
+        kind: "category",
+        slug: "winter-shawls",
+        childSlugs: ["kashmirishawl", "wool-shawl"],
+      },
+      now,
+    );
+    const text = JSON.stringify(broadScoped.AND);
+    assert.ok(text.includes('"winter-shawls"'), "includes parent slug");
+    assert.ok(text.includes('"kashmirishawl"'), "includes first child slug");
+    assert.ok(text.includes('"wool-shawl"'), "includes second child slug");
+    assert.ok(text.includes('"in":'), "uses Prisma 'in' clause for single bounded query");
+    console.log("  ✅ PASS: 4b. broad category scope includes parent and child categories in one bounded query");
+  }
+
   // 5. Filters compose
   {
     const where = buildListingWhere(

@@ -5,7 +5,9 @@ import { CATEGORY_SLUGS } from "./constants";
 import {
   DEFAULT_CATEGORY_IMAGE,
   buildStorefrontCategories,
+  buildStorefrontCategoryTree,
   fallbackStorefrontCategories,
+  hasCategoryTree,
 } from "./categoryCatalog";
 
 function sourceFiles(dir: string): string[] {
@@ -99,5 +101,76 @@ export function runCategoryCatalogTests() {
     );
     assert.match(cards, /tr\("\{0\}টি পণ্য"/, "the count must keep using the translated pattern when shown");
     console.log("  ✅ PASS: 6. category cards hide the product count when a category has 0 products");
+  }
+
+  // 7. No tree: safe fallback where all categories behave as before.
+  {
+    const flat = buildStorefrontCategories([
+      { id: "1", slug: "kashmiri", name: "কাশ্মিরি শাল", description: null, imageUrl: null, productCount: 5, parentId: null },
+      { id: "2", slug: "wool", name: "উল শাল", description: null, imageUrl: null, productCount: 3, parentId: null },
+    ]);
+    assert.strictEqual(hasCategoryTree(flat), false, "no tree detected when all parentId are null");
+    const result = buildStorefrontCategoryTree(flat);
+    assert.strictEqual(result.hasTree, false);
+    assert.strictEqual(result.children.length, 2, "cards show all categories when no tree");
+    assert.strictEqual(result.topLevel.length, 2, "menu shows all categories when no tree");
+    console.log("  ✅ PASS: 7. no tree = safe fallback where cards and menu show all categories");
+  }
+
+  // 8. Tree: broad categories in menu, child categories on homepage cards (including empty ones).
+  {
+    const treeCategories = buildStorefrontCategories([
+      { id: "broad-1", slug: "winter-shawls", name: "শীতের শাল", description: null, imageUrl: null, productCount: 0, parentId: null },
+      { id: "broad-2", slug: "cotton-shawls", name: "সুতি শাল", description: null, imageUrl: null, productCount: 0, parentId: null },
+      { id: "child-1", slug: "kashmiri", name: "কাশ্মিরি শাল", description: null, imageUrl: null, productCount: 5, parentId: "broad-1" },
+      { id: "child-2", slug: "wool", name: "উল শাল", description: null, imageUrl: null, productCount: 0, parentId: "broad-1" },
+      { id: "child-3", slug: "handloom-cotton", name: "তাঁত সুতি", description: null, imageUrl: null, productCount: 2, parentId: "broad-2" },
+    ]);
+    assert.strictEqual(hasCategoryTree(treeCategories), true, "tree detected when child categories exist");
+    const tree = buildStorefrontCategoryTree(treeCategories);
+    assert.strictEqual(tree.hasTree, true);
+    assert.deepStrictEqual(tree.topLevel.map((c) => c.slug), ["winter-shawls", "cotton-shawls"], "top-level contains only broad categories");
+    assert.deepStrictEqual(tree.children.map((c) => c.slug), ["kashmiri", "wool", "handloom-cotton"], "homepage cards contain only specific categories");
+    assert.ok(tree.children.some((c) => c.slug === "wool" && c.productCount === 0), "empty child categories are included");
+    console.log("  ✅ PASS: 8. tree separates broad top-level categories and specific child categories (including empty ones)");
+  }
+
+  // 9. Counts: broad categories roll up children's counts without double counting.
+  {
+    const treeCategories = buildStorefrontCategories([
+      { id: "b1", slug: "winter-shawls", name: "শীতের শাল", description: null, imageUrl: null, productCount: 2, parentId: null },
+      { id: "c1", slug: "kashmiri", name: "কাশ্মিরি", description: null, imageUrl: null, productCount: 4, parentId: "b1" },
+      { id: "c2", slug: "wool", name: "উল", description: null, imageUrl: null, productCount: 6, parentId: "b1" },
+    ]);
+    const tree = buildStorefrontCategoryTree(treeCategories);
+    const winter = tree.topLevel.find((c) => c.slug === "winter-shawls");
+    assert.ok(winter, "winter broad category found");
+    assert.strictEqual(winter.productCount, 12, "broad category rolls up: 2 direct + 4 kashmiri + 6 wool = 12");
+    assert.strictEqual(winter.children?.length, 2, "broad category links to its children");
+    // Children direct counts remain unchanged
+    const kashmiri = tree.children.find((c) => c.slug === "kashmiri");
+    assert.strictEqual(kashmiri?.productCount, 4, "child count is preserved");
+    console.log("  ✅ PASS: 9. broad category product count rolls up child product counts without double counting");
+  }
+
+  // 10. Admin category actions parent validation (two levels maximum, self-parent, child cannot have parent).
+  {
+    const actionsSrc = readFileSync(
+      path.join(process.cwd(), "src", "app", "actions", "admin", "catalogActions.ts"),
+      "utf8",
+    );
+    assert.ok(
+      /input\.parentId === id/.test(actionsSrc),
+      "updateCategoryAction refuses self-parenting",
+    );
+    assert.ok(
+      /childCount > 0/.test(actionsSrc),
+      "updateCategoryAction refuses giving a parent to a category that has children",
+    );
+    assert.ok(
+      /parent\.parentId !== null/.test(actionsSrc),
+      "create and update category actions enforce maximum two levels",
+    );
+    console.log("  ✅ PASS: 10. admin actions enforce two levels maximum, self-parenting prevention, and childless parents");
   }
 }
