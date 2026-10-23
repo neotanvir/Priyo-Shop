@@ -1,8 +1,8 @@
 # Backup and rollback
 
-Status: written 2026-10-23. **Nothing here has been exercised yet** — no restore has been tested and no
-scheduled backup exists. Treat the first real backup and restore drill as an open task (see
-`docs/release-checklist.md`, item 2).
+Status: written 2026-10-23, updated 2026-10-24 (dashboard backups, T-010). **No restore has been
+exercised yet**, and the daily cron line below is not yet added on the host — treat the first real
+restore drill as an open task (see `docs/release-checklist.md`, item 2).
 
 ## What needs protecting
 
@@ -13,16 +13,42 @@ scheduled backup exists. Treat the first real backup and restore drill as an ope
 | Application code | GitHub `neotanvir/Priyo-Shop` | Git history; every deployed commit passed CI. |
 | Secrets (`.env` on the server: database URL, auth secret, SMTP and Cloudinary keys) | Server only, mode 600 | **Not in Git.** Keep an owner-held copy in a password manager so the site can be rebuilt. |
 
-## Database backup (owner, no secrets typed into chat)
+## Database backup
 
-Easiest, no credentials in any command: cPanel → **Backup Wizard** or **phpMyAdmin → Export** for
-`bytemart_priyoshop` (Quick, SQL format). Download the `.sql` file and store it off the server.
+Two ways — the dashboard (recommended) and cPanel's own export.
 
-Do this:
+### From the dashboard (T-010)
 
-- before any release that changes the schema (`prisma migrate deploy`),
-- before bulk product or price edits,
-- weekly while orders are being taken.
+Admin → Settings → **Backups** (super admin only) lists the gzipped database backups kept on the
+server in `backups/` (git-ignored; the newest 14 files are kept, older ones are deleted
+automatically). Buttons: **Create backup now**, **Download** and **Delete**. A yellow warning
+appears when the newest backup is older than 7 days. **Images are not part of these backups** —
+they live in Cloudinary; the database stores only their URLs.
+
+Each backup runs `mariadb-dump --single-transaction --skip-lock-tables --default-character-set=utf8mb4`
+(falls back to `mysqldump`; `MARIADB_BIN` can point at the tools' folder), streams the dump through
+gzip into `backups/priyo-backup-YYYYMMDD-HHmmss.sql.gz` (folder 0700, file 0600 where the OS
+allows), has a 120 s limit and never runs twice at once. The database password travels only through
+the child's environment (`MYSQL_PWD`) — never on a command line, never in an error message, never
+in the UI. Every create, download and delete is written to the audit log.
+
+### Daily cron (cPanel → Cron Jobs)
+
+Add once, 03:00 server time (replace USER; check `which node` for the nodevenv node path):
+
+```
+0 3 * * * /usr/local/bin/node /home/USER/priyo-shop/scripts/ops/backup-db.mjs >> /home/USER/priyo-shop/tmp/backup-cron.log 2>&1
+```
+
+The script does the same dump + gzip + retention as the button and prints one line
+(`backup: <name> <size> bytes`). Local test run: `node scripts/ops/backup-db.mjs` (set `MARIADB_BIN`
+if MariaDB is not in `C:\Program Files\MariaDB 11.4\bin`).
+
+### Still useful: cPanel's own export
+
+cPanel → **Backup Wizard** or **phpMyAdmin → Export** for `bytemart_priyoshop` (Quick, SQL) — no
+credentials in any command. Use it before schema-changing releases (`prisma migrate deploy`) and
+before bulk product or price edits, and weekly while orders are being taken.
 
 Never commit a database dump. Never copy the local demo database to production.
 
@@ -68,9 +94,16 @@ copy the live **content tables** into the **local** database. Never the other wa
 
 Set `MARIADB_BIN` if MariaDB/MySQL is not installed in `C:\Program Files\MariaDB 11.4\bin`.
 
-## Restore drill (to do)
+## Restore drill
 
-1. Export the production database.
-2. Import it into a **throw-away** database (never the production one, never a Bitoron database).
-3. Start the app against it locally or on staging and open the admin orders page.
-4. Record the result in `DEPLOYMENT_STATUS.md`.
+**Restoring overwrites all current data** — there is intentionally no restore button. Practise on a
+throw-away database first; never the production one.
+
+1. Admin → Settings → Backups → **Download** the wanted `.sql.gz` (or copy it off the server).
+2. Restore into an **empty** database from a shell:
+   `gunzip < priyo-backup-YYYYMMDD-HHmmss.sql.gz | mariadb -u USER -p TARGET_DB`
+   — or, with no shell, phpMyAdmin on the target database → Import → choose the `.sql.gz`.
+3. Point the app at the restored database (`DATABASE_URL` in `.env`), restart
+   (`touch tmp/restart.txt`), and open the admin orders page.
+4. Record the result in `DEPLOYMENT_STATUS.md`. After a schema-changing release, deploy the
+   matching code version before restoring its backup.

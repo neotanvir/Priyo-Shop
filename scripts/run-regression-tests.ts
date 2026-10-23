@@ -54,6 +54,7 @@ import { runProductFormFeedbackTests } from "../src/components/admin/products/pr
 import { runHeroSlidesTests } from "../src/lib/homepage/heroSlides.test";
 import { runHeroPosterTests } from "../src/lib/homepage/heroPoster.test";
 import { runSiteImageSyncTests } from "../src/lib/media/siteImageSync.test";
+import { runBackupTests } from "../src/lib/backup/backup.test";
 import { runCategoryCatalogTests } from "../src/lib/storefront/categoryCatalog.test";
 import { runNavigationTests } from "../src/data/navigation.test";
 import { runCategorySlugTests } from "../src/lib/storefront/categorySlug.test";
@@ -455,6 +456,13 @@ async function main() {
     runSiteImageSyncTests();
   } catch (error) {
     console.error("❌ Site Image Sync suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runBackupTests();
+  } catch (error) {
+    console.error("❌ Admin Backup suite failed:", error);
     hasErrors = true;
   }
 

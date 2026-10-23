@@ -67,7 +67,8 @@ scratch/
 # it silently shadowed a new Prisma migration.sql that every sibling
 # migration's own migration.sql file did not have a problem with, only
 # because those were committed before this line existed.
-backups/
+# Root-only: a bare backups/ would also hide source folders named backups (admin page, API route).
+/backups/
 # ...but the backup scheduler/health API route SOURCE folder is code, not dumps.
 !src/app/api/internal/backups/
 

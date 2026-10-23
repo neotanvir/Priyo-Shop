@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, GalleryHorizontal, Mail, Megaphone, UserCircle } from "lucide-react";
+import { ChevronRight, DatabaseBackup, GalleryHorizontal, Mail, Megaphone, UserCircle } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SettingsManager from "@/components/admin/settings/SettingsManager";
 import { getDeliveryChargesWithMeta } from "@/lib/delivery/settings";
@@ -89,6 +89,22 @@ export default async function AdminSettingsPage() {
           <div>
             <p className="text-sm font-bold text-ink-900">Announcement Bar</p>
             <p className="text-xs text-ink-500">The strip above the header: share offers and business updates; visitors can close it.</p>
+          </div>
+        </div>
+        <ChevronRight className="size-4 shrink-0 text-ink-400" aria-hidden="true" />
+      </Link>
+
+      <Link
+        href="/admin/settings/backups"
+        className="flex items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-white p-6 transition-colors hover:border-primary-200"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+            <DatabaseBackup className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-bold text-ink-900">Backups</p>
+            <p className="text-xs text-ink-500">Create, download and delete gzipped database backups (super admin only).</p>
           </div>
         </div>
         <ChevronRight className="size-4 shrink-0 text-ink-400" aria-hidden="true" />

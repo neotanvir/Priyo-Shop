@@ -145,11 +145,13 @@ export function runBuildInfoTests() {
     console.log("  ✅ PASS: 5. build/dev phases keep the same config keys and commit");
   }
 
-  // 6. Source guard: the only child_process import in application source is buildInfo.ts.
+  // 6. Source guard: the only child_process users in application source are buildInfo.ts
+  //    (git at build time, no shell) and the backup core (mariadb-dump, T-010 — its dump
+  //    arguments are built by backupFiles.ts and proven secret-free in backup.test.ts).
   {
     const srcRoot = path.join(process.cwd(), "src");
     const offenders = sourceFiles(srcRoot)
-      .filter((file) => !/buildInfo(\.test)?\.ts$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .filter((file) => !/buildInfo(\.test)?\.ts$/.test(file) && !/backup[\\/]core\.ts$/.test(file) && !/\.test\.tsx?$/.test(file))
       .filter((file) => /child_process/.test(readFileSync(file, "utf8")))
       .map((file) => path.relative(srcRoot, file));
     assert.deepStrictEqual(offenders, [], `unexpected child_process use in: ${offenders.join(", ")}`);
