@@ -2,10 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { PRIMARY_CATEGORIES } from "@/lib/storefront/constants";
+import type { StorefrontCategory } from "@/lib/storefront/categoryCatalog";
 
-/** The two primary shawl categories as large, tappable cards. Server component. */
-export default function CategoryCards({ counts }: { counts: Record<string, number> }) {
+/** Every category the admin has added, as large, tappable cards. Server component. */
+export default function CategoryCards({ categories }: { categories: StorefrontCategory[] }) {
+  if (categories.length === 0) return null;
+
   return (
     <section aria-labelledby="categories-heading" className="py-6 sm:py-8">
       <Container className="flex flex-col gap-4">
@@ -13,8 +15,8 @@ export default function CategoryCards({ counts }: { counts: Record<string, numbe
           ক্যাটাগরি অনুযায়ী কিনুন
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-          {PRIMARY_CATEGORIES.map((category) => {
-            const count = counts[category.slug];
+          {categories.map((category) => {
+            const count = category.productCount;
             return (
               <li key={category.slug}>
                 <Link
@@ -33,10 +35,12 @@ export default function CategoryCards({ counts }: { counts: Record<string, numbe
                     <span lang="bn" className="block text-lg font-bold text-ink-900">
                       {category.name}
                     </span>
-                    <span className="block text-xs text-ink-600">{category.nameEn}</span>
-                    <span lang="bn" className="mt-1 block text-sm text-ink-600">
-                      {category.description}
-                    </span>
+                    {category.nameEn && <span className="block text-xs text-ink-600">{category.nameEn}</span>}
+                    {category.description && (
+                      <span lang="bn" className="mt-1 block text-sm text-ink-600">
+                        {category.description}
+                      </span>
+                    )}
                     {typeof count === "number" && (
                       <span lang="bn" className="mt-1 block text-xs font-medium text-ink-600">
                         {count.toLocaleString("bn-BD")}টি পণ্য

@@ -52,6 +52,7 @@ import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess
 import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizerGuard.test";
 import { runProductFormFeedbackTests } from "../src/components/admin/products/productFormFeedback.test";
 import { runHeroSlidesTests } from "../src/lib/homepage/heroSlides.test";
+import { runCategoryCatalogTests } from "../src/lib/storefront/categoryCatalog.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -435,6 +436,13 @@ async function main() {
     runHeroSlidesTests();
   } catch (error) {
     console.error("❌ Homepage Slider suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runCategoryCatalogTests();
+  } catch (error) {
+    console.error("❌ Storefront Categories suite failed:", error);
     hasErrors = true;
   }
 

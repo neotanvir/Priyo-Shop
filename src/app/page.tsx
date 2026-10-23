@@ -5,12 +5,9 @@ import ProductSection from "@/components/storefront/ProductSection";
 import BenefitsSection from "@/components/storefront/BenefitsSection";
 import { storefrontProductService } from "@/lib/services/storefrontProductService";
 import { getPlacedProductIds } from "@/lib/services/homepagePlacementQueries";
-import { getNewArrivalProducts, getPrimaryCategoryCounts, getUnderPriceProducts } from "@/lib/storefront/listing";
-import {
-  COLLECTION_SLUGS,
-  HOME_GRID_SIZE,
-  PRIMARY_CATEGORIES,
-} from "@/lib/storefront/constants";
+import { getNewArrivalProducts, getUnderPriceProducts } from "@/lib/storefront/listing";
+import { getStorefrontCategories } from "@/lib/storefront/categories";
+import { COLLECTION_SLUGS, HOME_GRID_SIZE } from "@/lib/storefront/constants";
 import { buildMetadata } from "@/lib/seo";
 import { getHeroSlides } from "@/lib/homepage/heroSlidesStore";
 import type { Product } from "@/lib/types";
@@ -35,8 +32,8 @@ async function getFeaturedFallback(): Promise<Product[]> {
 }
 
 export default async function Home() {
-  const [counts, underProducts, newArrivals, heroSlides] = await Promise.all([
-    getPrimaryCategoryCounts(PRIMARY_CATEGORIES.map((category) => category.slug)),
+  const [categories, underProducts, newArrivals, heroSlides] = await Promise.all([
+    getStorefrontCategories(),
     getUnderPriceProducts(HOME_GRID_SIZE),
     getNewArrivalProducts(HOME_GRID_SIZE),
     // A slider read problem must never break the homepage: fall back to the standard banner.
@@ -65,7 +62,7 @@ export default async function Home() {
   return (
     <>
       <HeroSlider slides={heroSlides} />
-      <CategoryCards counts={counts} />
+      <CategoryCards categories={categories} />
       <ProductSection
         id="under-500-heading"
         title="৫০০ টাকার নিচে"

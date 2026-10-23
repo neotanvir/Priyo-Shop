@@ -18,7 +18,7 @@ import MobilePurchaseBar from "@/components/product-details/MobilePurchaseBar";
 import ProductViewTracker from "@/components/product-details/ProductViewTracker";
 import { storefrontProductService } from "@/lib/services/storefrontProductService";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
-import { PRIMARY_CATEGORIES } from "@/lib/storefront/constants";
+import { getStorefrontCategoryBySlug } from "@/lib/storefront/categories";
 import { getDeliveryCharges } from "@/lib/delivery/settings";
 import { cache } from "react";
 
@@ -70,18 +70,19 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     redirect(`/products/${product.slug}`);
   }
 
-  const [relatedProducts, deliveryCharges, viewerReviewState] = await Promise.all([
+  const [relatedProducts, deliveryCharges, viewerReviewState, productCategory] = await Promise.all([
     // Scoped query — same category first, topped up from other categories.
     // This used to load the entire catalog just to pick four cards.
     storefrontProductService.getRelatedProducts(product),
     getDeliveryCharges(),
     // Resolved server-side so the form never decides authentication itself.
     getViewerReviewStateAction(product.id),
+    // The category name the admin entered (Bengali copy for the curated categories).
+    getStorefrontCategoryBySlug(product.categorySlug),
   ]);
   const categoryLabel = product.categorySlug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   // Visible label uses the Bengali category name; JSON-LD keeps the slug-derived label.
-  const categoryDisplayLabel =
-    PRIMARY_CATEGORIES.find((category) => category.slug === product.categorySlug)?.name ?? categoryLabel;
+  const categoryDisplayLabel = productCategory?.name ?? categoryLabel;
   const productUrl = `${SITE_ORIGIN}/products/${product.slug}`;
 
   // JSON-LD structured data for rich results.

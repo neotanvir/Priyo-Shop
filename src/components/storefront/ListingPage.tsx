@@ -8,6 +8,7 @@ import DemoNotice from "@/components/storefront/DemoNotice";
 import ListingFilters from "@/components/storefront/ListingFilters";
 import ListingPagination from "@/components/storefront/ListingPagination";
 import { getColourOptions, queryStorefrontListing, type ListingScope } from "@/lib/storefront/listing";
+import { getStorefrontCategories } from "@/lib/storefront/categories";
 import type { ListingQuery } from "@/lib/storefront/listingParams";
 
 interface ListingPageProps {
@@ -42,9 +43,10 @@ export default async function ListingPage({
   showCategoryFilter = true,
   showPriceFilter = true,
 }: ListingPageProps) {
-  const [result, colours] = await Promise.all([
+  const [result, colours, categories] = await Promise.all([
     queryStorefrontListing(query, scope),
     getColourOptions(query, scope),
+    showCategoryFilter ? getStorefrontCategories() : Promise.resolve([]),
   ]);
 
   const first = (result.page - 1) * result.pageSize + 1;
@@ -70,6 +72,7 @@ export default async function ListingPage({
           query={query}
           colours={colours}
           showCategoryFilter={showCategoryFilter}
+          categories={categories}
           showPriceFilter={showPriceFilter}
         />
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ListingPage from "@/components/storefront/ListingPage";
-import { PRIMARY_CATEGORIES } from "@/lib/storefront/constants";
+import { getStorefrontCategoryBySlug } from "@/lib/storefront/categories";
 import { parseListingQuery, type RawSearchParams } from "@/lib/storefront/listingParams";
 import { buildMetadata } from "@/lib/seo";
 
@@ -14,18 +14,18 @@ interface CategoryPageProps {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = PRIMARY_CATEGORIES.find((item) => item.slug === slug);
+  const category = await getStorefrontCategoryBySlug(slug);
   if (!category) return { title: "Category not found | Priyo Shop" };
   return buildMetadata({
-    title: `${category.name} (${category.nameEn}) | প্রিয় শপ`,
-    description: category.description,
+    title: `${category.name}${category.nameEn ? ` (${category.nameEn})` : ""} | প্রিয় শপ`,
+    description: category.description || `${category.name} — প্রিয় শপ`,
     path: `/categories/${category.slug}`,
   });
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const { slug } = await params;
-  const category = PRIMARY_CATEGORIES.find((item) => item.slug === slug);
+  const category = await getStorefrontCategoryBySlug(slug);
   if (!category) notFound();
 
   const query = parseListingQuery(await searchParams);
@@ -33,7 +33,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   return (
     <ListingPage
       title={category.name}
-      titleEn={category.nameEn}
+      titleEn={category.nameEn || undefined}
       description={category.description}
       basePath={`/categories/${category.slug}`}
       breadcrumb={[{ label: "হোম", href: "/" }, { label: "ক্যাটাগরি", href: "/categories" }, { label: category.name }]}

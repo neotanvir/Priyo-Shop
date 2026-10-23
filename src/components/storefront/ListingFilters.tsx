@@ -2,7 +2,6 @@ import Link from "next/link";
 import { SlidersHorizontal } from "lucide-react";
 import {
   PRICE_FILTER_OPTIONS,
-  PRIMARY_CATEGORIES,
   SORT_OPTIONS,
 } from "@/lib/storefront/constants";
 import type { ListingQuery } from "@/lib/storefront/listingParams";
@@ -15,6 +14,8 @@ interface ListingFiltersProps {
   colours: string[];
   /** Hide the category filter on category pages (it is already fixed). */
   showCategoryFilter: boolean;
+  /** Categories offered by the category filter (every category the admin added). */
+  categories: Array<{ slug: string; name: string }>;
   /** Hide the price filter on the "Under BDT 500" collection. */
   showPriceFilter: boolean;
 }
@@ -33,6 +34,7 @@ export default function ListingFilters({
   query,
   colours,
   showCategoryFilter,
+  categories,
   showPriceFilter,
 }: ListingFiltersProps) {
   const activeCount =
@@ -65,7 +67,7 @@ export default function ListingFilters({
             </label>
             <select id="filter-category" name="category" defaultValue={query.category} className={fieldClass}>
               <option value="">সব শাল</option>
-              {PRIMARY_CATEGORIES.map((category) => (
+              {categories.map((category) => (
                 <option key={category.slug} value={category.slug}>
                   {category.name}
                 </option>
