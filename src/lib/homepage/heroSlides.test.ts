@@ -82,7 +82,32 @@ export function runHeroSlidesTests() {
     }
     const store = readFileSync(path.join(process.cwd(), "src", "lib", "homepage", "heroSlidesStore.ts"), "utf8");
     assert.ok(/if \(!setting\) return DEFAULT_HERO_SLIDES/.test(store), "never-saved slider must use the placeholders");
-    console.log("  ✅ PASS: 4b. placeholder slides are valid, present, and used until the admin saves");
+
+    // The slides render in a ~16:9 frame (phones, beside the poster) and are cropped
+    // top/bottom in the 16:6 frame (sm+ without the poster), so every text element and
+    // the pill must sit in the safe area: 12% side margins and the middle 600px band.
+    for (const slide of DEFAULT_HERO_SLIDES) {
+      const svg = readFileSync(path.join(process.cwd(), "public", slide.imageUrl), "utf8");
+      assert.ok(svg.includes('viewBox="0 0 1600 900"'), slide.imageUrl + " must be drawn at 1600x900");
+      for (const [, attrs, content] of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+        const num = (name: string) => Number((attrs.match(new RegExp('\\b' + name + '="(\\d+)"')) ?? [])[1]);
+        const x = num("x");
+        const y = num("y");
+        const size = num("font-size");
+        const glyphs = Array.from(content.replace(/[\u0981-\u0983\u09BC\u09BE-\u09CD]/g, ""));
+        const width = (glyphs.filter((ch) => ch !== " ").length * 0.62 + glyphs.filter((ch) => ch === " ").length * 0.35) * size;
+        const left = attrs.includes('text-anchor="middle"') ? x - width / 2 : x;
+        assert.ok(left >= 192, `${slide.imageUrl} text "${content.slice(0, 12)}" starts at x=${Math.round(left)}, inside the 12% left margin?`);
+        assert.ok(left + width <= 1408, `${slide.imageUrl} text "${content.slice(0, 12)}" may cross the 12% right margin`);
+        assert.ok(y - size >= 150, `${slide.imageUrl} text "${content.slice(0, 12)}" may be cut by the 16:6 top crop`);
+        assert.ok(y <= 750, `${slide.imageUrl} text "${content.slice(0, 12)}" may be cut by the 16:6 bottom crop`);
+      }
+      for (const [, x, y, w, h] of svg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="32"/g)) {
+        assert.ok(Number(x) >= 192 && Number(x) + Number(w) <= 1408, `${slide.imageUrl} pill must stay inside the side margins`);
+        assert.ok(Number(y) >= 150 && Number(y) + Number(h) <= 750, `${slide.imageUrl} pill must survive the 16:6 vertical crop`);
+      }
+    }
+    console.log("  ✅ PASS: 4b. placeholder slides are valid, present, 1600x900, text inside the safe area");
   }
 
   // 5. Wiring: homepage uses the slider with a safe fallback; admin has a page, a link and a guarded action.

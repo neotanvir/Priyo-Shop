@@ -25,6 +25,7 @@ import {
   deleteAdminMediaAssetAction,
   uploadMediaFileAction,
   uploadProductImageAction,
+  syncSiteImagesAction,
   type MediaFolderTreeItem,
 } from "@/app/actions/admin/mediaActions";
 
@@ -68,7 +69,12 @@ export default function MediaLibrary({ onSelect, onSelectMultiple, multiple, fol
   const [uploading, setUploading] = useState(false);
   const [deletePending, setDeletePending] = useState<MediaAsset | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Standalone page mode (Admin → Media): no picker props — the only place the
+  // "sync images from the site" maintenance button makes sense.
+  const standalone = !onSelect && !onSelectMultiple && !multiple && !fixedFolder && !fixedFolderId;
 
   // Derive the request filter + display path from the selection key.
   // Product folders filter by the ProductImage → Product relationship
@@ -174,6 +180,26 @@ export default function MediaLibrary({ onSelect, onSelectMultiple, multiple, fol
     notify("Public URL copied to clipboard.", "success");
   }
 
+  async function handleSyncSiteImages() {
+    setIsSyncing(true);
+    try {
+      const res = await syncSiteImagesAction();
+      if (res.success) {
+        notify(
+          res.created > 0
+            ? `Registered ${res.created} image(s) that were already used on the site.`
+            : `Everything is already in the library (${res.scannedUrls} image URL(s) in use).`,
+          "success",
+        );
+        if (res.created > 0) await fetchAssets();
+      } else {
+        notify(res.error || "Failed to sync images.", "info");
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
   function toggleSelect(id: string) {
     const next = new Set(selectedIds);
     if (next.has(id)) next.delete(id);
@@ -264,6 +290,23 @@ export default function MediaLibrary({ onSelect, onSelectMultiple, multiple, fol
             <Button onClick={handleConfirmMultiSelect}>
               Add Selected ({selectedIds.size})
             </Button>
+          )}
+
+          {standalone && (
+            <button
+              type="button"
+              onClick={handleSyncSiteImages}
+              disabled={isSyncing}
+              title="Register images already used on the site (products, variants, categories, slider, poster) that are missing from the library"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink-700 shadow-sm transition-colors hover:bg-gray-50 hover:text-primary-600 disabled:opacity-70"
+            >
+              {isSyncing ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="size-4" aria-hidden="true" />
+              )}
+              Sync images from the site
+            </button>
           )}
 
           <button

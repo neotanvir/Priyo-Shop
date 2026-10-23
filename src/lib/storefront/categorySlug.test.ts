@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { slugify } from "@/lib/admin/products";
+import { liveSlug, slugify } from "@/lib/admin/products";
 import { buildStorefrontCategories } from "./categoryCatalog";
 
 /**
@@ -41,5 +41,22 @@ export function runCategorySlugTests() {
     const form = readFileSync(path.join(process.cwd(), "src", "components", "admin", "categories", "CategoriesManager.tsx"), "utf8");
     assert.ok(/!slugify\(draft\.slug\)/.test(form), "the category form must check the slug has English letters or numbers");
     console.log("  ✅ PASS: 3. admin actions and form refuse a slug with no English letters or numbers");
+  }
+
+  // 4. The slug field shapes the slug live while typing (admin UX — QA T-009).
+  {
+    assert.strictEqual(liveSlug("kashmiri shawl"), "kashmiri-shawl");
+    assert.strictEqual(liveSlug("Kashmiri  Shawl "), "kashmiri-shawl-", "a run of separators is one dash; a trailing dash is kept while typing");
+    assert.strictEqual(slugify("Kashmiri  Shawl "), "kashmiri-shawl", "slugify still trims for the saved value");
+    assert.strictEqual(liveSlug("a_b"), "a-b");
+    assert.strictEqual(liveSlug("কাশ্মিরি শাল"), "-", "Bengali-only text collapses to a single dash live (empty after slugify)");
+
+    const category = readFileSync(path.join(process.cwd(), "src", "components", "admin", "categories", "CategoriesManager.tsx"), "utf8");
+    assert.ok(/patch\(\{ slug: liveSlug\(slug\) \}\)/.test(category), "the slug field normalises every keystroke");
+    assert.ok(/slug: liveSlug\(name\)/.test(category), "the auto-fill from the name uses the live shaper too");
+    assert.ok(/!slugify\(draft\.slug\)/.test(category), "the 'English letters or numbers' error is unchanged");
+    const product = readFileSync(path.join(process.cwd(), "src", "components", "admin", "products", "ProductForm.tsx"), "utf8");
+    assert.ok(/slug: liveSlug\(name\)/.test(product) && /liveSlug\(slug\)/.test(product), "the product form uses the same live shaper (same pattern)");
+    console.log("  ✅ PASS: 4. category and product slug fields shape the slug live; save-time trimming unchanged");
   }
 }

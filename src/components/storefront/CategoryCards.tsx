@@ -45,7 +45,7 @@ export default async function CategoryCards({ categories }: { categories: Storef
                         {tr(category.description)}
                       </span>
                     )}
-                    {typeof count === "number" && (
+                    {typeof count === "number" && count > 0 && (
                       <span lang={locale} className="mt-1 block text-xs font-medium text-ink-600">
                          {tr("{0}টি পণ্য", { 0: formatCount(locale, count) })} </span>
                     )}

@@ -1,12 +1,17 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/serverAuth";
 import { uploadMedia } from "@/lib/media/service";
 import { ensureProductMediaFolder } from "@/lib/media/productFolder";
+import { planSyncAssets } from "@/lib/media/siteImageSync";
+import { HERO_SLIDES_KEY, normalizeStoredHeroSlides } from "@/lib/homepage/heroSlides";
+import { HERO_POSTER_KEY, normalizeStoredHeroPoster } from "@/lib/homepage/heroPoster";
 import { prisma } from "@/lib/prisma";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8MB
 const UPLOAD_FOLDER = "priyo-shop/media";
+const CATEGORY_UPLOAD_FOLDER = "priyo-shop/categories";
 
 export interface AdminMediaAssetItem {
   id: string;
@@ -149,6 +154,118 @@ export async function uploadProductImageAction(
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to upload image.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Uploads a category image into `priyo-shop/categories` through the same
+ * provider-agnostic media layer as the other uploaders, so every category
+ * upload is a registered MediaAsset and shows up in Admin → Media.
+ */
+export async function uploadCategoryImageAction(
+  formData: FormData,
+): Promise<
+  { success: true; url: string; name: string; mediaAssetId: string } | { success: false; error: string }
+> {
+  try {
+    await requireRole(["ADMIN", "SUPER_ADMIN"]);
+
+    const file = formData.get("file");
+    if (!(file instanceof File)) {
+      return { success: false, error: "No file provided." };
+    }
+    if (!file.type.startsWith("image/")) {
+      return { success: false, error: "Only image files are allowed." };
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      return { success: false, error: "Image is too large (max 8MB)." };
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const uploaded = await uploadMedia({
+      buffer,
+      filename: file.name,
+      mimeType: file.type,
+      folder: CATEGORY_UPLOAD_FOLDER,
+    });
+
+    return { success: true, url: uploaded.url, name: file.name, mediaAssetId: uploaded.mediaAssetId };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to upload image.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Registers MediaAsset rows for image URLs the site already uses but that were
+ * never uploaded through the library (e.g. Cloudinary URLs pasted by hand):
+ * product galleries, variant images, category images, and the homepage slider
+ * and poster. Only Cloudinary delivery URLs are registered; anything else is
+ * skipped. Idempotent — running it twice creates no duplicates — and it never
+ * deletes anything.
+ */
+export async function syncSiteImagesAction(): Promise<
+  | {
+      success: true;
+      /** Unique non-empty image URLs found in use across the scanned areas. */
+      scannedUrls: number;
+      created: number;
+      skippedExisting: number;
+      skippedOther: number;
+    }
+  | { success: false; error: string }
+> {
+  try {
+    await requireRole(["ADMIN", "SUPER_ADMIN"]);
+
+    const [productImages, variantImages, categories, slidesSetting, posterSetting] = await Promise.all([
+      prisma.productImage.findMany({ select: { url: true } }),
+      prisma.productVariant.findMany({ select: { imageUrl: true } }),
+      prisma.category.findMany({ select: { imageUrl: true } }),
+      prisma.systemSetting.findUnique({ where: { key: HERO_SLIDES_KEY }, select: { value: true } }),
+      prisma.systemSetting.findUnique({ where: { key: HERO_POSTER_KEY }, select: { value: true } }),
+    ]);
+
+    const slides = normalizeStoredHeroSlides(slidesSetting?.value);
+    const poster = normalizeStoredHeroPoster(posterSetting?.value);
+    const usedUrls = [
+      ...productImages.map((image) => image.url),
+      ...variantImages.map((variant) => variant.imageUrl ?? ""),
+      ...categories.map((category) => category.imageUrl ?? ""),
+      ...slides.map((slide) => slide.imageUrl),
+      poster?.imageUrl ?? "",
+    ];
+
+    const existing = await prisma.mediaAsset.findMany({ select: { providerId: true } });
+    const plan = planSyncAssets(usedUrls, existing.map((asset) => asset.providerId));
+
+    for (const draft of plan.created) {
+      await prisma.mediaAsset.create({
+        data: {
+          provider: draft.provider,
+          providerId: draft.providerId,
+          originalUrl: draft.originalUrl,
+          publicUrl: draft.publicUrl,
+          mimeType: draft.mimeType,
+          width: null,
+          height: null,
+          bytes: null,
+          folder: draft.folder,
+        },
+      });
+    }
+    if (plan.created.length > 0) revalidatePath("/admin/media");
+
+    return {
+      success: true,
+      scannedUrls: new Set(usedUrls.map((url) => url.trim()).filter(Boolean)).size,
+      created: plan.created.length,
+      skippedExisting: plan.skippedExisting,
+      skippedOther: plan.skippedOther,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to sync site images.";
     return { success: false, error: message };
   }
 }

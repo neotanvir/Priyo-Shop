@@ -85,4 +85,19 @@ export function runCategoryCatalogTests() {
     assert.ok(/getStorefrontCategoryBySlug/.test(category), "category pages must resolve any admin-added category");
     console.log("  ✅ PASS: 5. pages read categories from the database, not the fixed list");
   }
+
+  // 6. A category with 0 products shows no "0 products" count line (the card itself stays).
+  {
+    const cards = readFileSync(
+      path.join(process.cwd(), "src", "components", "storefront", "CategoryCards.tsx"),
+      "utf8",
+    );
+    assert.match(
+      cards,
+      /typeof count === "number" && count > 0/,
+      "the count line must render only when the count is greater than 0",
+    );
+    assert.match(cards, /tr\("\{0\}টি পণ্য"/, "the count must keep using the translated pattern when shown");
+    console.log("  ✅ PASS: 6. category cards hide the product count when a category has 0 products");
+  }
 }

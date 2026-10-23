@@ -12,9 +12,9 @@ import VariantImageControl from "@/components/admin/products/VariantImageControl
 import {
   PRODUCT_STATUS_OPTIONS,
   generateVariantsFromAttributes,
+  liveSlug,
   productFormToInput,
   setDefaultVariant,
-  slugify,
 } from "@/lib/admin/products";
 import type {
   BrandOption,
@@ -97,12 +97,12 @@ export default function ProductForm({
 
   function handleNameChange(name: string) {
     if (slugTouched.current) patch({ name });
-    else patch({ name, slug: slugify(name) });
+    else patch({ name, slug: liveSlug(name) });
   }
 
   function handleSlugChange(slug: string) {
     slugTouched.current = true;
-    patch({ slug });
+    patch({ slug: liveSlug(slug) });
   }
 
   const cost = Number(values.costPrice) || 0;

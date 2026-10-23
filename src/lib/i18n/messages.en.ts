@@ -12,6 +12,7 @@ export const EN_MESSAGES: Record<string, string> = {
   "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।": "Password must be at least 8 characters.",
   "পাসওয়ার্ড দুটি মেলেনি।": "The two passwords do not match.",
   "পাসওয়ার্ড সেট করা যায়নি।": "Could not set the password.",
+  "আরও": "More",
   "আপনার প্রিয় শপ অ্যাকাউন্ট তৈরি হয়েছে!": "Your Priyo Shop account has been created!",
   "আপনার অ্যাকাউন্টের ফোন নম্বর": "Your account phone number",
   "। এখন যেকোনো সময় লগ ইন করে অর্ডার ট্র্যাক করতে এবং দ্রুত অর্ডার করতে পারবেন।": ". You can now log in any time to track orders and order faster.",

@@ -1,7 +1,12 @@
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { buildFooterShopLinks, buildPrimaryNavLinks } from "./navigation";
+import {
+  PRIMARY_NAV_INLINE_COUNT,
+  buildFooterShopLinks,
+  buildPrimaryNavLinks,
+  splitPrimaryNavLinks,
+} from "./navigation";
 
 /** The header menu and footer list every category the admin added, not a fixed pair. */
 export function runNavigationTests() {
@@ -46,5 +51,37 @@ export function runNavigationTests() {
     assert.ok(!/CATEGORY_SLUGS/.test(read("components", "layout", "SiteFooter.tsx")), "footer must not hard-code categories");
     assert.ok(!/CATEGORY_SLUGS\.(KASHMIRI|WOOL_WINTER)/.test(read("components", "layout", "NavBar.tsx")), "menu must not hard-code categories");
     console.log("  ✅ PASS: 4. layout supplies the categories; components do not hard-code them");
+  }
+
+  // 5. Desktop split: first N links inline, the rest behind "আরও"; fewer than N = no disclosure.
+  {
+    const many = buildPrimaryNavLinks(
+      Array.from({ length: 10 }, (_, i) => ({ slug: `c-${i}`, name: `ক্যাটাগরি ${i}` })),
+    );
+    assert.strictEqual(many.length, 14, "2 fixed + 10 categories + 2 fixed");
+    const split = splitPrimaryNavLinks(many);
+    assert.strictEqual(split.inline.length, PRIMARY_NAV_INLINE_COUNT);
+    assert.deepStrictEqual(
+      split.inline.map((link) => link.href),
+      ["/", "/products", "/categories/c-0", "/categories/c-1", "/categories/c-2", "/categories/c-3"],
+    );
+    assert.strictEqual(split.overflow.length, 8, "remaining categories + under-500 + search");
+    assert.strictEqual(split.overflow[split.overflow.length - 1].href, "/search");
+
+    const few = splitPrimaryNavLinks(buildPrimaryNavLinks([]));
+    assert.strictEqual(few.inline.length, 4);
+    assert.deepStrictEqual(few.overflow, [], "with fewer links than N there is no More disclosure at all");
+    console.log("  ✅ PASS: 5. first N inline / rest behind 'আরও'; fewer than N links means no disclosure");
+  }
+
+  // 6. The bar itself: no sideways scrolling anywhere, both menus are disclosed, not stacked.
+  {
+    const navBar = readFileSync(path.join(process.cwd(), "src", "components", "layout", "NavBar.tsx"), "utf8");
+    assert.ok(!/overflow-x-auto/.test(navBar), "the horizontal scroller is gone");
+    assert.ok(/tr\("আরও"\)/.test(navBar) && /aria-expanded=\{moreOpen\}/.test(navBar), "desktop 'আরও' disclosure is translated and expanded-state aware");
+    assert.ok(/tr\("ক্যাটাগরি"\)/.test(navBar) && /aria-expanded=\{panelOpen\}/.test(navBar), "phone 'ক্যাটাগরি' button is translated and expanded-state aware");
+    assert.ok(/min-h-11/.test(navBar), "panel tap targets are at least 44px tall");
+    assert.ok(/"Escape"/.test(navBar), "Escape closes the open menu");
+    console.log("  ✅ PASS: 6. no horizontal scroll; both menus translate, expose expanded state and close on Escape");
   }
 }

@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ImagePlus, Library, Plus } from "lucide-react";
 import DataTable, { type Column } from "@/components/admin/DataTable";
 import Modal from "@/components/admin/Modal";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import ActionMenu from "@/components/admin/ActionMenu";
+import MediaLibraryModal from "@/components/admin/media/MediaLibraryModal";
 import Button from "@/components/ui/Button";
 import { TextField, TextareaField, SelectField } from "@/components/admin/form";
-import { slugify } from "@/lib/admin/products";
+import { liveSlug, slugify } from "@/lib/admin/products";
+import { uploadCategoryImageAction } from "@/app/actions/admin/mediaActions";
 import {
   getAdminCategoriesAction,
   createCategoryAction,
@@ -51,6 +53,9 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
   const [errors, setErrors] = useState<{ name?: string; slug?: string; global?: string }>({});
   const [slugTouched, setSlugTouched] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminCategoryRow | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [showImagePicker, setShowImagePicker] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
 
   const refreshCategories = async () => {
     const res = await getAdminCategoriesAction();
@@ -104,7 +109,23 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
   }
 
   function handleNameChange(name: string) {
-    patch(slugTouched ? { name } : { name, slug: slugify(name) });
+    patch(slugTouched ? { name } : { name, slug: liveSlug(name) });
+  }
+
+  async function handleImageUpload(fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await uploadCategoryImageAction(formData);
+    setUploadingImage(false);
+    if (res.success) {
+      patch({ imageUrl: res.url });
+      success("Image uploaded — save the category to keep it.");
+    } else {
+      error(res.error);
+    }
   }
 
   async function save() {
@@ -118,7 +139,7 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
     if (editing) {
       const res = await updateCategoryAction(editing.id, draft);
       if (!res.success) {
-        const errMsg = "error" in res ? res.error : "Failed to update category";
+        const errMsg = ("error" in res ? res.error : undefined) ?? "Failed to update category";
         setErrors({ global: errMsg });
         error(errMsg);
         return;
@@ -127,7 +148,7 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
     } else {
       const res = await createCategoryAction(draft);
       if (!res.success) {
-        const errMsg = "error" in res ? res.error : "Failed to create category";
+        const errMsg = ("error" in res ? res.error : undefined) ?? "Failed to create category";
         setErrors({ global: errMsg });
         error(errMsg);
         return;
@@ -284,7 +305,7 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
             value={draft.slug}
             onChange={(slug) => {
               setSlugTouched(true);
-              patch({ slug });
+              patch({ slug: liveSlug(slug) });
             }}
             error={errors.slug}
           />
@@ -295,12 +316,52 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
             placeholder="None (top level)"
             options={parentOptions}
           />
-          <TextField
-            label="Image URL"
-            value={draft.imageUrl}
-            onChange={(imageUrl) => patch({ imageUrl })}
-            placeholder="/categories/electronics.svg"
-          />
+          <div className="flex flex-col gap-2">
+            <TextField
+              label="Image URL"
+              value={draft.imageUrl}
+              onChange={(imageUrl) => patch({ imageUrl })}
+              placeholder="/categories/electronics.svg"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={uploadingImage}
+                onClick={() => imageInputRef.current?.click()}
+              >
+                <ImagePlus className="size-4" aria-hidden="true" />
+                {uploadingImage ? "Uploading…" : "Upload image"}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setShowImagePicker(true)}>
+                <Library className="size-4" aria-hidden="true" />
+                Choose from library
+              </Button>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  void handleImageUpload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              {draft.imageUrl ? (
+                <span className="ml-auto flex items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={draft.imageUrl}
+                    alt=""
+                    className="size-12 rounded-xl border border-gray-100 bg-gray-50 object-cover"
+                  />
+                  <Button type="button" variant="secondary" onClick={() => patch({ imageUrl: "" })}>
+                    Remove
+                  </Button>
+                </span>
+              ) : null}
+            </div>
+          </div>
           <TextareaField
             label="Description"
             value={draft.description}
@@ -309,6 +370,18 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
           />
         </div>
       </Modal>
+
+      {showImagePicker && (
+        <MediaLibraryModal
+          open
+          onClose={() => setShowImagePicker(false)}
+          onSelect={(asset) => {
+            patch({ imageUrl: asset.url });
+            setShowImagePicker(false);
+          }}
+          title="Choose category image"
+        />
+      )}
 
       <ConfirmDialog
         open={deleteTarget !== null}

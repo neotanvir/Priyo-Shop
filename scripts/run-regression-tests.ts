@@ -53,6 +53,7 @@ import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizer
 import { runProductFormFeedbackTests } from "../src/components/admin/products/productFormFeedback.test";
 import { runHeroSlidesTests } from "../src/lib/homepage/heroSlides.test";
 import { runHeroPosterTests } from "../src/lib/homepage/heroPoster.test";
+import { runSiteImageSyncTests } from "../src/lib/media/siteImageSync.test";
 import { runCategoryCatalogTests } from "../src/lib/storefront/categoryCatalog.test";
 import { runNavigationTests } from "../src/data/navigation.test";
 import { runCategorySlugTests } from "../src/lib/storefront/categorySlug.test";
@@ -447,6 +448,13 @@ async function main() {
     runHeroPosterTests();
   } catch (error) {
     console.error("❌ Homepage Offer Poster suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runSiteImageSyncTests();
+  } catch (error) {
+    console.error("❌ Site Image Sync suite failed:", error);
     hasErrors = true;
   }
 
