@@ -118,4 +118,26 @@ export function runI18nTests() {
     assert.match(drawer, /tr\("আপনার কার্ট"\)/, "drawer heading must be translated");
     console.log("  ✅ PASS: 7. cart counts use formatCount and the drawer heading is translated");
   }
+
+  // 8. No hard-coded English label literals in src/app pages — e.g. breadcrumb labels (QA T-004/T-005).
+  {
+    const appRoot = path.join(process.cwd(), "src", "app");
+    const offenders: string[] = [];
+    let literals = 0;
+    for (const file of sourceFiles(appRoot)) {
+      if (/[\\/]admin[\\/]/.test(file)) continue; // the admin UI stays English
+      const text = readFileSync(file, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      for (const match of text.matchAll(/label:\s*("(?:[^"\\\n]|\\.)*")/g)) {
+        const value = JSON.parse(match[1]) as string;
+        literals += 1;
+        // Bengali (or symbol-only) literals are the tr() source keys; English must go through tr().
+        if (/[A-Za-z]{2,}/.test(value)) offenders.push(`${path.relative(appRoot, file)}: ${value}`);
+      }
+    }
+    assert.ok(literals >= 2, "expected to find the storefront label literals (glob broken?)");
+    assert.deepStrictEqual(offenders, [], `English label literals in src/app must be Bengali tr() keys:\n${offenders.join("\n")}`);
+    console.log(`  ✅ PASS: 8. all ${literals} label literals in src/app pages are Bengali tr() keys (no English "Home"/"Wishlist")`);
+  }
 }

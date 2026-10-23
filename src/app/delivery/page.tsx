@@ -37,7 +37,7 @@ export default async function DeliveryPage() {
       <PageHeader
         title={tr("ডেলিভারি তথ্য")}
         description={tr("ডেলিভারি চার্জ ও অর্ডার সম্পর্কে প্রয়োজনীয় তথ্য।")}
-        breadcrumb={[{ label: "Home", href: "/" }, { label: tr("ডেলিভারি তথ্য") }]}
+        breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr("ডেলিভারি তথ্য") }]}
       />
 
       <Container className="mt-10 flex max-w-3xl flex-col gap-6" >

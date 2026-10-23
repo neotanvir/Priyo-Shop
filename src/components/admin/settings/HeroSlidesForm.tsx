@@ -78,8 +78,9 @@ export default function HeroSlidesForm({ initialSlides, maxSlides }: HeroSlidesF
             {slides.length} of {maxSlides} slides
           </p>
           <p className="text-xs text-ink-500">
-            Wide images work best (about 1600 × 600, under 8 MB). Slides play in this order. A single slide shows
-            without controls.
+            Wide images work best — about 1600 × 600 without the offer poster, or about 1600 × 900 (16:9, keep
+            text near the centre) when the offer poster is on. Under 8 MB. Slides play in this order. A single
+            slide shows without controls.
           </p>
         </div>
         <Button

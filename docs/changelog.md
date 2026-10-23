@@ -29,6 +29,7 @@ All notable changes to Priyo Shop. Format: [Keep a Changelog](https://keepachang
 - Non-functional Google/Facebook sign-in buttons (no OAuth was configured) from the login and register forms.
 
 ### Fixed
+- The `/delivery` and `/wishlist` breadcrumbs no longer show hard-coded English "Home"/"Wishlist" on the Bengali site — they translate through `tr()` like every other page (regression guard added). The admin homepage-slider hint now names the right slide size for each mode: about 1600 × 600 without the offer poster, about 1600 × 900 (16:9, keep text near the centre) with it; the poster card says the same in one line.
 - The demo-product notice showed literal `&ldquo;ডেমো&rdquo;` HTML entities (Bengali and English); it now shows real quotation marks. Cart counts use Bengali digits in Bengali mode (cart page, drawer, subtotal). The 404 page is now Bengali by default with an English version. In English mode the checkout button and delivery line translate the payment/delivery names ("Cash on delivery", "Outside Dhaka"), and the wishlist/product-card accessible names are no longer English on the Bengali site.
 - A category whose name or slug is only Bengali no longer gets an empty slug (which gave it no page and a broken `/categories/` link on the homepage). The admin form and actions now ask for a slug with English letters or numbers, a rename can no longer blank an existing slug, and the storefront skips any category that already has an empty slug.
 - Cart page no longer flashes "your cart is empty" before the saved cart loads (skeleton until hydration).

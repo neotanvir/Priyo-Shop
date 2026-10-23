@@ -105,6 +105,10 @@ export default function HeroPosterForm({ initialPoster }: { initialPoster: HeroP
             On large screens the slider takes about two thirds and the poster one third. On phones and
             tablets they stack: slider first, poster below.
           </p>
+          <p className="text-xs text-ink-500">
+            While the poster is on, the slider frame is about 16:9 — use slides about 1600 × 900 and keep
+            their text near the centre.
+          </p>
         </div>
       </div>
 
