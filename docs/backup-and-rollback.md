@@ -34,10 +34,10 @@ in the UI. Every create, download and delete is written to the audit log.
 
 ### Daily cron (cPanel → Cron Jobs)
 
-Add once, 03:00 server time (replace USER; check `which node` for the nodevenv node path):
+Add once, 03:00 server time (the live host uses the nodevenv node; the script reads `.env` and writes `backups/` relative to the app folder, so the line must `cd` there first). This exact line is installed on the live host since 2026-10-24:
 
 ```
-0 3 * * * /usr/local/bin/node /home/USER/priyo-shop/scripts/ops/backup-db.mjs >> /home/USER/priyo-shop/tmp/backup-cron.log 2>&1
+0 3 * * * cd /home/bytemart/priyo-shop && TOKIO_WORKER_THREADS=2 /home/bytemart/nodevenv/priyo-shop/22/bin/node scripts/ops/backup-db.mjs >> /home/bytemart/priyo-shop/tmp/backup-cron.log 2>&1
 ```
 
 The script does the same dump + gzip + retention as the button and prints one line
