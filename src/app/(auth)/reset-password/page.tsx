@@ -3,6 +3,7 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import AuthCard from "@/components/auth/AuthCard";
 import AuthHeader from "@/components/auth/AuthHeader";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "পাসওয়ার্ড রিসেট | প্রিয় শপ (Priyo Shop)",
@@ -14,6 +15,7 @@ interface ResetPasswordPageProps {
 }
 
 export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
+  const { tr } = await getI18n();
   const params = await searchParams;
   const token = Array.isArray(params.token) ? (params.token[0] ?? "") : (params.token ?? "");
 
@@ -23,7 +25,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
   return (
     <AuthLayout>
       <AuthCard>
-        <AuthHeader title="নতুন পাসওয়ার্ড সেট করুন" subtitle="এমন একটি শক্তিশালী পাসওয়ার্ড দিন যা আপনার মনে থাকবে" />
+        <AuthHeader title={tr("নতুন পাসওয়ার্ড সেট করুন")} subtitle={tr("এমন একটি শক্তিশালী পাসওয়ার্ড দিন যা আপনার মনে থাকবে")} />
         <ResetPasswordForm token={token} />
       </AuthCard>
     </AuthLayout>

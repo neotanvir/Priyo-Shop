@@ -962,6 +962,9 @@ export async function createCategoryAction(input: {
   try {
     const admin = await requireRole(["ADMIN", "SUPER_ADMIN"]);
     const slug = input.slug?.trim() ? slugify(input.slug) : slugify(input.name);
+    // slugify() drops every non-ASCII letter, so a Bengali-only name or slug becomes "" — a category
+    // with an empty slug has no page and a broken storefront link. Ask for an English slug instead.
+    if (!slug) return { success: false as const, error: "Slug must contain English letters or numbers (for example kushikata-shawl). Bengali letters cannot be used in the web address." };
 
     const category = await prisma.category.create({
       data: {
@@ -984,7 +987,7 @@ export async function createCategoryAction(input: {
 
     revalidatePath("/admin/categories");
     revalidateTag(PUBLIC_CATALOG_TAG);
-    return { success: true, category };
+    return { success: true as const, category };
   } catch (error) {
     return handleActionError(error, "Failed to create category.");
   }
@@ -1055,7 +1058,11 @@ export async function updateCategoryAction(
 ) {
   try {
     const admin = await requireRole(["ADMIN", "SUPER_ADMIN"]);
-    const slug = input.slug?.trim() ? slugify(input.slug) : input.name ? slugify(input.name) : undefined;
+    const requestedSlug = input.slug?.trim() ? slugify(input.slug) : input.name ? slugify(input.name) : undefined;
+    // An explicit slug that reduces to "" (Bengali only) is rejected; a rename to a Bengali-only name
+    // keeps the existing slug instead of overwriting it with "".
+    if (input.slug?.trim() && !requestedSlug) return { success: false as const, error: "Slug must contain English letters or numbers (for example kushikata-shawl). Bengali letters cannot be used in the web address." };
+    const slug = requestedSlug || undefined;
 
     const category = await prisma.category.update({
       where: { id },

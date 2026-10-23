@@ -427,3 +427,73 @@ export async function updateHeroSlidesAction(
     return { success: false, error: message };
   }
 }
+
+export async function updateAnnouncementAction(
+  input: Partial<import("@/lib/homepage/announcement").AnnouncementBarConfig>,
+): Promise<
+  { success: true; config: import("@/lib/homepage/announcement").AnnouncementBarConfig } | { success: false; error: string }
+> {
+  try {
+    const admin = await requireRole(["ADMIN", "SUPER_ADMIN"]);
+    const { validateAnnouncement } = await import("@/lib/homepage/announcement");
+    const validation = validateAnnouncement(input);
+    if (!validation.ok) {
+      return { success: false, error: validation.error };
+    }
+
+    const { setAnnouncementConfig } = await import("@/lib/homepage/announcementStore");
+    const saved = await setAnnouncementConfig(validation.config);
+
+    await AuditLogService.logAction({
+      actorId: admin.id,
+      action: "ANNOUNCEMENT_UPDATED",
+      targetType: "SystemSetting",
+      targetId: "announcement_bar",
+      remarks: saved.enabled ? "Announcement bar updated" : "Announcement bar turned off",
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/settings/announcement");
+
+    return { success: true, config: saved };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to save the announcement bar.";
+    return { success: false, error: message };
+  }
+}
+
+export async function updateHeroPosterAction(
+  input: import("@/lib/homepage/heroPoster").HeroPosterInput,
+): Promise<
+  { success: true; poster: import("@/lib/homepage/heroPoster").HeroPoster } | { success: false; error: string }
+> {
+  try {
+    const admin = await requireRole(["ADMIN", "SUPER_ADMIN"]);
+    const { validateHeroPoster } = await import("@/lib/homepage/heroPoster");
+    const validation = validateHeroPoster(input);
+    if (!validation.ok) {
+      return { success: false, error: validation.error };
+    }
+
+    const { setHeroPoster } = await import("@/lib/homepage/heroPosterStore");
+    const saved = await setHeroPoster(validation.poster);
+
+    await AuditLogService.logAction({
+      actorId: admin.id,
+      action: "HERO_POSTER_UPDATED",
+      targetType: "SystemSetting",
+      targetId: "homepage_hero_poster",
+      remarks: saved.enabled
+        ? `Offer poster turned on (${saved.side} side, link: ${saved.linkUrl || "none"})`
+        : "Offer poster turned off",
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/settings/homepage-slider");
+
+    return { success: true, poster: saved };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to save the offer poster.";
+    return { success: false, error: message };
+  }
+}

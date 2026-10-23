@@ -5,6 +5,7 @@ import { BadgeCheck, Loader2, Tag, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatTaka } from "@/lib/format";
 import type { AppliedCoupon, CouponResult } from "@/lib/checkout";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface CouponInputProps {
   coupon: AppliedCoupon | null;
@@ -13,6 +14,7 @@ interface CouponInputProps {
 }
 
 export default function CouponInput({ coupon, onApply, onRemove }: CouponInputProps) {
+  const { tr } = useLocale();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -41,7 +43,7 @@ export default function CouponInput({ coupon, onApply, onRemove }: CouponInputPr
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`কুপন ${coupon.code} সরান`}
+          aria-label={tr("কুপন {0} সরান", { 0: coupon.code })}
           className="flex size-7 items-center justify-center rounded-full text-ink-400 transition-colors duration-150 hover:bg-gray-50 hover:text-accent-500 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <X className="size-4" aria-hidden="true" />
@@ -67,17 +69,17 @@ export default function CouponInput({ coupon, onApply, onRemove }: CouponInputPr
                 handleApply();
               }
             }}
-            placeholder="কুপন কোড"
-            aria-label="কুপন কোড"
+            placeholder={tr("কুপন কোড")}
+            aria-label={tr("কুপন কোড")}
             disabled={checking}
             className="h-11 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm text-ink-900 uppercase placeholder:normal-case placeholder:text-ink-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           />
         </div>
         <Button type="button" variant="secondary" onClick={handleApply} disabled={checking}>
-          {checking ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : "প্রয়োগ করুন"}
+          {checking ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : tr("প্রয়োগ করুন")}
         </Button>
       </div>
-      {error && <p className="text-xs font-medium text-accent-500">{error}</p>}
+      {error && <p className="text-xs font-medium text-accent-500">{tr(error)}</p>}
     </div>
   );
 }

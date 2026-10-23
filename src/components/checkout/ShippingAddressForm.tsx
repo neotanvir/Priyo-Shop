@@ -3,6 +3,7 @@
 import TextField from "@/components/ui/TextField";
 import BangladeshLocationSelect from "@/components/checkout/BangladeshLocationSelect";
 import type { FieldErrors, ShippingAddress } from "@/lib/checkout";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface ShippingAddressFormProps {
   value: ShippingAddress;
@@ -15,28 +16,30 @@ export default function ShippingAddressForm({
   errors,
   onChange,
 }: ShippingAddressFormProps) {
+  const { tr } = useLocale();
   return (
     <section aria-labelledby="shipping-heading" className="flex flex-col gap-4">
       <h2 id="shipping-heading" className="text-lg font-bold text-ink-900">
-        ডেলিভারির ঠিকানা
+        
+        {tr("ডেলিভারির ঠিকানা")}
       </h2>
 
       <TextField
-        label="ঠিকানা"
+        label={tr("ঠিকানা")}
         value={value.line1}
         onChange={(line1) => onChange({ line1 })}
         error={errors.line1}
         autoComplete="address-line1"
-        placeholder="বাসা, রাস্তা, এলাকা"
+        placeholder={tr("বাসা, রাস্তা, এলাকা")}
         required
       />
 
       <TextField
-        label="ঠিকানার দ্বিতীয় লাইন (ঐচ্ছিক)"
+        label={tr("ঠিকানার দ্বিতীয় লাইন (ঐচ্ছিক)")}
         value={value.line2}
         onChange={(line2) => onChange({ line2 })}
         autoComplete="address-line2"
-        placeholder="অ্যাপার্টমেন্ট, ল্যান্ডমার্ক"
+        placeholder={tr("অ্যাপার্টমেন্ট, ল্যান্ডমার্ক")}
       />
 
       <BangladeshLocationSelect
@@ -49,7 +52,7 @@ export default function ShippingAddressForm({
       />
 
       <TextField
-        label="পোস্টকোড (ঐচ্ছিক)"
+        label={tr("পোস্টকোড (ঐচ্ছিক)")}
         inputMode="numeric"
         value={value.postcode}
         onChange={(postcode) => onChange({ postcode })}

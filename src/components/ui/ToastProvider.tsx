@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export type ToastTone = "success" | "error" | "info";
 
@@ -21,6 +22,8 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  // Messages come from many places (client code and server actions) in Bengali; they are translated here.
+  const { tr } = useLocale();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: string) => {
@@ -65,7 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {t.tone === "success" && <CheckCircle2 className="size-5 shrink-0 text-emerald-400" aria-hidden="true" />}
             {t.tone === "error" && <AlertCircle className="size-5 shrink-0 text-rose-400" aria-hidden="true" />}
             {t.tone === "info" && <Info className="size-5 shrink-0 text-sky-400" aria-hidden="true" />}
-            <p className="flex-1 text-sm font-medium leading-snug">{t.message}</p>
+            <p className="flex-1 text-sm font-medium leading-snug">{tr(t.message)}</p>
             <button
               type="button"
               onClick={() => dismiss(t.id)}

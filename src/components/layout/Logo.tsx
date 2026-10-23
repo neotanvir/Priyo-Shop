@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function Logo({
   name = "Priyo Shop",
@@ -14,6 +15,7 @@ export default function Logo({
   tagline?: string;
   logoUrl?: string;
 }) {
+  const { tr } = useLocale();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(logoUrl) && !imageFailed;
 
@@ -40,7 +42,7 @@ export default function Logo({
         />
         {tagline && (
           <span className="text-[10px] font-medium leading-none text-ink-400 md:text-[11px]">
-            {tagline}
+            {tr(tagline)}
           </span>
         )}
       </Link>
@@ -58,7 +60,7 @@ export default function Logo({
           {suffix && <span className="text-primary-600">{suffix}</span>}
         </span>
         {tagline && (
-          <span className="mt-0.5 text-[11px] font-medium text-ink-400">{tagline}</span>
+          <span className="mt-0.5 text-[11px] font-medium text-ink-400">{tr(tagline)}</span>
         )}
       </span>
     </Link>

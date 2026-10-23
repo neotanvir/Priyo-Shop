@@ -3,6 +3,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface AuthFormProps {
   onSubmit: () => void;
@@ -24,6 +25,7 @@ export default function AuthForm({
   children,
   footer,
 }: AuthFormProps) {
+  const { tr } = useLocale();
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!loading) onSubmit();
@@ -36,7 +38,7 @@ export default function AuthForm({
           role="alert"
           className="rounded-lg bg-accent-500/10 px-3 py-2 text-sm font-medium text-accent-500"
         >
-          {error}
+          {tr(error)}
         </p>
       )}
 

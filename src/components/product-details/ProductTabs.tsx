@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface Tab {
   id: string;
@@ -23,6 +24,7 @@ interface ProductTabsProps {
  * strip (`.no-scrollbar`).
  */
 export default function ProductTabs({ tabs, defaultTabId }: ProductTabsProps) {
+  const { tr } = useLocale();
   const baseId = useId();
   const [activeId, setActiveId] = useState(defaultTabId ?? tabs[0]?.id ?? "");
   const activeIndex = Math.max(
@@ -45,7 +47,7 @@ export default function ProductTabs({ tabs, defaultTabId }: ProductTabsProps) {
     <div className="flex flex-col gap-6">
       <div
         role="tablist"
-        aria-label="পণ্যের তথ্য"
+        aria-label={tr("পণ্যের তথ্য")}
         onKeyDown={onKeyDown}
         className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border border-gray-100 bg-gray-50/60 p-1"
       >

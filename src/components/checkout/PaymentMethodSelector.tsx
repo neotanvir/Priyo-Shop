@@ -2,6 +2,7 @@
 
 import { CreditCard } from "lucide-react";
 import type { PaymentMethod, PaymentMethodId } from "@/lib/checkout";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface PaymentMethodSelectorProps {
   methods: PaymentMethod[];
@@ -19,14 +20,16 @@ export default function PaymentMethodSelector({
   selectedId,
   onSelect,
 }: PaymentMethodSelectorProps) {
+  const { tr } = useLocale();
   return (
     <section aria-labelledby="payment-heading" className="flex flex-col gap-4">
       <h2 id="payment-heading" className="text-lg font-bold text-ink-900">
-        পেমেন্ট পদ্ধতি
+        
+        {tr("পেমেন্ট পদ্ধতি")}
       </h2>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="sr-only">পেমেন্ট পদ্ধতি বেছে নিন</legend>
+        <legend className="sr-only">{tr("পেমেন্ট পদ্ধতি বেছে নিন")}</legend>
         {methods.map((method) => {
           const isSelected = method.id === selectedId;
           const disabled = !method.enabled;
@@ -56,12 +59,13 @@ export default function PaymentMethodSelector({
                 <CreditCard className="size-4" aria-hidden="true" />
               </span>
               <span className="flex flex-1 flex-col">
-                <span className="text-sm font-semibold text-ink-900">{method.label}</span>
-                <span className="text-xs text-ink-500">{method.description}</span>
+                <span className="text-sm font-semibold text-ink-900">{tr(method.label)}</span>
+                <span className="text-xs text-ink-500">{tr(method.description)}</span>
               </span>
               {disabled && (
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-ink-500">
-                  শীঘ্রই
+                  
+                  {tr("শীঘ্রই")}
                 </span>
               )}
             </label>

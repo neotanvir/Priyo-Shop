@@ -7,21 +7,15 @@ import {
   type SiteFooterContactInfo,
   type SiteIdentityInfo,
 } from "@/lib/homepage/cmsSettings";
-import { CATEGORY_SLUGS, COLLECTION_SLUGS } from "@/lib/storefront/constants";
+import { buildFooterShopLinks, type NavCategoryInput } from "@/data/navigation";
 import { SOCIAL_LINKS } from "@/lib/storefront/social";
 import FacebookIcon from "@/components/ui/FacebookIcon";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface FooterLink {
   label: string;
   href: string;
 }
-
-const shopLinks: FooterLink[] = [
-  { label: "সব শাল", href: "/products" },
-  { label: "কাশ্মিরি শাল", href: `/categories/${CATEGORY_SLUGS.KASHMIRI}` },
-  { label: "উল ও শীতের শাল", href: `/categories/${CATEGORY_SLUGS.WOOL_WINTER}` },
-  { label: "৫০০ টাকার নিচে", href: `/collections/${COLLECTION_SLUGS.UNDER_500}` },
-];
 
 const customerServiceLinks: FooterLink[] = [
   { label: "যোগাযোগ", href: "/contact" },
@@ -37,14 +31,15 @@ const policyLinks: FooterLink[] = [
 ];
 
 function LinkColumn({ title, links }: { title: string; links: FooterLink[] }) {
+  const { tr, locale } = useLocale();
   return (
-    <div lang="bn">
-      <h2 className="text-sm font-bold text-ink-900">{title}</h2>
+    <div lang={locale}>
+      <h2 className="text-sm font-bold text-ink-900">{tr(title)}</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} className="text-sm text-ink-600 transition-colors hover:text-primary-700">
-              {link.label}
+              {tr(link.label)}
             </Link>
           </li>
         ))}
@@ -61,10 +56,14 @@ function telHref(phone: string): string {
 export default function SiteFooter({
   contactInfo,
   identity,
+  categories,
 }: {
   contactInfo?: SiteFooterContactInfo;
   identity?: SiteIdentityInfo;
+  categories: readonly NavCategoryInput[];
 }) {
+  const { tr, locale } = useLocale();
+  const shopLinks = buildFooterShopLinks(categories);
   const year = new Date().getFullYear();
   const contact = contactInfo || DEFAULT_SITE_FOOTER_CONTACT_INFO;
 
@@ -74,17 +73,19 @@ export default function SiteFooter({
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Logo name={identity?.storeName} tagline={identity?.tagline} logoUrl={identity?.logoUrl} />
-            <p lang="bn" className="mt-4 max-w-xs text-sm text-ink-600">
-              মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল।
+            <p lang={locale} className="mt-4 max-w-xs text-sm text-ink-600">
+              
+              {tr("মহিলা ও পুরুষের জন্য সাশ্রয়ী দামের শাল।")}
             </p>
           </div>
 
-          <LinkColumn title="কেনাকাটা" links={shopLinks} />
-          <LinkColumn title="গ্রাহক সেবা" links={customerServiceLinks} />
+          <LinkColumn title={tr("কেনাকাটা")} links={shopLinks} />
+          <LinkColumn title={tr("গ্রাহক সেবা")} links={customerServiceLinks} />
 
           <div>
-            <h2 lang="bn" className="text-sm font-bold text-ink-900">
-              যোগাযোগ
+            <h2 lang={locale} className="text-sm font-bold text-ink-900">
+              
+              {tr("যোগাযোগ")}
             </h2>
             <ul className="mt-3 flex flex-col gap-3 text-sm text-ink-600">
               {contact.address && (
@@ -110,7 +111,7 @@ export default function SiteFooter({
                 </li>
               )}
             </ul>
-            <ul className="mt-4 flex gap-3" aria-label="সোশ্যাল মিডিয়া">
+            <ul className="mt-4 flex gap-3" aria-label={tr("সোশ্যাল মিডিয়া")}>
               {SOCIAL_LINKS.map((social) => (
                 <li key={social.id}>
                   <a
@@ -121,7 +122,7 @@ export default function SiteFooter({
                   >
                     <FacebookIcon className="size-4" />
                     {social.label}
-                    <span className="sr-only"> (নতুন ট্যাবে খুলবে)</span>
+                    <span className="sr-only">  {tr("(নতুন ট্যাবে খুলবে)")}</span>
                   </a>
                 </li>
               ))}
@@ -130,12 +131,12 @@ export default function SiteFooter({
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-gray-100 pt-6 sm:flex-row">
-          <p className="text-xs text-ink-600">© {year} Priyo Shop (প্রিয় শপ)</p>
-          <ul lang="bn" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <p className="text-xs text-ink-600">{tr("© {0} Priyo Shop (প্রিয় শপ)", { 0: year })}</p>
+          <ul lang={locale} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {policyLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-xs font-medium text-ink-600 transition-colors hover:text-primary-700">
-                  {link.label}
+                  {tr(link.label)}
                 </Link>
               </li>
             ))}

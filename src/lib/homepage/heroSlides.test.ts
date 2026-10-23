@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
+  DEFAULT_HERO_SLIDES,
   MAX_HERO_SLIDES,
   isSafeImageUrl,
   isSafeLinkUrl,
@@ -71,6 +72,19 @@ export function runHeroSlidesTests() {
     console.log("  ✅ PASS: 4. stored slides are read leniently and capped");
   }
 
+  // 4b. The placeholder slides are valid, exist on disk, and fit the slide limit.
+  {
+    const result = validateHeroSlides(DEFAULT_HERO_SLIDES);
+    assert.ok(result.ok && result.slides.length === DEFAULT_HERO_SLIDES.length);
+    assert.ok(DEFAULT_HERO_SLIDES.length >= 2 && DEFAULT_HERO_SLIDES.length <= MAX_HERO_SLIDES);
+    for (const slide of DEFAULT_HERO_SLIDES) {
+      assert.ok(readFileSync(path.join(process.cwd(), "public", slide.imageUrl)).length > 0, slide.imageUrl + " must exist");
+    }
+    const store = readFileSync(path.join(process.cwd(), "src", "lib", "homepage", "heroSlidesStore.ts"), "utf8");
+    assert.ok(/if \(!setting\) return DEFAULT_HERO_SLIDES/.test(store), "never-saved slider must use the placeholders");
+    console.log("  ✅ PASS: 4b. placeholder slides are valid, present, and used until the admin saves");
+  }
+
   // 5. Wiring: homepage uses the slider with a safe fallback; admin has a page, a link and a guarded action.
   {
     const read = (...parts: string[]) => readFileSync(path.join(process.cwd(), ...parts), "utf8");
@@ -79,7 +93,7 @@ export function runHeroSlidesTests() {
     assert.ok(/getHeroSlides\(\)\.catch\(\(\) => \[\]\)/.test(home), "a slider read failure must not break the homepage");
 
     const slider = read("src", "components", "storefront", "HeroSlider.tsx");
-    assert.ok(/slides\.length === 0\) return <HeroBanner/.test(slider), "no slides -> standard banner");
+    assert.ok(/[sS]lides\.length === 0\) return <HeroBanner/.test(slider), "no slides -> standard banner");
     assert.ok(/unoptimized/.test(slider) && /priority=\{index === 0\}/.test(slider), "first image eager, all unoptimized");
 
     const controls = read("src", "components", "storefront", "HeroSliderControls.tsx");

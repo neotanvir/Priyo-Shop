@@ -16,6 +16,16 @@ export interface HeroSlide {
   linkUrl?: string;
 }
 
+/**
+ * Placeholder slides (generated artwork in public/storefront/slides) shown until an admin saves the
+ * slider for the first time. Saving an empty list afterwards switches to the standard banner instead.
+ */
+export const DEFAULT_HERO_SLIDES: readonly HeroSlide[] = [
+  { id: "default-1", imageUrl: "/storefront/slides/slide-1.svg", alt: "প্রিয় শপ — শীতের সঙ্গী, সাশ্রয়ী শাল", linkUrl: "/products" },
+  { id: "default-2", imageUrl: "/storefront/slides/slide-2.svg", alt: "৫০০ টাকার নিচে শাল", linkUrl: "/collections/under-500" },
+  { id: "default-3", imageUrl: "/storefront/slides/slide-3.svg", alt: "ক্যাশ অন ডেলিভারি", linkUrl: "/delivery" },
+];
+
 export type HeroSlideInput = {
   id?: string;
   imageUrl?: unknown;

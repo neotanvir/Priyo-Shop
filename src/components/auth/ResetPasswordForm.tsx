@@ -12,12 +12,14 @@ import {
   type FieldErrors,
   type ResetPasswordInput,
 } from "@/lib/auth";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface ResetPasswordFormProps {
   token: string;
 }
 
 export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+  const { tr } = useLocale();
   const { resetPassword } = useAuth();
 
   const [values, setValues] = useState<ResetPasswordInput>({
@@ -58,13 +60,15 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          আপনার পাসওয়ার্ড রিসেট হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগ ইন করতে পারবেন।
+          
+          {tr("আপনার পাসওয়ার্ড রিসেট হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগ ইন করতে পারবেন।")}
         </p>
         <Link
           href="/login"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          লগ ইনে যান
+          
+          {tr("লগ ইনে যান")}
         </Link>
       </div>
     );
@@ -73,12 +77,12 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="পাসওয়ার্ড রিসেট করুন"
+      submitLabel={tr("পাসওয়ার্ড রিসেট করুন")}
       loading={loading}
       error={formError}
     >
       <PasswordField
-        label="নতুন পাসওয়ার্ড"
+        label={tr("নতুন পাসওয়ার্ড")}
         value={values.password}
         onChange={(password) => update({ password })}
         error={errors.password}
@@ -86,7 +90,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         required
       />
       <PasswordField
-        label="নতুন পাসওয়ার্ড নিশ্চিত করুন"
+        label={tr("নতুন পাসওয়ার্ড নিশ্চিত করুন")}
         value={values.confirmPassword}
         onChange={(confirmPassword) => update({ confirmPassword })}
         error={errors.confirmPassword}

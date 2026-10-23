@@ -17,6 +17,8 @@ import {
   validateCartInventoryAction,
   type CartInventoryIssue,
 } from "@/app/actions/storefront/checkoutActions";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { formatCount } from "@/lib/i18n/translate";
 
 const RECOMMENDATION_LIMIT = 4;
 
@@ -25,6 +27,7 @@ interface CartViewProps {
 }
 
 export default function CartView({ recommendations = [] }: CartViewProps) {
+  const { tr, locale } = useLocale();
   const { items, totals, isEmpty, hydrated, updateQuantity, removeItem, clear } = useCart();
   const { success } = useToast();
   const [issues, setIssues] = useState<CartInventoryIssue[]>([]);
@@ -72,17 +75,17 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
           <div className="flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-ink-500">
-                আপনার কার্টে {totals.lineCount}টি পণ্য আছে
-              </p>
+                 {tr("আপনার কার্টে {0}টি পণ্য আছে", { 0: formatCount(locale, totals.lineCount) })} </p>
               <button
                 type="button"
                 onClick={() => {
                   clear();
-                  success("কার্ট খালি করা হয়েছে");
+                  success(tr("কার্ট খালি করা হয়েছে"));
                 }}
                 className="text-xs font-semibold text-ink-500 hover:text-accent-500"
               >
-                কার্ট খালি করুন
+                
+                {tr("কার্ট খালি করুন")}
               </button>
             </div>
 
@@ -90,7 +93,7 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
               <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900">
                 <div className="flex items-center gap-2 font-bold text-amber-950">
                   <AlertTriangle className="size-5 shrink-0 text-amber-600" aria-hidden="true" />
-                  <span>স্টকের তথ্য পরিবর্তিত হয়েছে</span>
+                  <span>{tr("স্টকের তথ্য পরিবর্তিত হয়েছে")}</span>
                 </div>
                 <ul className="mt-2 flex flex-col gap-1 text-amber-850">
                   {issues.map((issue) => (
@@ -100,7 +103,8 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
                   ))}
                 </ul>
                 <p className="mt-2 text-xs font-medium text-amber-800">
-                  অর্ডার করার আগে অনুগ্রহ করে পরিমাণ ঠিক করুন অথবা অনুপলব্ধ পণ্য সরিয়ে ফেলুন।
+                  
+                  {tr("অর্ডার করার আগে অনুগ্রহ করে পরিমাণ ঠিক করুন অথবা অনুপলব্ধ পণ্য সরিয়ে ফেলুন।")}
                 </p>
               </div>
             )}
@@ -115,7 +119,7 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
                     }
                     onRemove={() => {
                       removeItem(item.product.id, item.product.variantId);
-                      success(`কার্ট থেকে "${item.product.name}" সরানো হয়েছে`);
+                      success(tr("কার্ট থেকে \"{0}\" সরানো হয়েছে", { 0: item.product.name }));
                     }}
                   />
                 </li>
@@ -134,14 +138,15 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
                 disabled={hasStockIssues}
                 className="w-full"
               >
-                {hasStockIssues ? "কার্ট হালনাগাদ করুন" : "অর্ডার সম্পন্ন করতে এগিয়ে যান"}
+                {hasStockIssues ? tr("কার্ট হালনাগাদ করুন") : tr("অর্ডার সম্পন্ন করতে এগিয়ে যান")}
               </Button>
 
               <Link
                 href="/products"
                 className="text-center text-sm font-semibold text-primary-600 hover:text-primary-700"
               >
-                কেনাকাটা চালিয়ে যান
+                
+                {tr("কেনাকাটা চালিয়ে যান")}
               </Link>
             </div>
           </aside>
@@ -150,7 +155,7 @@ export default function CartView({ recommendations = [] }: CartViewProps) {
 
       {filteredRecs.length > 0 && (
         <section aria-labelledby="cart-recommendations-heading">
-          <SectionHeading title="আপনার পছন্দ হতে পারে" className="mb-6" />
+          <SectionHeading title={tr("আপনার পছন্দ হতে পারে")} className="mb-6" />
           <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
             {filteredRecs.map((product) => (
               <li key={product.id}>

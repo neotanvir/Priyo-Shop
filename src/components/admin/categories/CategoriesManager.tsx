@@ -111,6 +111,7 @@ export default function CategoriesManager({ initialCategories = [] }: Categories
     const nextErrors: typeof errors = {};
     if (!draft.name.trim()) nextErrors.name = "Name is required";
     if (!draft.slug.trim()) nextErrors.slug = "Slug is required";
+    else if (!slugify(draft.slug)) nextErrors.slug = "Use English letters or numbers, e.g. kushikata-shawl";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 

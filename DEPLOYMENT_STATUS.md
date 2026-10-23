@@ -1,16 +1,29 @@
 # Priyo Shop Deployment Status
 
-- **Last updated:** 2026-10-20 11:52 UTC
+- **Last updated:** 2026-10-23 09:30 UTC
 - **Repository:** neotanvir/Priyo-Shop
 - **Branch:** main
-- **Latest pushed commit:** `a762bfe500df8511d3e0d8b435cd700718923a28` (`origin/main`; GitHub Actions run #2 succeeded on it). **Production is still running the 2026-10-19 build of `dcb805a`** — none of the later commits has been deployed.
+- **Latest pushed commit:** `505462a9a9b984bd46bda94650f8722d82fbdebe` (`origin/main`; GitHub Actions run #11 succeeded on it). **Production runs this same commit** (`/api/version` reports `505462a`).
 - **Status file commit:** the commit that last touched this file (`git log -1 -- DEPLOYMENT_STATUS.md`); a file cannot contain its own commit SHA
-- **Overall status:** In progress — **production site currently failing (HTTP 500 on database-dependent pages); hosting-side resource limit under investigation; not resolved**
-- **Production app restarted:** Yes — once, by touching `tmp/restart.txt` at 2026-10-19 21:16 UTC (03:16 server time, UTC+6)
+- **Overall status:** Production site is up and healthy (storefront, admin, password-reset email and Cloudinary uploads working). The 2026-10-19 Hostever incident was caused by Prisma opening 48 worker threads per app instance against a thread-counting limit; fixed by a thread cap (see the 2026-10-23 milestone). Open: production checkout test, HTTPS redirect, real catalogue data, backups.
+- **Production app restarted:** Yes, by touching `tmp/restart.txt` after each deploy (latest 2026-10-23 about 09:07 UTC); one `lsnode` instance remained afterwards
 
 > Evidence rule: everything under "Verified" was run by Claude Code during the milestone it names. Items copied from earlier hand-over notes are labelled **reported** and are not current facts.
 
 ## Latest Milestone
+
+**2026-10-23: incident resolved, several deploys, new features live.**
+
+- **Root cause of 120/120 (confirmed by the Hostever process breakdown):** two `lsnode` instances of this app, about 60 threads each (48 Prisma `tokio-runtime-w` threads from one worker per visible CPU core, 5 node, 4 libuv, 3 other) = 119 of 120. CloudLinux counts every thread as a task, and the limit is shared with the account's other sites.
+- **Fix (`server.js`, commit `b96de9d`):** `TOKIO_WORKER_THREADS` defaults to 2 before Next.js and Prisma load. Measured on the host after deploy: one instance is about 16 threads and the account total 19 to 39 of 120. A build peaks around 84 of 120 and CPU 148 of 150, then drops.
+- **Also fixed and deployed:** no runtime `git` at server start (`85e471e`), bounded SMTP timeouts and non-blocking admin-created-user email (`f8d5f70`), reset-password page opens for signed-in users (`8423d4e`), dashboard order images unoptimized (`cd62aa6`), admin product form failures visible (`6779618`).
+- **New features live:** admin-managed homepage slider (`e2f352e`, Admin > Settings > Homepage Slider) and storefront categories read from the database (`505462a`: homepage cards, categories page, filter, sitemap, header menu and footer).
+- **Verified on production (owner-reported unless marked):** admin login and password change; SMTP (mailbox `admin@priyo-shop.xyz`, host = server hostname, port 465) with a password-reset email received; a Cloudinary upload (image URL under `res.cloudinary.com`). Verified by Claude Code over SSH and curl: `/api/version` commit, one `lsnode` instance, thread and process counts, HTTP 200 for `/`, `/products`, `/categories`, `/login`, `/about` and `/sitemap.xml`.
+- **Deploy method used (no GitHub token on the server):** `git archive HEAD` of the commit that passed CI, `scp`, extract over the app folder, limited-thread build (`NEXT_BUILD_CPUS=1 RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2`), then `touch tmp/restart.txt`. Details in docs/deployment-cpanel.md. SSH is used one-shot and only with the process count checked every time.
+- **Observed:** a restart sometimes left a second `lsnode` instance for a short time and sometimes did not. With the thread cap this is harmless (about 16 threads each).
+- **Still open:** production cash-on-delivery checkout test (the owner places and cancels a test order); HTTP to HTTPS redirect (plain HTTP now answers 200 instead of 500 but does not redirect; enable Force HTTPS Redirect for the domain in cPanel > Domains); real products, photos and delivery charges; database backups (docs/backup-and-rollback.md); the GitHub Actions notice about Node 20 actions.
+
+Previous milestone (2026-10-20):
 
 **2026-10-20 — Local stabilisation pass.** Local code verified (`tsc`, lint, 311 regression checks, local production build and start, COD checkout, stock ledger, auth, mobile layout); D7 and D9 fixed locally (uncommitted). **Production is unchanged and the Hostever incident is unresolved; deployment is blocked and not authorised.**
 

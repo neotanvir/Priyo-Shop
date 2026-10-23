@@ -11,6 +11,8 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 
 import type { SiteFooterContactInfo, SiteIdentityInfo } from "@/lib/homepage/cmsSettings";
+import type { NavCategoryInput } from "@/data/navigation";
+import LanguagePrompt from "@/components/i18n/LanguagePrompt";
 
 /**
  * Renders the storefront chrome (announcement bar, header, nav, cart drawer,
@@ -23,10 +25,19 @@ export default function StorefrontFrame({
   children,
   footerContactInfo,
   siteIdentity,
+  categories,
+  announcement,
+  showLanguagePrompt,
 }: {
   children: ReactNode;
   footerContactInfo?: SiteFooterContactInfo;
   siteIdentity?: SiteIdentityInfo;
+  /** Every category the admin added, for the header menu and the footer. */
+  categories: readonly NavCategoryInput[];
+  /** The announcement bar to show, or null when it is off, empty or closed by the visitor. */
+  announcement: { message: string; linkUrl?: string; signature: string } | null;
+  /** True until the visitor has chosen a language once. */
+  showLanguagePrompt: boolean;
 }) {
   const pathname = usePathname();
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -46,13 +57,21 @@ export default function StorefrontFrame({
       <Suspense fallback={null}>
         <TopProgressBar />
       </Suspense>
-      <AnnouncementBar phone={footerContactInfo?.phone} />
+      {announcement && (
+        <AnnouncementBar
+          message={announcement.message}
+          linkUrl={announcement.linkUrl}
+          signature={announcement.signature}
+          phone={footerContactInfo?.phone}
+        />
+      )}
       <SiteHeader identity={siteIdentity} />
-      <NavBar />
+      <NavBar categories={categories} />
       <main id="main-content">{children}</main>
-      <SiteFooter contactInfo={footerContactInfo} identity={siteIdentity} />
+      <SiteFooter contactInfo={footerContactInfo} identity={siteIdentity} categories={categories} />
       <CartDrawer />
       <MobileBottomNav />
+      <LanguagePrompt show={showLanguagePrompt} />
     </>
   );
 }

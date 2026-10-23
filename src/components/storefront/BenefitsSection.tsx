@@ -1,5 +1,6 @@
 import { Banknote, MapPin, ShoppingBag, UserCheck } from "lucide-react";
 import Container from "@/components/ui/Container";
+import { getI18n } from "@/lib/i18n/server";
 
 /**
  * Concise benefits strip. Every item describes behaviour the checkout
@@ -31,12 +32,14 @@ const BENEFITS = [
   },
 ] as const;
 
-export default function BenefitsSection() {
+export default async function BenefitsSection() {
+  const { tr, locale } = await getI18n();
   return (
-    <section aria-labelledby="benefits-heading" className="py-6 sm:py-8" lang="bn">
+    <section aria-labelledby="benefits-heading" className="py-6 sm:py-8" lang={locale}>
       <Container className="flex flex-col gap-4">
         <h2 id="benefits-heading" className="text-xl font-bold text-ink-900 sm:text-2xl">
-          কেন Priyo Shop
+          
+          {tr("কেন Priyo Shop")}
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {BENEFITS.map(({ icon: Icon, title, description }) => (
@@ -44,8 +47,8 @@ export default function BenefitsSection() {
               <span className="flex size-10 items-center justify-center rounded-full bg-primary-50 text-primary-700">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
-              <h3 className="text-sm font-bold text-ink-900">{title}</h3>
-              <p className="text-sm text-ink-600">{description}</p>
+              <h3 className="text-sm font-bold text-ink-900">{tr(title)}</h3>
+              <p className="text-sm text-ink-600">{tr(description)}</p>
             </li>
           ))}
         </ul>

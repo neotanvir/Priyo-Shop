@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Minus, Plus } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface QuantitySelectorProps {
   quantity: number;
@@ -32,27 +33,29 @@ export default function QuantitySelector({
   disabled = false,
   showLabel = true,
 }: QuantitySelectorProps) {
+  const { tr } = useLocale();
   const labelId = useId();
 
   return (
     <div className="flex items-center gap-3">
       {showLabel && (
         <span id={labelId} className="text-sm font-semibold text-ink-800">
-          পরিমাণ
+          
+          {tr("পরিমাণ")}
         </span>
       )}
 
       <div
         role="group"
         aria-labelledby={showLabel ? labelId : undefined}
-        aria-label={showLabel ? undefined : "পরিমাণ"}
+        aria-label={showLabel ? undefined : tr("পরিমাণ")}
         className="flex items-center rounded-full border border-gray-200"
       >
         <button
           type="button"
           onClick={() => onChange(clamp(quantity - 1, min, max))}
           disabled={disabled || quantity <= min}
-          aria-label="পরিমাণ কমান"
+          aria-label={tr("পরিমাণ কমান")}
           className="flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-40"
         >
           <Minus className="size-4" aria-hidden="true" />
@@ -66,7 +69,7 @@ export default function QuantitySelector({
           max={max}
           disabled={disabled}
           onChange={(event) => onChange(clamp(Number(event.target.value), min, max))}
-          aria-label="পরিমাণ"
+          aria-label={tr("পরিমাণ")}
           className="h-10 w-12 border-x border-gray-200 bg-transparent text-center text-sm font-semibold text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
 
@@ -74,7 +77,7 @@ export default function QuantitySelector({
           type="button"
           onClick={() => onChange(clamp(quantity + 1, min, max))}
           disabled={disabled || quantity >= max}
-          aria-label="পরিমাণ বাড়ান"
+          aria-label={tr("পরিমাণ বাড়ান")}
           className="flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-40"
         >
           <Plus className="size-4" aria-hidden="true" />

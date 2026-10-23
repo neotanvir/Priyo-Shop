@@ -52,7 +52,11 @@ import { runResetPasswordAccessTests } from "../src/lib/auth/resetPasswordAccess
 import { runImageOptimizerGuardTests } from "../src/components/ui/imageOptimizerGuard.test";
 import { runProductFormFeedbackTests } from "../src/components/admin/products/productFormFeedback.test";
 import { runHeroSlidesTests } from "../src/lib/homepage/heroSlides.test";
+import { runHeroPosterTests } from "../src/lib/homepage/heroPoster.test";
 import { runCategoryCatalogTests } from "../src/lib/storefront/categoryCatalog.test";
+import { runNavigationTests } from "../src/data/navigation.test";
+import { runCategorySlugTests } from "../src/lib/storefront/categorySlug.test";
+import { runI18nTests } from "../src/lib/i18n/i18n.test";
 
 async function main() {
   console.log("\n=======================================================");
@@ -440,9 +444,37 @@ async function main() {
   }
 
   try {
+    runHeroPosterTests();
+  } catch (error) {
+    console.error("❌ Homepage Offer Poster suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
     runCategoryCatalogTests();
   } catch (error) {
     console.error("❌ Storefront Categories suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runNavigationTests();
+  } catch (error) {
+    console.error("❌ Navigation Categories suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runCategorySlugTests();
+  } catch (error) {
+    console.error("❌ Category Slug suite failed:", error);
+    hasErrors = true;
+  }
+
+  try {
+    runI18nTests();
+  } catch (error) {
+    console.error("❌ Site Language suite failed:", error);
     hasErrors = true;
   }
 

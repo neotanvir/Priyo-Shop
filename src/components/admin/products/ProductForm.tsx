@@ -492,6 +492,7 @@ export default function ProductForm({
                             imageUrl={variant.imageUrl}
                             variantName={variant.name}
                             productId={productId}
+                            galleryImages={values.images}
                             onChange={(image) => updateVariant(index, image)}
                           />
                         </td>

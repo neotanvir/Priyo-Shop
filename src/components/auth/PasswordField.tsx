@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface PasswordFieldProps {
   label: string;
@@ -23,6 +24,7 @@ export default function PasswordField({
   placeholder,
   required = false,
 }: PasswordFieldProps) {
+  const { tr } = useLocale();
   const id = useId();
   const errorId = `${id}-error`;
   const [visible, setVisible] = useState(false);
@@ -50,7 +52,7 @@ export default function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"}
+          aria-label={visible ? tr("পাসওয়ার্ড লুকান") : tr("পাসওয়ার্ড দেখান")}
           aria-pressed={visible}
           className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-400 hover:text-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
@@ -63,7 +65,7 @@ export default function PasswordField({
       </div>
       {error && (
         <p id={errorId} className="text-xs font-medium text-accent-500">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

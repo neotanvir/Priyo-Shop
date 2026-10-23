@@ -46,6 +46,7 @@ import {
   type ShippingAddress,
 } from "@/lib/checkout";
 import { ORDER_FAILED_MESSAGE } from "@/lib/checkout/messages";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 function createIdempotencyKey(): string {
   return `ord_chk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -67,6 +68,7 @@ interface CheckoutClientProps {
 }
 
 export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps) {
+  const { tr } = useLocale();
   const router = useRouter();
   const { user } = useAuth();
   const { items, totals, isEmpty, hydrated, clear, removeItem, updateQuantity } = useCart();
@@ -147,7 +149,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
     if (submittingRef.current) return;
 
     if (inventoryIssues.length > 0) {
-      error("স্টকের তথ্য পরিবর্তিত হয়েছে। অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।");
+      error(tr("স্টকের তথ্য পরিবর্তিত হয়েছে। অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।"));
       return;
     }
 
@@ -169,7 +171,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
         deliveryMethod: {
           id: "standard",
           label: deliveryInfo.label,
-          description: "ঠিকানায় ডেলিভারি",
+          description: tr("ঠিকানায় ডেলিভারি"),
           fee: deliveryFee,
           etaDays: deliveryInfo.eta,
         },
@@ -228,7 +230,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
         order.accountExists = true;
       }
 
-      success("অর্ডার সফলভাবে সম্পন্ন হয়েছে!");
+      success(tr("অর্ডার সফলভাবে সম্পন্ন হয়েছে!"));
       orderStorageRef.current.saveLast(order);
       clear();
       router.push("/checkout/success");
@@ -253,9 +255,9 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
     return (
       <EmptyState
         icon={ShoppingCart}
-        title="আপনার কার্টে কোনো পণ্য নেই"
-        description="চেকআউট করার আগে কার্টে পণ্য যোগ করুন।"
-        action={<Button href="/products">পণ্য দেখুন</Button>}
+        title={tr("আপনার কার্টে কোনো পণ্য নেই")}
+        description={tr("চেকআউট করার আগে কার্টে পণ্য যোগ করুন।")}
+        action={<Button href="/products">{tr("পণ্য দেখুন")}</Button>}
       />
     );
   }
@@ -267,7 +269,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <div className="flex items-center gap-2 font-bold text-amber-950">
               <AlertTriangle className="size-5 shrink-0 text-amber-600" aria-hidden="true" />
-              <span>স্টকের তথ্য পরিবর্তিত হয়েছে</span>
+              <span>{tr("স্টকের তথ্য পরিবর্তিত হয়েছে")}</span>
             </div>
             <ul className="mt-2 flex flex-col gap-1 text-amber-850">
               {inventoryIssues.map((issue) => (
@@ -277,7 +279,8 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
               ))}
             </ul>
             <p className="mt-2 text-xs font-medium text-amber-800">
-              অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।
+              
+              {tr("অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।")}
             </p>
           </div>
         )}
@@ -298,10 +301,12 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
                   />
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-ink-900">
-                      আমার জন্য একটি প্রিয় শপ অ্যাকাউন্ট তৈরি করুন
+                      
+                      {tr("আমার জন্য একটি প্রিয় শপ অ্যাকাউন্ট তৈরি করুন")}
                     </span>
                     <span className="text-xs text-ink-600">
-                      অর্ডার ট্র্যাক করুন, ডেলিভারির ঠিকানা সংরক্ষণ করুন এবং পরের বার আরও দ্রুত অর্ডার করুন।
+                      
+                      {tr("অর্ডার ট্র্যাক করুন, ডেলিভারির ঠিকানা সংরক্ষণ করুন এবং পরের বার আরও দ্রুত অর্ডার করুন।")}
                     </span>
                   </div>
                 </label>
@@ -319,7 +324,7 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
               {
                 id: "standard",
                 label: deliveryInfo.label,
-                description: "ঠিকানায় ডেলিভারি",
+                description: tr("ঠিকানায় ডেলিভারি"),
                 fee: deliveryInfo.charge,
                 etaDays: deliveryInfo.eta,
               },
@@ -334,17 +339,19 @@ export default function CheckoutClient({ deliveryCharges }: CheckoutClientProps)
 
           <div className="mt-8 flex items-center justify-between border-t border-gray-100 pt-5">
             <Link href="/products" className="text-xs font-semibold text-ink-600 hover:text-ink-900">
-              কেনাকাটায় ফিরে যান
+              
+              {tr("কেনাকাটায় ফিরে যান")}
             </Link>
 
             <Button onClick={placeOrder} disabled={submitting}>
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  অর্ডার হচ্ছে…
+                  
+                  {tr("অর্ডার হচ্ছে…")}
                 </>
               ) : (
-                `অর্ডার নিশ্চিত করুন (${paymentMethod.label})`
+                tr("অর্ডার নিশ্চিত করুন ({0})", { 0: tr(paymentMethod.label) })
               )}
             </Button>
           </div>

@@ -1,6 +1,7 @@
 import { BadgeCheck } from "lucide-react";
 import RatingStars from "@/components/ui/RatingStars";
 import type { ProductReview } from "@/lib/productDetail";
+import { getI18n } from "@/lib/i18n/server";
 
 interface ProductReviewsProps {
   reviews: ProductReview[];
@@ -24,7 +25,8 @@ function RatingBar({ stars, count, total }: { stars: number; count: number; tota
   );
 }
 
-export default function ProductReviews({ reviews, rating, reviewCount, reviewForm }: ProductReviewsProps) {
+export default async function ProductReviews({ reviews, rating, reviewCount, reviewForm }: ProductReviewsProps) {
+  const { tr } = await getI18n();
   // A product with no published reviews still renders, so signed-in shoppers
   // can reach the "Write a Review" form. Previously this returned null and the
   // tab was empty.
@@ -32,10 +34,12 @@ export default function ProductReviews({ reviews, rating, reviewCount, reviewFor
     return (
       <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
         <h2 id="reviews-heading" className="text-lg font-bold text-ink-900">
-          ক্রেতাদের রিভিউ
+          
+          {tr("ক্রেতাদের রিভিউ")}
         </h2>
         <p className="rounded-2xl border border-gray-100 bg-white p-5 text-sm text-ink-500">
-          এখনো কোনো রিভিউ নেই। এই পণ্যের প্রথম রিভিউটি আপনিই দিন।
+          
+          {tr("এখনো কোনো রিভিউ নেই। এই পণ্যের প্রথম রিভিউটি আপনিই দিন।")}
         </p>
         {reviewForm}
       </section>
@@ -50,14 +54,15 @@ export default function ProductReviews({ reviews, rating, reviewCount, reviewFor
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
       <h2 id="reviews-heading" className="text-lg font-bold text-ink-900">
-        ক্রেতাদের রিভিউ
+        
+        {tr("ক্রেতাদের রিভিউ")}
       </h2>
 
       <div className="grid gap-6 rounded-2xl border border-gray-100 bg-white p-5 sm:grid-cols-[180px_1fr]">
         <div className="flex flex-col items-center justify-center gap-1 text-center">
           <span className="text-3xl font-extrabold text-ink-900">{rating.toFixed(1)}</span>
           <RatingStars rating={rating} starClassName="size-4" />
-          <span className="text-xs text-ink-500">{reviewCount}টি রিভিউ</span>
+          <span className="text-xs text-ink-500">{tr("{0}টি রিভিউ", { 0: reviewCount })}</span>
         </div>
 
         <div className="flex flex-col justify-center gap-1.5">
@@ -88,7 +93,8 @@ export default function ProductReviews({ reviews, rating, reviewCount, reviewFor
                     {review.verifiedPurchase && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success-600">
                         <BadgeCheck className="size-3.5" aria-hidden="true" />
-                        যাচাইকৃত ক্রয়
+                        
+                        {tr("যাচাইকৃত ক্রয়")}
                       </span>
                     )}
                   </p>

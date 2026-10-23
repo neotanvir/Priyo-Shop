@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const AUTOPLAY_MS = 5000;
 
@@ -18,6 +19,7 @@ interface HeroSliderControlsProps {
  * tab, and never starts for visitors who prefer reduced motion. No library.
  */
 export default function HeroSliderControls({ count, className = "", children }: HeroSliderControlsProps) {
+  const { tr } = useLocale();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -47,7 +49,7 @@ export default function HeroSliderControls({ count, className = "", children }: 
       className={`group ${className}`}
       role="group"
       aria-roledescription="carousel"
-      aria-label="প্রিয় শপ স্লাইডার"
+      aria-label={tr("প্রিয় শপ স্লাইডার")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -64,7 +66,7 @@ export default function HeroSliderControls({ count, className = "", children }: 
       <button
         type="button"
         onClick={() => go(index - 1)}
-        aria-label="আগের স্লাইড"
+        aria-label={tr("আগের স্লাইড")}
         className="absolute left-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-ink-900 shadow transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
       >
         <ChevronLeft className="size-5" aria-hidden="true" />
@@ -72,7 +74,7 @@ export default function HeroSliderControls({ count, className = "", children }: 
       <button
         type="button"
         onClick={() => go(index + 1)}
-        aria-label="পরের স্লাইড"
+        aria-label={tr("পরের স্লাইড")}
         className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-ink-900 shadow transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
       >
         <ChevronRight className="size-5" aria-hidden="true" />
@@ -84,7 +86,7 @@ export default function HeroSliderControls({ count, className = "", children }: 
             key={dot}
             type="button"
             onClick={() => go(dot)}
-            aria-label={`স্লাইড ${dot + 1}`}
+            aria-label={tr("স্লাইড {0}", { 0: dot + 1 })}
             aria-current={dot === index}
             className={`h-2 rounded-full transition-all ${dot === index ? "w-6 bg-white" : "w-2 bg-white/60"}`}
           />

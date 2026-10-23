@@ -4,6 +4,7 @@ import ListingPage from "@/components/storefront/ListingPage";
 import { getStorefrontCategoryBySlug } from "@/lib/storefront/categories";
 import { parseListingQuery, type RawSearchParams } from "@/lib/storefront/listingParams";
 import { buildMetadata } from "@/lib/seo";
+import { getI18n } from "@/lib/i18n/server";
 
 export const revalidate = 0;
 
@@ -13,17 +14,19 @@ interface CategoryPageProps {
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+  const { tr } = await getI18n();
   const { slug } = await params;
   const category = await getStorefrontCategoryBySlug(slug);
   if (!category) return { title: "Category not found | Priyo Shop" };
   return buildMetadata({
-    title: `${category.name}${category.nameEn ? ` (${category.nameEn})` : ""} | প্রিয় শপ`,
-    description: category.description || `${category.name} — প্রিয় শপ`,
+    title: tr("{0}{1} | প্রিয় শপ", { 0: category.name, 1: category.nameEn ? ` (${category.nameEn})` : "" }),
+    description: category.description || tr("{0} — প্রিয় শপ", { 0: category.name }),
     path: `/categories/${category.slug}`,
   });
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+  const { tr, locale } = await getI18n();
   const { slug } = await params;
   const category = await getStorefrontCategoryBySlug(slug);
   if (!category) notFound();
@@ -32,11 +35,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   return (
     <ListingPage
-      title={category.name}
-      titleEn={category.nameEn || undefined}
-      description={category.description}
+      title={tr(category.name)}
+      titleEn={locale === "bn" ? category.nameEn || undefined : undefined}
+      description={tr(category.description)}
       basePath={`/categories/${category.slug}`}
-      breadcrumb={[{ label: "হোম", href: "/" }, { label: "ক্যাটাগরি", href: "/categories" }, { label: category.name }]}
+      breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr("ক্যাটাগরি"), href: "/categories" }, { label: category.name }]}
       scope={{ kind: "category", slug: category.slug }}
       query={{ ...query, category: "" }}
       showCategoryFilter={false}

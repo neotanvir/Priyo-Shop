@@ -9,6 +9,7 @@ import {
 import { SCOPE_NEW_ARRIVALS, SCOPE_UNDER_500, type ListingScope } from "@/lib/storefront/listing";
 import { parseListingQuery, type RawSearchParams } from "@/lib/storefront/listingParams";
 import { buildMetadata } from "@/lib/seo";
+import { getI18n } from "@/lib/i18n/server";
 
 export const revalidate = 0;
 
@@ -24,18 +25,20 @@ function resolveCollection(slug: string): { slug: CollectionSlug; scope: Listing
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
+  const { tr } = await getI18n();
   const { slug } = await params;
   const collection = resolveCollection(slug);
   if (!collection) return { title: "Collection not found | Priyo Shop" };
   const meta = COLLECTION_META[collection.slug];
   return buildMetadata({
-    title: `${meta.title} (${meta.titleEn}) | প্রিয় শপ`,
+    title: tr("{0} ({1}) | প্রিয় শপ", { 0: meta.title, 1: meta.titleEn }),
     description: meta.description,
     path: `/collections/${collection.slug}`,
   });
 }
 
 export default async function CollectionPage({ params, searchParams }: CollectionPageProps) {
+  const { tr, locale } = await getI18n();
   const { slug } = await params;
   const collection = resolveCollection(slug);
   if (!collection) notFound();
@@ -47,11 +50,11 @@ export default async function CollectionPage({ params, searchParams }: Collectio
 
   return (
     <ListingPage
-      title={meta.title}
-      titleEn={meta.titleEn}
-      description={meta.description}
+      title={tr(meta.title)}
+      titleEn={locale === "bn" ? meta.titleEn : undefined}
+      description={tr(meta.description)}
       basePath={`/collections/${collection.slug}`}
-      breadcrumb={[{ label: "হোম", href: "/" }, { label: meta.title }]}
+      breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr(meta.title) }]}
       scope={collection.scope}
       query={isUnder ? { ...query, maxPrice: null } : query}
       showCategoryFilter

@@ -11,8 +11,11 @@ import {
   validateCartInventoryAction,
   type CartInventoryIssue,
 } from "@/app/actions/storefront/checkoutActions";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { formatCount } from "@/lib/i18n/translate";
 
 export default function CartDrawer() {
+  const { tr, locale } = useLocale();
   const { items, totals, isEmpty, isOpen, closeCart, updateQuantity, removeItem } = useCart();
   const [issues, setIssues] = useState<CartInventoryIssue[]>([]);
 
@@ -60,23 +63,23 @@ export default function CartDrawer() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="কেনাকাটার কার্ট"
+        aria-label={tr("কেনাকাটার কার্ট")}
         className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink-900">
             <ShoppingBag className="size-5 text-primary-600" aria-hidden="true" />
-            আপনার কার্ট
+            {tr("আপনার কার্ট")}
             {totals.itemCount > 0 && (
               <span className="text-sm font-medium text-ink-400">
-                ({totals.itemCount})
+                ({formatCount(locale, totals.itemCount)})
               </span>
             )}
           </h2>
           <button
             type="button"
             onClick={closeCart}
-            aria-label="কার্ট বন্ধ করুন"
+            aria-label={tr("কার্ট বন্ধ করুন")}
             className="flex size-9 items-center justify-center rounded-full text-ink-500 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
             <X className="size-5" aria-hidden="true" />
@@ -94,7 +97,7 @@ export default function CartDrawer() {
                 <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
                   <div className="flex items-center gap-1.5 font-bold text-amber-950">
                     <AlertTriangle className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
-                    <span>স্টকের তথ্য পরিবর্তিত হয়েছে</span>
+                    <span>{tr("স্টকের তথ্য পরিবর্তিত হয়েছে")}</span>
                   </div>
                   <ul className="mt-1.5 flex flex-col gap-1 text-amber-850">
                     {issues.map((issue) => (
@@ -104,7 +107,8 @@ export default function CartDrawer() {
                     ))}
                   </ul>
                   <p className="mt-2 font-medium text-amber-900">
-                    অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।
+                    
+                    {tr("অর্ডার করার আগে অনুগ্রহ করে আপনার কার্ট হালনাগাদ করুন।")}
                   </p>
                 </div>
               )}
@@ -129,7 +133,8 @@ export default function CartDrawer() {
             <div className="border-t border-gray-100 px-5 py-4">
               <CartSummary totals={totals} />
               <Button href="/cart" onClick={closeCart} size="lg" className="mt-4 w-full">
-                কার্ট দেখুন
+                
+                {tr("কার্ট দেখুন")}
               </Button>
               <Button
                 href={hasStockIssues ? undefined : "/checkout"}
@@ -139,7 +144,7 @@ export default function CartDrawer() {
                 size="lg"
                 className="mt-2 w-full"
               >
-                {hasStockIssues ? "কার্ট হালনাগাদ করুন" : "অর্ডার সম্পন্ন করতে এগিয়ে যান"}
+                {hasStockIssues ? tr("কার্ট হালনাগাদ করুন") : tr("অর্ডার সম্পন্ন করতে এগিয়ে যান")}
               </Button>
             </div>
           </>

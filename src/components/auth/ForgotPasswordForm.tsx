@@ -12,8 +12,10 @@ import {
   type FieldErrors,
   type ForgotPasswordInput,
 } from "@/lib/auth";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export default function ForgotPasswordForm() {
+  const { tr } = useLocale();
   const { requestPasswordReset } = useAuth();
 
   const [values, setValues] = useState<ForgotPasswordInput>({ email: "" });
@@ -39,13 +41,15 @@ export default function ForgotPasswordForm() {
           <MailCheck className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          যদি <span className="font-semibold">{values.email}</span> ইমেইলে কোনো অ্যাকাউন্ট থাকে, তাহলে আমরা পাসওয়ার্ড রিসেট করার একটি লিংক পাঠিয়েছি।
+          
+          {tr("যদি")} <span className="font-semibold">{values.email}</span>  {tr("ইমেইলে কোনো অ্যাকাউন্ট থাকে, তাহলে আমরা পাসওয়ার্ড রিসেট করার একটি লিংক পাঠিয়েছি।")}
         </p>
         <Link
           href="/login"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          লগ ইনে ফিরে যান
+          
+          {tr("লগ ইনে ফিরে যান")}
         </Link>
       </div>
     );
@@ -54,19 +58,19 @@ export default function ForgotPasswordForm() {
   return (
     <AuthForm
       onSubmit={handleSubmit}
-      submitLabel="রিসেট লিংক পাঠান"
+      submitLabel={tr("রিসেট লিংক পাঠান")}
       loading={loading}
       footer={
         <p className="text-center text-sm text-ink-500">
-          মনে পড়েছে?{" "}
-          <Link href="/login" className="font-semibold text-primary-600 hover:text-primary-700">
-            লগ ইনে ফিরে যান
+           {tr("মনে পড়েছে?")}  <Link href="/login" className="font-semibold text-primary-600 hover:text-primary-700">
+            
+            {tr("লগ ইনে ফিরে যান")}
           </Link>
         </p>
       }
     >
       <TextField
-        label="ইমেইল"
+        label={tr("ইমেইল")}
         type="email"
         inputMode="email"
         value={values.email}

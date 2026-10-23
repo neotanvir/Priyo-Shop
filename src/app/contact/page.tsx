@@ -6,6 +6,7 @@ import FacebookIcon from "@/components/ui/FacebookIcon";
 import { getSiteFooterContactInfo } from "@/lib/homepage/cmsSettings";
 import { buildMetadata } from "@/lib/seo";
 import { FACEBOOK_PAGE_URL } from "@/lib/storefront/social";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = buildMetadata({
   title: "যোগাযোগ | প্রিয় শপ (Priyo Shop)",
@@ -22,6 +23,7 @@ interface Channel {
 }
 
 export default async function ContactPage() {
+  const { tr, locale } = await getI18n();
   // Phone, email, WhatsApp and address come from Admin → Settings → Contact
   // (with the owner-provided values as defaults); only configured channels show.
   const contact = await getSiteFooterContactInfo();
@@ -30,39 +32,39 @@ export default async function ContactPage() {
     contact.phone
       ? {
           icon: Phone,
-          title: "ফোন",
+          title: tr("ফোন"),
           line: contact.phone,
           href: `tel:${contact.phone.replace(/[^0-9+]/g, "")}`,
-          linkLabel: "কল করুন",
+          linkLabel: tr("কল করুন"),
         }
       : null,
     contact.email
       ? {
           icon: Mail,
-          title: "ইমেইল",
+          title: tr("ইমেইল"),
           line: contact.email,
           href: `mailto:${contact.email}`,
-          linkLabel: "ইমেইল পাঠান",
+          linkLabel: tr("ইমেইল পাঠান"),
         }
       : null,
     contact.whatsapp
       ? {
           icon: MessageCircle,
-          title: "হোয়াটসঅ্যাপ",
+          title: tr("হোয়াটসঅ্যাপ"),
           line: contact.whatsapp,
           href: `https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, "")}`,
-          linkLabel: "হোয়াটসঅ্যাপে মেসেজ করুন",
+          linkLabel: tr("হোয়াটসঅ্যাপে মেসেজ করুন"),
         }
       : null,
   ];
   const channels = candidates.filter((channel): channel is Channel => channel !== null);
 
   return (
-    <div className="pb-16" lang="bn">
+    <div className="pb-16" lang={locale}>
       <PageHeader
-        title="যোগাযোগ"
-        description="অর্ডার বা পণ্য নিয়ে যেকোনো প্রশ্নে নিচের মাধ্যমে আমাদের সাথে যোগাযোগ করুন।"
-        breadcrumb={[{ label: "হোম", href: "/" }, { label: "যোগাযোগ" }]}
+        title={tr("যোগাযোগ")}
+        description={tr("অর্ডার বা পণ্য নিয়ে যেকোনো প্রশ্নে নিচের মাধ্যমে আমাদের সাথে যোগাযোগ করুন।")}
+        breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr("যোগাযোগ") }]}
       />
 
       <Container className="mt-10 flex flex-col gap-8">
@@ -91,16 +93,17 @@ export default async function ContactPage() {
               <FacebookIcon className="size-5" />
             </span>
             <div>
-              <p className="font-semibold text-ink-900">ফেসবুক</p>
-              <p className="text-sm text-ink-600">Priyo Shop-এর অফিসিয়াল ফেসবুক পেজ</p>
+              <p className="font-semibold text-ink-900">{tr("ফেসবুক")}</p>
+              <p className="text-sm text-ink-600">{tr("Priyo Shop-এর অফিসিয়াল ফেসবুক পেজ")}</p>
               <a
                 href={FACEBOOK_PAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 inline-block text-sm font-semibold text-primary-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
               >
-                ফেসবুক পেজে যান
-                <span className="sr-only"> (নতুন ট্যাবে খুলবে)</span>
+                
+                {tr("ফেসবুক পেজে যান")}
+                <span className="sr-only">  {tr("(নতুন ট্যাবে খুলবে)")}</span>
               </a>
             </div>
           </li>
@@ -110,7 +113,7 @@ export default async function ContactPage() {
           <div className="flex items-start gap-3 rounded-2xl bg-white p-6">
             <MapPin className="mt-0.5 size-5 shrink-0 text-primary-700" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-ink-900">ঠিকানা</p>
+              <p className="font-semibold text-ink-900">{tr("ঠিকানা")}</p>
               <p className="text-sm text-ink-600">{contact.address}</p>
             </div>
           </div>

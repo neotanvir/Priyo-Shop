@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import type { FaqItem } from "@/lib/productDetail";
+import { getI18n } from "@/lib/i18n/server";
 
 interface FaqAccordionProps {
   faqs: FaqItem[];
@@ -10,10 +11,11 @@ interface FaqAccordionProps {
  * default (keyboard + screen-reader) and degrades gracefully without JS. The
  * chevron rotates via the `group-open` variant when a panel opens.
  */
-export default function FaqAccordion({ faqs }: FaqAccordionProps) {
+export default async function FaqAccordion({ faqs }: FaqAccordionProps) {
+  const { tr } = await getI18n();
   if (faqs.length === 0) {
     return (
-      <p className="text-sm text-ink-500">এখনো কোনো সাধারণ জিজ্ঞাসা নেই।</p>
+      <p className="text-sm text-ink-500">{tr("এখনো কোনো সাধারণ জিজ্ঞাসা নেই।")}</p>
     );
   }
 
@@ -23,13 +25,13 @@ export default function FaqAccordion({ faqs }: FaqAccordionProps) {
         <li key={faq.id}>
           <details className="group rounded-2xl border border-gray-100 bg-white">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink-900 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
-              {faq.question}
+              {tr(faq.question)}
               <ChevronDown
                 className="size-4 shrink-0 text-ink-400 transition-transform duration-200 group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <p className="px-4 pb-4 text-sm leading-relaxed text-ink-600">{faq.answer}</p>
+            <p className="px-4 pb-4 text-sm leading-relaxed text-ink-600">{tr(faq.answer)}</p>
           </details>
         </li>
       ))}

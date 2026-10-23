@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, Search, ShoppingCart, User } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { formatCount } from "@/lib/i18n/translate";
 
 const itemClass =
   "relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-600";
@@ -18,6 +20,7 @@ function tone(active: boolean): string {
  * Hidden from `lg` up, where the header carries the same destinations.
  */
 export default function MobileBottomNav() {
+  const { tr, locale } = useLocale();
   const pathname = usePathname();
   const { totals, openCart } = useCart();
   const { user } = useAuth();
@@ -26,12 +29,13 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      aria-label="মোবাইল মেনু"
+      aria-label={tr("মোবাইল মেনু")}
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden"
     >
       <Link href="/" className={`${itemClass} ${tone(pathname === "/")}`} aria-current={pathname === "/" ? "page" : undefined}>
         <Home className="size-5" aria-hidden="true" />
-        হোম
+        
+        {tr("হোম")}
       </Link>
       <Link
         href="/categories"
@@ -39,7 +43,8 @@ export default function MobileBottomNav() {
         aria-current={pathname.startsWith("/categories") ? "page" : undefined}
       >
         <LayoutGrid className="size-5" aria-hidden="true" />
-        ক্যাটাগরি
+        
+        {tr("ক্যাটাগরি")}
       </Link>
       <Link
         href="/search"
@@ -47,12 +52,13 @@ export default function MobileBottomNav() {
         aria-current={pathname.startsWith("/search") ? "page" : undefined}
       >
         <Search className="size-5" aria-hidden="true" />
-        খুঁজুন
+        
+        {tr("খুঁজুন")}
       </Link>
       <button
         type="button"
         onClick={openCart}
-        aria-label={`কার্ট খুলুন (${count.toLocaleString("bn-BD")}টি পণ্য)`}
+        aria-label={tr("কার্ট খুলুন ({0}টি পণ্য)", { 0: formatCount(locale, count) })}
         className={`${itemClass} ${tone(pathname.startsWith("/cart"))}`}
       >
         <span className="relative">
@@ -66,14 +72,16 @@ export default function MobileBottomNav() {
             </span>
           )}
         </span>
-        কার্ট
+        
+        {tr("কার্ট")}
       </button>
       <Link
         href={accountHref}
         className={`${itemClass} ${tone(pathname.startsWith("/profile") || pathname.startsWith("/login"))}`}
       >
         <User className="size-5" aria-hidden="true" />
-        অ্যাকাউন্ট
+        
+        {tr("অ্যাকাউন্ট")}
       </Link>
     </nav>
   );

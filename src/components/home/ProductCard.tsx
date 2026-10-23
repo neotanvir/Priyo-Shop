@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { Trash2 } from "lucide-react";
 import ProductImage from "@/components/ui/ProductImage";
 import WishlistButton from "@/components/home/product-card/WishlistButton";
@@ -49,6 +52,7 @@ export default function ProductCard({
   onRemove,
   removeLabel,
 }: ProductCardProps) {
+  const { tr } = useLocale();
   const isList = layout === "list";
   const href = productDetailHref(product);
   const stock = stockBadge(product);
@@ -66,7 +70,7 @@ export default function ProductCard({
       {!loading && (
         <Link
           href={href}
-          aria-label={`View ${product.name}`}
+          aria-label={tr("{0} দেখুন", { 0: product.name })}
           className="absolute inset-0 z-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         />
       )}
@@ -90,7 +94,7 @@ export default function ProductCard({
         {/* Sample-data marker: demo products are always clearly labelled. */}
         {product.isDemo && (
           <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900 shadow-sm">
-            ডেমো
+            {tr("ডেমো")}
           </span>
         )}
 
@@ -99,7 +103,7 @@ export default function ProductCard({
           <span
             className={`card-badge-in pointer-events-none absolute left-3 top-3 rounded-full px-2 py-0.5 text-[11px] font-bold shadow-sm ${stock.className} ${product.discountPercent > 0 ? "mt-7" : ""}`}
           >
-            {stock.label}
+            {tr(stock.label)}
           </span>
         )}
 
@@ -135,7 +139,7 @@ export default function ProductCard({
           {/* Visible name + a real link for SEO/assistive tech (the stretched
               link handles pointer navigation). */}
           <span className="pointer-events-none">{product.name}</span>
-          <span className="sr-only"> — পণ্যের বিস্তারিত দেখুন</span>
+          <span className="sr-only"> — {tr("পণ্যের বিস্তারিত দেখুন")}</span>
         </h3>
 
         <div className="pointer-events-none flex flex-col gap-2">

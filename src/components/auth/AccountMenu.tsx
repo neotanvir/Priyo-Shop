@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { useAuth, type AuthContextUser } from "@/components/auth/AuthProvider";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 function rolesOf(user: AuthContextUser): string[] {
   return "roles" in user && Array.isArray(user.roles)
@@ -165,7 +166,7 @@ export function AccountMenuDropdown({
         >
           <User className="size-4" aria-hidden="true" />
         </span>
-        <span className="hidden leading-tight sm:block">
+        <span className="hidden whitespace-nowrap leading-tight sm:block">
           {topText ? <span className="block text-[11px] text-ink-400">{topText}</span> : null}
           <span className="block max-w-32 truncate text-xs font-semibold text-ink-800">
             {nameLine}
@@ -227,6 +228,7 @@ export function AccountMenuDropdown({
 }
 
 export default function AccountMenu() {
+  const { tr } = useLocale();
   const { user, status, logout } = useAuth();
 
   if (status === "loading") {
@@ -251,12 +253,12 @@ export default function AccountMenu() {
     if (dashboardHref === "/profile") {
       return (
         <AccountMenuDropdown
-          topText="অ্যাকাউন্ট"
-          nameLine={`হ্যালো, ${firstName}`}
-          links={CUSTOMER_LINKS}
+          topText={tr("অ্যাকাউন্ট")}
+          nameLine={tr("হ্যালো, {0}", { 0: firstName })}
+          links={CUSTOMER_LINKS.map((link) => ({ ...link, label: tr(link.label) }))}
           logout={logout}
-          logoutLabel="লগ আউট"
-          menuAriaLabel="অ্যাকাউন্ট মেনু"
+          logoutLabel={tr("লগ আউট")}
+          menuAriaLabel={tr("অ্যাকাউন্ট মেনু")}
         />
       );
     }
@@ -266,7 +268,7 @@ export default function AccountMenu() {
     // dashboard's own topbar renders its instance via AdminTopbar.
     return (
       <AccountMenuDropdown
-        topText="অ্যাকাউন্ট"
+        topText={tr("অ্যাকাউন্ট")}
         nameLine={`Hi, ${firstName}`}
         links={ADMIN_ACCOUNT_LINKS}
         logout={logout}
@@ -284,9 +286,9 @@ export default function AccountMenu() {
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-ink-600">
           <User className="size-4" aria-hidden="true" />
         </span>
-        <span className="hidden leading-tight sm:block">
-          <span className="block text-[11px] text-ink-400">লগ ইন / রেজিস্টার</span>
-          <span className="block text-xs font-semibold text-ink-800">আমার অ্যাকাউন্ট</span>
+        <span className="hidden whitespace-nowrap leading-tight sm:block">
+          <span className="block text-[11px] text-ink-400">{tr("লগ ইন / রেজিস্টার")}</span>
+          <span className="block text-xs font-semibold text-ink-800">{tr("আমার অ্যাকাউন্ট")}</span>
         </span>
       </Link>
     </div>

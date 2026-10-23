@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type HTMLInputTypeAttribute } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface TextFieldProps {
   label: string;
@@ -28,6 +29,7 @@ export default function TextField({
   required = false,
   className = "",
 }: TextFieldProps) {
+  const { tr } = useLocale();
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -53,7 +55,7 @@ export default function TextField({
       />
       {error && (
         <p id={errorId} className="text-xs font-medium text-accent-500">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

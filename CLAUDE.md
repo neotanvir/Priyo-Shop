@@ -23,7 +23,9 @@ repository, website, database or media.
 
 - Server Components by default; `"use client"` only for leaf interactivity.
 - Strict TypeScript — no `any`. Shared domain types live in `src/lib/types/`.
-- Keep the storefront light: no carousels, no catalogue-wide client-side
+- Keep the storefront light: no carousels (one exception, requested by the
+  owner: the admin-managed homepage slider, server-rendered with no slider
+  library and an eager first image), no catalogue-wide client-side
   filtering. Listings are server-rendered, filtered/sorted/paginated in the
   database (`src/lib/storefront/`), and every listing query is bounded.
 - Money is always `formatTaka()` from `src/lib/format.ts`; prices are the real

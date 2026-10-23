@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { SwatchColor, VariantGroup } from "@/lib/productDetail";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface VariantSelectorProps {
   groups: VariantGroup[];
@@ -30,6 +31,7 @@ const SWATCH_CLASS: Record<SwatchColor, string> = {
  * stock (if provided) is surfaced below the group.
  */
 export default function VariantSelector({ groups, selections, onChange }: VariantSelectorProps) {
+  const { tr } = useLocale();
   const labelBase = useId();
 
   if (groups.length === 0) return null;
@@ -45,12 +47,12 @@ export default function VariantSelector({ groups, selections, onChange }: Varian
           <div key={group.id} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <span id={`${groupId}-label`} className="text-sm font-semibold text-ink-800">
-                {group.name}
+                {tr(group.name)}
               </span>
               <span className="text-xs text-ink-500">
                 {selected ? selected.label : "—"}
                 {typeof selected?.stock === "number" && (
-                  <span className="ml-1.5 text-ink-400">· স্টকে আছে: {selected.stock}</span>
+                  <span className="ml-1.5 text-ink-400">{tr("· স্টকে আছে: {0}", { 0: selected.stock })}</span>
                 )}
               </span>
             </div>

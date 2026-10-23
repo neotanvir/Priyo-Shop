@@ -3,6 +3,7 @@
 import { Truck } from "lucide-react";
 import { formatTaka } from "@/lib/format";
 import type { DeliveryMethod, DeliveryMethodId } from "@/lib/checkout";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface DeliveryMethodSelectorProps {
   methods: DeliveryMethod[];
@@ -15,14 +16,16 @@ export default function DeliveryMethodSelector({
   selectedId,
   onSelect,
 }: DeliveryMethodSelectorProps) {
+  const { tr } = useLocale();
   return (
     <section aria-labelledby="delivery-heading" className="flex flex-col gap-4">
       <h2 id="delivery-heading" className="text-lg font-bold text-ink-900">
-        ডেলিভারি পদ্ধতি
+        
+        {tr("ডেলিভারি পদ্ধতি")}
       </h2>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="sr-only">ডেলিভারি পদ্ধতি বেছে নিন</legend>
+        <legend className="sr-only">{tr("ডেলিভারি পদ্ধতি বেছে নিন")}</legend>
         {methods.map((method) => {
           const isSelected = method.id === selectedId;
           return (
@@ -45,9 +48,9 @@ export default function DeliveryMethodSelector({
                 <Truck className="size-4" aria-hidden="true" />
               </span>
               <span className="flex flex-1 flex-col">
-                <span className="text-sm font-semibold text-ink-900">{method.label}</span>
+                <span className="text-sm font-semibold text-ink-900">{tr(method.label)}</span>
                 <span className="text-xs text-ink-500">
-                  {method.etaDays ? `${method.description} · ${method.etaDays}` : method.description}
+                  {method.etaDays ? `${tr(method.description)} · ${method.etaDays}` : tr(method.description)}
                 </span>
               </span>
               <span className="text-sm font-bold text-ink-900">

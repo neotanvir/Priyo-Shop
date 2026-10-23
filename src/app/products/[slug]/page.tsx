@@ -21,6 +21,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { getStorefrontCategoryBySlug } from "@/lib/storefront/categories";
 import { getDeliveryCharges } from "@/lib/delivery/settings";
 import { cache } from "react";
+import { getI18n } from "@/lib/i18n/server";
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -36,11 +37,12 @@ const SITE_ORIGIN = SITE_URL;
 export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
+  const { tr } = await getI18n();
   const { slug } = await params;
   const product = await getCachedProductBySlug(slug);
 
   if (!product) {
-    return { title: `পণ্য পাওয়া যায়নি | ${SITE_NAME}` };
+    return { title: tr("পণ্য পাওয়া যায়নি | {0}", { 0: SITE_NAME }) };
   }
 
   const title = `${product.name} | ${SITE_NAME}`;
@@ -55,6 +57,7 @@ export async function generateMetadata({
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
+  const { tr } = await getI18n();
   const { slug } = await params;
   const product = await getCachedProductBySlug(slug);
 
@@ -122,8 +125,8 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       <Container className="flex flex-col gap-8 sm:gap-10 lg:gap-12">
         <Breadcrumb
           items={[
-            { label: "হোম", href: "/" },
-            { label: "সব শাল", href: "/products" },
+            { label: tr("হোম"), href: "/" },
+            { label: tr("সব শাল"), href: "/products" },
             { label: product.name },
           ]}
         />
@@ -162,17 +165,17 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
           tabs={[
             {
               id: "description",
-              label: "বিবরণ",
+              label: tr("বিবরণ"),
               content: <ProductDescription description={product.description} />,
             },
             {
               id: "specifications",
-              label: "বৈশিষ্ট্য",
+              label: tr("বৈশিষ্ট্য"),
               content: <ProductSpecifications specifications={product.specifications} />,
             },
             {
               id: "reviews",
-              label: `রিভিউ (${product.reviewCount})`,
+              label: tr("রিভিউ ({0})", { 0: product.reviewCount }),
               content: (
                 <ProductReviews
                   reviews={product.reviews}
@@ -192,7 +195,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             },
             {
               id: "faq",
-              label: "সাধারণ জিজ্ঞাসা",
+              label: tr("সাধারণ জিজ্ঞাসা"),
               content: <FaqAccordion faqs={product.content.faqs} />,
             },
           ]}

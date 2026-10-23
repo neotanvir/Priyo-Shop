@@ -2,6 +2,8 @@
 
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { formatCount } from "@/lib/i18n/translate";
 
 /**
  * Header cart control. Opens the cart drawer and shows a live item-count
@@ -9,6 +11,7 @@ import { useCart } from "@/components/cart/CartProvider";
  * client render match (the cart hydrates from localStorage after mount).
  */
 export default function CartHeaderButton() {
+  const { tr, locale } = useLocale();
   const { totals, openCart } = useCart();
   const count = totals.itemCount;
 
@@ -16,7 +19,7 @@ export default function CartHeaderButton() {
     <button
       type="button"
       onClick={openCart}
-      aria-label={`কার্ট খুলুন (${count.toLocaleString("bn-BD")}টি পণ্য)`}
+      aria-label={tr("কার্ট খুলুন ({0}টি পণ্য)", { 0: formatCount(locale, count) })}
       className="group relative flex flex-col items-center gap-0.5 text-ink-700 transition-colors hover:text-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600 rounded-lg outline-none"
     >
       <span className="relative">
@@ -30,7 +33,7 @@ export default function CartHeaderButton() {
           </span>
         )}
       </span>
-      <span className="hidden text-[11px] font-medium sm:inline">কার্ট</span>
+      <span className="hidden whitespace-nowrap text-[11px] font-medium sm:inline">{tr("কার্ট")}</span>
     </button>
   );
 }

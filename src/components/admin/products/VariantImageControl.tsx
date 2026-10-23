@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
-import { ImagePlus, Loader2, RefreshCw, X } from "lucide-react";
+import { Images, ImagePlus, Loader2, RefreshCw, X } from "lucide-react";
 import { uploadProductImageAction } from "@/app/actions/admin/mediaActions";
 import { cloudinaryDeliveryUrl } from "@/lib/media/cloudinaryTransform";
 
@@ -13,6 +13,12 @@ interface VariantImageControlProps {
   variantName: string;
   /** Product id so the upload lands in the product's own media folder, next to its gallery images. */
   productId?: string;
+  /**
+   * The product's own gallery images. When given, the control offers "Choose from gallery" so an
+   * option (for example a colour) can reuse an image that is already uploaded instead of uploading
+   * the same picture again. The storefront shows the selected option's image first.
+   */
+  galleryImages?: Array<{ id: string; url: string; name: string; mediaAssetId?: string }>;
   /** Called with both halves of the image reference, or nulls when cleared. */
   onChange: (image: { imageUrl: string | null; mediaAssetId: string | null }) => void;
   disabled?: boolean;
@@ -35,9 +41,11 @@ export default function VariantImageControl({
   imageUrl,
   variantName,
   productId,
+  galleryImages = [],
   onChange,
   disabled = false,
 }: VariantImageControlProps) {
+  const [pickerOpen, setPickerOpen] = useState(false);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -118,6 +126,20 @@ export default function VariantImageControl({
             {uploading ? "Uploading" : hasImage ? "Replace" : "Upload"}
           </button>
 
+          {galleryImages.length > 0 && (
+            <button
+              type="button"
+              disabled={disabled || uploading}
+              onClick={() => setPickerOpen((open) => !open)}
+              aria-expanded={pickerOpen}
+              aria-label={`Choose a gallery image for ${variantName}`}
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-primary-600 transition-colors hover:bg-primary-50 disabled:opacity-50"
+            >
+              <Images className="size-3" />
+              From gallery
+            </button>
+          )}
+
           {hasImage && (
             <button
               type="button"
@@ -135,6 +157,38 @@ export default function VariantImageControl({
           )}
         </div>
       </div>
+
+      {pickerOpen && galleryImages.length > 0 && (
+        <div className="flex max-w-[15rem] flex-wrap gap-1.5 rounded-lg border border-gray-200 bg-white p-1.5" role="listbox" aria-label={`Gallery images for ${variantName}`}>
+          {galleryImages.map((image) => {
+            const selected = image.url === imageUrl;
+            return (
+              <button
+                key={image.id}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                aria-label={`Use ${image.name || "this image"} for ${variantName}`}
+                onClick={() => {
+                  setError(null);
+                  onChange({ imageUrl: image.url, mediaAssetId: image.mediaAssetId ?? null });
+                  setPickerOpen(false);
+                }}
+                className={`relative size-12 overflow-hidden rounded-md border-2 bg-gray-50 ${selected ? "border-primary-600" : "border-transparent hover:border-primary-300"}`}
+              >
+                <Image
+                  src={cloudinaryDeliveryUrl(image.url, "gallery-thumb")}
+                  alt=""
+                  fill
+                  sizes="48px"
+                  className="object-cover"
+                  unoptimized
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="max-w-[11rem] text-[11px] leading-tight text-rose-600">

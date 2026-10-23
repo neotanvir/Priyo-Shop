@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check, Ticket } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface CouponPromoProps {
   /** Coupon code to display and copy. */
@@ -16,6 +17,7 @@ interface CouponPromoProps {
  * functional checkout `CouponInput`, which applies/removes a coupon.)
  */
 export default function CouponPromo({ code, description }: CouponPromoProps) {
+  const { tr } = useLocale();
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -37,7 +39,7 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
       <div className="flex items-center gap-2">
         <span
           className="flex flex-1 items-center gap-2 rounded-xl border border-dashed border-primary-300 bg-primary-50/50 px-3.5 py-2.5 font-mono text-sm font-semibold tracking-wide text-primary-700"
-          aria-label={`কুপন কোড ${code}`}
+          aria-label={tr("কুপন কোড {0}", { 0: code })}
         >
           <Ticket className="size-4 shrink-0 text-primary-500" aria-hidden="true" />
           {code}
@@ -45,7 +47,7 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={copied ? "কুপন কোড কপি হয়েছে" : "কুপন কোড কপি করুন"}
+          aria-label={copied ? tr("কুপন কোড কপি হয়েছে") : tr("কুপন কোড কপি করুন")}
           className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
             copied
               ? "bg-success-500 text-white"
@@ -55,12 +57,14 @@ export default function CouponPromo({ code, description }: CouponPromoProps) {
           {copied ? (
             <>
               <Check className="size-4" aria-hidden="true" />
-              কপি হয়েছে
+              
+              {tr("কপি হয়েছে")}
             </>
           ) : (
             <>
               <Copy className="size-4" aria-hidden="true" />
-              কপি করুন
+              
+              {tr("কপি করুন")}
             </>
           )}
         </button>

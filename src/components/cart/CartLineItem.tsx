@@ -5,6 +5,7 @@ import QuantitySelector from "@/components/ui/QuantitySelector";
 import { formatTaka } from "@/lib/format";
 import { CART_MAX_QUANTITY, CART_MIN_QUANTITY } from "@/lib/cart";
 import type { CartItem } from "@/lib/cart";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 
 interface CartLineItemProps {
@@ -24,6 +25,7 @@ export default function CartLineItem({
   compact = false,
   onNavigate,
 }: CartLineItemProps) {
+  const { tr } = useLocale();
   const { product, quantity } = item;
   const lineTotal = product.price * quantity;
 
@@ -65,7 +67,7 @@ export default function CartLineItem({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`কার্ট থেকে ${product.name} সরান`}
+            aria-label={tr("কার্ট থেকে {0} সরান", { 0: product.name })}
             className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-gray-50 hover:text-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
             <Trash2 className="size-4" aria-hidden="true" />

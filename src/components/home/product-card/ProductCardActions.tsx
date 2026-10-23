@@ -5,6 +5,7 @@ import { ShoppingCart, Zap } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { Product } from "@/lib/types";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface ProductCardActionsProps {
   product: Product;
@@ -18,6 +19,7 @@ interface ProductCardActionsProps {
  * they don't double-trigger the card's navigation link.
  */
 export default function ProductCardActions({ product }: ProductCardActionsProps) {
+  const { tr } = useLocale();
   const router = useRouter();
   const { addItem, openCart } = useCart();
   const { success } = useToast();
@@ -43,7 +45,7 @@ export default function ProductCardActions({ product }: ProductCardActionsProps)
       <p
         className={`pointer-events-none text-xs font-semibold ${inStock ? "text-success-600" : "text-ink-400"}`}
       >
-        {inStock ? "স্টকে আছে" : "স্টকে নেই"}
+        {inStock ? tr("স্টকে আছে") : tr("স্টকে নেই")}
       </p>
 
       <div className="pointer-events-auto relative z-10 mt-auto grid grid-cols-2 gap-2 pt-2">
@@ -52,20 +54,20 @@ export default function ProductCardActions({ product }: ProductCardActionsProps)
           disabled={!inStock}
           onClick={handleAddToCart}
           className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 text-xs font-semibold whitespace-nowrap text-ink-700 transition-all hover:border-primary-300 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
-          aria-label={`${name} কার্টে যোগ করুন`}
+          aria-label={tr("{0} কার্টে যোগ করুন", { 0: name })}
         >
           <ShoppingCart className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">কার্ট</span>
+          <span className="whitespace-nowrap">{tr("কার্ট")}</span>
         </button>
         <button
           type="button"
           disabled={!inStock}
           onClick={handleBuyNow}
           className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-primary-600 px-2 text-xs font-semibold whitespace-nowrap text-white transition-all hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-50"
-          aria-label={`${name} এখনই কিনুন`}
+          aria-label={tr("{0} এখনই কিনুন", { 0: name })}
         >
           <Zap className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">এখনই কিনুন</span>
+          <span className="whitespace-nowrap">{tr("এখনই কিনুন")}</span>
         </button>
       </div>
     </>

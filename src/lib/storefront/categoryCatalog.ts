@@ -30,7 +30,8 @@ export interface CategoryRow {
 }
 
 export function buildStorefrontCategories(rows: readonly CategoryRow[]): StorefrontCategory[] {
-  return rows.map((row) => {
+  // A category without a usable slug has no page; skip it rather than render a broken link.
+  return rows.filter((row) => row.slug.trim() !== "").map((row) => {
     const preset = PRIMARY_CATEGORIES.find((category) => category.slug === row.slug);
     const adminImage = row.imageUrl?.trim() ?? "";
     return {

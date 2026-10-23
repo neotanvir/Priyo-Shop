@@ -10,7 +10,7 @@ Status key (evidence required for DONE — nothing is marked done without it):
 - **BLOCKED** — cannot proceed until something outside the code changes (hosting, owner decision)
 - **UNVERIFIED** — believed true or planned, but not checked
 
-Last reviewed: 2026-10-20 11:52 UTC, repository at `a762bfe` (CI Phase 1 recorded below). **Deployment is not authorised and is blocked; production is unchanged.**
+Last reviewed: 2026-10-23 09:30 UTC, repository and production both at `505462a`. Production is live; the Hostever incident is resolved (thread cap). Remaining launch items are listed below.
 
 ## Baseline (verified locally 2026-10-20)
 
@@ -29,20 +29,25 @@ Last reviewed: 2026-10-20 11:52 UTC, repository at `a762bfe` (CI Phase 1 recorde
 
 ## P0: release blockers
 
-- **BLOCKED** 1. Hostever incident (process limit 120/120, `cagefs_enter: Unable to fork`, SSH resets, Prisma "timer has gone away" panics, production HTTP 500). Evidence: external checks on 2026-10-19/20 (500 on database-backed pages, `/api/version` 200); owner-reported cPanel messages; `stderr.log` excerpt pasted by the owner. **Hostever replied suggesting terminal process inspection — recorded as a support response, not a fix; the incident is not resolved.** The proposed `.env` limits (`connection_limit=1&pool_timeout=20`, `TOKIO_WORKER_THREADS=2`) have not been applied and are not proven to help. No production check has been made since ~2026-10-20 08:00 UTC.
-- **UNVERIFIED** 2. Backup and rollback plan: not written or agreed (production database dump, previous build kept, placeholder app preserved). Nothing exists as a restorable artefact except schema backups taken on the server before seeding (not re-checked).
+- **DONE** 1. Hostever incident (120/120, `Unable to fork`, SSH resets, Prisma panics, HTTP 500): resolved 2026-10-23. Cause (Hostever breakdown): two instances at about 60 threads each (48 Prisma worker threads each), and CloudLinux counts threads. Fix: `TOKIO_WORKER_THREADS` default 2 in `server.js` (`b96de9d`). Evidence: one instance is about 16 threads, account total 19 to 39 of 120, all pages 200, `stderr.log` panic count unchanged after the fix.
+- **PARTIAL** 2. Backup and rollback: written in docs/backup-and-rollback.md (database export, rollback of a deploy). Not yet exercised: no restore has been tested and no scheduled backup exists. Schema backups from 2026-10-20 are in `~/.priyo-prod/backups` on the server.
 - **PARTIAL** 3. Real business data: contact details and Facebook page are in the site (taken from the owner's Facebook page screenshot) but **not owner-confirmed**; delivery charges not saved in admin (checkout uses fallback ৳70/100/130); catalogue is 10 labelled demo products with local SVG placeholders; no real products or photos.
 - **DONE** 4. Browser test of checkout on the local database: orders `26102000001`–`26102000005` (COD) stored correctly (totals, shipping, stock, admin visibility); re-run on the production build (order `26102000005`). Defects found were fixed — see "Checkout test results".
-- **UNVERIFIED** 5. Production admin login and password change: the admin credential was generated on the server and has never been used or retrieved by Claude Code; production sign-in is impossible to test while the site returns 500.
+- **DONE** 5. Production admin login and password change: reported by the owner on 2026-10-23 (signed in, changed the password; credential files removed from the server). Not exercised by Claude Code.
 
 ## P1: before launch
 
 - **PARTIAL** 6. Bengali translation of customer-facing UI (Stages 1–4 pushed: `70c3189`, `eb58354`, `1ced488`, `a2f269f`; guard test in the suite). Still English: the `/profile` customer pages, email templates, district/upazila names and division sub-labels in the location dropdown, unmapped thrown service errors (passed through unchanged), and the admin area (English by decision; admin login/settings validation messages are Bengali because they share validators, so that area is mixed). Remaining English text is not exhaustively inventoried outside the guarded files.
-- **BLOCKED** 7. Email (verification, password reset, order mail): SMTP is not configured locally or on production, so no email can be sent. D9 is fixed so the UI no longer pretends otherwise (see D9). Decide: configure SMTP mailboxes, or hide the email flows.
-- **UNVERIFIED** 8. Cloudinary image uploads: no Priyo Shop Cloudinary account configured; upload code path untested. Demo products use local SVGs.
+- **DONE** 7. Email: SMTP configured on production (mailbox `admin@priyo-shop.xyz`, server hostname, port 465); the owner received password-reset emails. Consider a dedicated `noreply@` mailbox, and check SPF and DKIM in cPanel > Email Deliverability so mail does not land in spam.
+- **DONE** 8. Cloudinary uploads: configured on production; the owner uploaded an image (URL under `res.cloudinary.com/.../priyo-shop/media/`). Video hosting is not built (the uploader accepts images only).
 - **UNVERIFIED** 9. Delivery fallback charges (৳70/100/130): working as designed at checkout (verified in orders 2–5), but not confirmed by the owner as real charges.
 - **PARTIAL** 10. Payments: only cash on delivery works (verified); bKash/Nagad/card options are shown disabled with "শীঘ্রই" (soon). Owner decision still needed: keep the disabled options or remove them until gateways exist.
 - **UNVERIFIED** 11. Terms, privacy and returns wording: generic Bengali text, not reviewed by the owner or a lawyer.
+
+- **DONE** 21. Admin-managed homepage slider (`e2f352e`): Admin > Settings > Homepage Slider; server-rendered, first image eager, falls back to the standard banner. Verified locally (desktop and phone width); the owner is to test it on production.
+- **DONE** 22. Storefront categories from the database (`505462a`): homepage, categories page, filter, header menu, footer and sitemap show every category added in the dashboard. Verified locally with a temporary third category; the owner is to confirm on production.
+- **BLOCKED** 23. HTTP to HTTPS redirect: plain HTTP serves the site (200) without redirecting and there is no HSTS. Owner action: cPanel > Domains > Force HTTPS Redirect for priyo-shop.xyz (or approve an `.htaccess` rule).
+- **UNVERIFIED** 24. Production cash-on-delivery checkout: pages respond (`/cart` and `/checkout` 200) but no order has been placed on production. Owner action: place a test order, check it in the admin and by email, then cancel it (stock is restored on cancel).
 
 ## P2: quality and hardening
 

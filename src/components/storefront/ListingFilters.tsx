@@ -5,6 +5,8 @@ import {
   SORT_OPTIONS,
 } from "@/lib/storefront/constants";
 import type { ListingQuery } from "@/lib/storefront/listingParams";
+import { getI18n } from "@/lib/i18n/server";
+import { formatCount } from "@/lib/i18n/translate";
 
 interface ListingFiltersProps {
   /** Form action path (the current listing route). */
@@ -29,7 +31,7 @@ const labelClass = "mb-1 block text-xs font-semibold text-ink-600";
  * navigates to the same route with query-string state, so filtering works
  * without client JavaScript. It collapses into a <details> panel.
  */
-export default function ListingFilters({
+export default async function ListingFilters({
   basePath,
   query,
   colours,
@@ -37,6 +39,7 @@ export default function ListingFilters({
   categories,
   showPriceFilter,
 }: ListingFiltersProps) {
+  const { tr, locale } = await getI18n();
   const activeCount =
     (query.category && showCategoryFilter ? 1 : 0) +
     (query.maxPrice != null && showPriceFilter ? 1 : 0) +
@@ -44,14 +47,14 @@ export default function ListingFilters({
     (query.inStockOnly ? 1 : 0);
 
   return (
-    <details lang="bn" className="group rounded-2xl border border-gray-100 bg-white" open={activeCount > 0}>
+    <details lang={locale} className="group rounded-2xl border border-gray-100 bg-white" open={activeCount > 0}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
         <span className="inline-flex items-center gap-2">
           <SlidersHorizontal className="size-4 text-primary-600" aria-hidden="true" />
-          ফিল্টার ও সাজান
+          {tr("ফিল্টার ও সাজান")}
           {activeCount > 0 && (
             <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-bold text-on-primary">
-              {activeCount.toLocaleString("bn-BD")}
+              {formatCount(locale, activeCount)}
             </span>
           )}
         </span>
@@ -63,13 +66,14 @@ export default function ListingFilters({
         {showCategoryFilter && (
           <div>
             <label htmlFor="filter-category" className={labelClass}>
-              ক্যাটাগরি
+              
+              {tr("ক্যাটাগরি")}
             </label>
             <select id="filter-category" name="category" defaultValue={query.category} className={fieldClass}>
-              <option value="">সব শাল</option>
+              <option value="">{tr("সব শাল")}</option>
               {categories.map((category) => (
                 <option key={category.slug} value={category.slug}>
-                  {category.name}
+                  {tr(category.name)}
                 </option>
               ))}
             </select>
@@ -79,7 +83,8 @@ export default function ListingFilters({
         {showPriceFilter && (
           <div>
             <label htmlFor="filter-price" className={labelClass}>
-              দাম
+              
+              {tr("দাম")}
             </label>
             <select
               id="filter-price"
@@ -87,10 +92,10 @@ export default function ListingFilters({
               defaultValue={query.maxPrice != null ? String(query.maxPrice) : ""}
               className={fieldClass}
             >
-              <option value="">যেকোনো দাম</option>
+              <option value="">{tr("যেকোনো দাম")}</option>
               {PRICE_FILTER_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.label}
+                  {tr(option.label)}
                 </option>
               ))}
             </select>
@@ -100,10 +105,11 @@ export default function ListingFilters({
         {colours.length > 0 && (
           <div>
             <label htmlFor="filter-colour" className={labelClass}>
-              রং
+              
+              {tr("রং")}
             </label>
             <select id="filter-colour" name="colour" defaultValue={query.colour} className={fieldClass}>
-              <option value="">যেকোনো রং</option>
+              <option value="">{tr("যেকোনো রং")}</option>
               {colours.map((colour) => (
                 <option key={colour} value={colour}>
                   {colour}
@@ -115,22 +121,24 @@ export default function ListingFilters({
 
         <div>
           <label htmlFor="filter-stock" className={labelClass}>
-            স্টক
+            
+            {tr("স্টক")}
           </label>
           <select id="filter-stock" name="stock" defaultValue={query.inStockOnly ? "in" : ""} className={fieldClass}>
-            <option value="">সব</option>
-            <option value="in">শুধু স্টকে আছে</option>
+            <option value="">{tr("সব")}</option>
+            <option value="in">{tr("শুধু স্টকে আছে")}</option>
           </select>
         </div>
 
         <div>
           <label htmlFor="filter-sort" className={labelClass}>
-            সাজান
+            
+            {tr("সাজান")}
           </label>
           <select id="filter-sort" name="sort" defaultValue={query.sort} className={fieldClass}>
             {SORT_OPTIONS.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {tr(option.label)}
               </option>
             ))}
           </select>
@@ -141,14 +149,16 @@ export default function ListingFilters({
             type="submit"
             className="h-10 flex-1 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
-            প্রয়োগ করুন
+            
+            {tr("প্রয়োগ করুন")}
           </button>
           {(activeCount > 0 || query.sort !== "newest") && (
             <Link
               href={query.q ? `${basePath}?q=${encodeURIComponent(query.q)}` : basePath}
               className="flex h-10 items-center rounded-lg border border-gray-200 px-3 text-sm font-semibold text-ink-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
-              রিসেট
+              
+              {tr("রিসেট")}
             </Link>
           )}
         </div>

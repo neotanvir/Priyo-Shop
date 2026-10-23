@@ -5,6 +5,7 @@ import AuthCard from "@/components/auth/AuthCard";
 import AuthHeader from "@/components/auth/AuthHeader";
 import LoginForm from "@/components/auth/LoginForm";
 import { extractRedirectParam } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "লগ ইন | প্রিয় শপ (Priyo Shop)",
@@ -20,6 +21,7 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { tr } = await getI18n();
   const params = await searchParams;
   const redirectTo = extractRedirectParam(params);
 
@@ -27,7 +29,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <GuestOnly redirectTo={redirectTo}>
       <AuthLayout>
         <AuthCard>
-          <AuthHeader title="আবার স্বাগতম" subtitle="আপনার প্রিয় শপ অ্যাকাউন্টে লগ ইন করুন" />
+          <AuthHeader title={tr("আবার স্বাগতম")} subtitle={tr("আপনার প্রিয় শপ অ্যাকাউন্টে লগ ইন করুন")} />
           <LoginForm redirectTo={redirectTo} />
         </AuthCard>
       </AuthLayout>

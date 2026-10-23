@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ListingPage from "@/components/storefront/ListingPage";
 import { parseListingQuery, type RawSearchParams } from "@/lib/storefront/listingParams";
 import { buildMetadata } from "@/lib/seo";
+import { getI18n } from "@/lib/i18n/server";
 
 // Per-request: filters, sorting and live stock all come from the query string.
 export const revalidate = 0;
@@ -17,16 +18,17 @@ export default async function ProductsPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  const { tr } = await getI18n();
   const query = parseListingQuery(await searchParams);
   const category = query.category;
 
   return (
     <ListingPage
-      title="সব শাল"
+      title={tr("সব শাল")}
       titleEn="All Shawls"
-      description="মহিলা ও পুরুষের শাল। ক্যাটাগরি, দাম, রং বা স্টক অনুযায়ী ফিল্টার করুন।"
+      description={tr("মহিলা ও পুরুষের শাল। ক্যাটাগরি, দাম, রং বা স্টক অনুযায়ী ফিল্টার করুন।")}
       basePath="/products"
-      breadcrumb={[{ label: "হোম", href: "/" }, { label: "সব শাল" }]}
+      breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr("সব শাল") }]}
       scope={category ? { kind: "category", slug: category } : { kind: "all" }}
       query={{ ...query, category }}
       showCategoryFilter

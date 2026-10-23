@@ -1,0 +1,121 @@
+import assert from "node:assert";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { EN_MESSAGES } from "./messages.en";
+import { formatCount, translate } from "./translate";
+import { isLocale, parseLocale } from "./locale";
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) return sourceFiles(full);
+    return /\.(ts|tsx)$/.test(name) && !/\.test\./.test(name) ? [full] : [];
+  });
+}
+
+const placeholders = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort().join(",");
+
+/** English/Bengali site language: lookup, fallbacks, placeholders and dictionary coverage. */
+export function runI18nTests() {
+  console.log("=== SITE LANGUAGE (BENGALI / ENGLISH) TESTS ===");
+
+  // 1. Locale parsing: Bengali unless English is chosen.
+  {
+    assert.strictEqual(parseLocale(undefined), "bn");
+    assert.strictEqual(parseLocale("fr"), "bn");
+    assert.strictEqual(parseLocale("en"), "en");
+    assert.ok(isLocale("bn") && isLocale("en") && !isLocale("EN"));
+    console.log("  ✅ PASS: 1. locale defaults to Bengali; only bn and en are accepted");
+  }
+
+  // 2. Translation: Bengali stays as written, English is looked up, unknown text falls back.
+  {
+    assert.strictEqual(translate("bn", "কার্ট"), "কার্ট");
+    assert.strictEqual(translate("en", "কার্ট"), "Cart");
+    assert.strictEqual(translate("en", "এমন একটি লেখা যার অনুবাদ নেই"), "এমন একটি লেখা যার অনুবাদ নেই");
+    assert.strictEqual(translate("en", "হ্যালো, {0}", { 0: "Tanvir" }), "Hello, Tanvir");
+    assert.strictEqual(translate("bn", "হ্যালো, {0}", { 0: "Tanvir" }), "হ্যালো, Tanvir");
+    assert.strictEqual(translate("en", "{0}টি পণ্য", { 0: 3 }), "3 products");
+    assert.strictEqual(translate("en", "{0}টি পণ্য"), "{0} products", "an unfilled placeholder is left visible, never crashes");
+    assert.strictEqual(formatCount("en", 1234), "1,234");
+    assert.notStrictEqual(formatCount("bn", 1234), "1,234", "Bengali uses Bengali digits");
+    console.log("  ✅ PASS: 2. lookup, fallback to Bengali, placeholders and digit formatting");
+  }
+
+  // 3. Every English entry keeps the same placeholders as its Bengali source.
+  {
+    const bad = Object.entries(EN_MESSAGES)
+      .filter(([bn, en]) => placeholders(bn) !== placeholders(en))
+      .map(([bn]) => bn.slice(0, 40));
+    assert.deepStrictEqual(bad, [], `placeholder mismatch in: ${bad.join(" | ")}`);
+    console.log("  ✅ PASS: 3. every English entry keeps its placeholders");
+  }
+
+  // 4. Coverage: every Bengali string passed to tr("...") in the storefront has an English entry.
+  {
+    const srcRoot = path.join(process.cwd(), "src");
+    const missing = new Set<string>();
+    let checked = 0;
+    for (const file of sourceFiles(srcRoot)) {
+      if (/[\\/]admin[\\/]|actions[\\/]admin|lib[\\/]admin/.test(file)) continue;
+      // Examples inside comments (e.g. `tr("...")` in documentation) are not real lookups.
+      const text = readFileSync(file, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      for (const match of text.matchAll(/\btr\(\s*("(?:[^"\\\n]|\\.)*")/g)) {
+        const key = JSON.parse(match[1]) as string;
+        if (!/[ঀ-৿]/.test(key)) continue;
+        checked += 1;
+        if (!(key in EN_MESSAGES)) missing.add(`${path.relative(srcRoot, file)}: ${key.slice(0, 50)}`);
+      }
+    }
+    assert.ok(checked > 200, "expected to find the storefront tr() calls");
+    assert.deepStrictEqual([...missing], [], `strings without an English entry:\n${[...missing].join("\n")}`);
+    console.log(`  ✅ PASS: 4. all ${checked} tr() strings in the storefront have an English entry`);
+  }
+
+  // 5. Wiring: the cookie-based language is read on the server and applied to <html lang>.
+  {
+    const layout = readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
+    assert.ok(/<html lang=\{locale\}>/.test(layout), "html lang must follow the visitor's language");
+    assert.ok(/<LocaleProvider locale=\{locale\}>/.test(layout), "client components must receive the language");
+    const header = readFileSync(path.join(process.cwd(), "src", "components", "layout", "HeaderActions.tsx"), "utf8");
+    assert.ok(/<LanguageToggle \/>/.test(header), "the language button must sit in the header beside the account link");
+    const frame = readFileSync(path.join(process.cwd(), "src", "components", "layout", "StorefrontFrame.tsx"), "utf8");
+    assert.ok(/<LanguagePrompt show=\{showLanguagePrompt\} \/>/.test(frame), "the one-time language prompt must be rendered");
+    console.log("  ✅ PASS: 5. layout, header button and one-time prompt are wired");
+  }
+
+  // 6. No HTML entities inside tr() strings or English entries — they render literally (QA T-003).
+  {
+    const srcRoot = path.join(process.cwd(), "src");
+    const entityPattern = /&[a-zA-Z]+;/;
+    const offenders: string[] = [];
+    for (const file of sourceFiles(srcRoot)) {
+      if (/[\\/]admin[\\/]|actions[\\/]admin|lib[\\/]admin/.test(file)) continue;
+      const text = readFileSync(file, "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      for (const match of text.matchAll(/\btr\(\s*("(?:[^"\\\n]|\\.)*")/g)) {
+        const key = JSON.parse(match[1]) as string;
+        if (entityPattern.test(key)) offenders.push(`${path.relative(srcRoot, file)}: ${key.slice(0, 50)}`);
+      }
+    }
+    for (const [bn, en] of Object.entries(EN_MESSAGES)) {
+      if (entityPattern.test(bn) || entityPattern.test(en)) offenders.push(`messages.en.ts: ${bn.slice(0, 50)}`);
+    }
+    assert.deepStrictEqual(offenders, [], `HTML entities inside tr() strings render literally:\n${offenders.join("\n")}`);
+    console.log("  ✅ PASS: 6. no HTML entities inside tr() strings or English entries");
+  }
+
+  // 7. Cart counts are localized with formatCount (Bengali digits in Bengali mode — QA T-003).
+  {
+    const read = (file: string) => readFileSync(path.join(process.cwd(), "src", "components", "cart", file), "utf8");
+    assert.match(read("CartSummary.tsx"), /formatCount\(locale, totals\.itemCount\)/, "subtotal item count");
+    assert.match(read("CartView.tsx"), /formatCount\(locale, totals\.lineCount\)/, "cart page line count");
+    const drawer = read("CartDrawer.tsx");
+    assert.match(drawer, /formatCount\(locale, totals\.itemCount\)/, "drawer badge count");
+    assert.match(drawer, /tr\("আপনার কার্ট"\)/, "drawer heading must be translated");
+    console.log("  ✅ PASS: 7. cart counts use formatCount and the drawer heading is translated");
+  }
+}

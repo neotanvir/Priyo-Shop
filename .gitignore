@@ -75,3 +75,6 @@ backups/
 /artifact/
 priyo-shop-*.tar.gz
 priyo-shop-*.tar.gz.sha256
+
+# AI hand-off notes between tools (ZCode / Claude) — local only, never committed
+/ai-handoff/

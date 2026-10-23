@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { listingHref, type ListingQuery } from "@/lib/storefront/listingParams";
+import { getI18n } from "@/lib/i18n/server";
+import { formatCount } from "@/lib/i18n/translate";
 
 interface ListingPaginationProps {
   basePath: string;
@@ -31,21 +33,24 @@ const disabledClass =
   "flex h-10 items-center gap-1 rounded-lg border border-gray-100 px-3 text-sm font-semibold text-ink-400";
 
 /** Server-rendered, link-based pagination — plain anchors, no client JavaScript. */
-export default function ListingPagination({ basePath, query, page, totalPages }: ListingPaginationProps) {
+export default async function ListingPagination({ basePath, query, page, totalPages }: ListingPaginationProps) {
+  const { tr, locale } = await getI18n();
   if (totalPages <= 1) return null;
   const hrefFor = (target: number) => listingHref(basePath, { ...query, page: target });
 
   return (
-    <nav aria-label="পৃষ্ঠা" className="flex flex-wrap items-center justify-center gap-2">
+    <nav aria-label={tr("পৃষ্ঠা")} className="flex flex-wrap items-center justify-center gap-2">
       {page > 1 ? (
         <Link href={hrefFor(page - 1)} rel="prev" className={linkClass}>
           <ChevronLeft className="size-4" aria-hidden="true" />
-          আগের
+          
+          {tr("আগের")}
         </Link>
       ) : (
         <span className={disabledClass} aria-disabled="true">
           <ChevronLeft className="size-4" aria-hidden="true" />
-          আগের
+          
+          {tr("আগের")}
         </span>
       )}
 
@@ -60,12 +65,12 @@ export default function ListingPagination({ basePath, query, page, totalPages }:
               <Link
                 href={hrefFor(item)}
                 aria-current={item === page ? "page" : undefined}
-                aria-label={`পৃষ্ঠা ${item.toLocaleString("bn-BD")}`}
+                aria-label={tr("পৃষ্ঠা {0}", { 0: formatCount(locale, item) })}
                 className={`flex size-10 items-center justify-center rounded-lg text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                   item === page ? "bg-primary-600 text-white" : "text-ink-800 hover:bg-gray-50"
                 }`}
               >
-                {item.toLocaleString("bn-BD")}
+                {formatCount(locale, item)}
               </Link>
             </li>
           ),
@@ -74,12 +79,14 @@ export default function ListingPagination({ basePath, query, page, totalPages }:
 
       {page < totalPages ? (
         <Link href={hrefFor(page + 1)} rel="next" className={linkClass}>
-          পরের
+          
+          {tr("পরের")}
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       ) : (
         <span className={disabledClass} aria-disabled="true">
-          পরের
+          
+          {tr("পরের")}
           <ChevronRight className="size-4" aria-hidden="true" />
         </span>
       )}

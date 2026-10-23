@@ -73,7 +73,33 @@ Use a throw-away database, never the production one and never a Bitoron database
 5. Press **Restart** in the Node.js App page.
 6. Smoke test: `https://priyo-shop.xyz/api/version` returns `{"status":"online",…}`, then the homepage, `/products`, a COD order, `/admin`.
 
-Updating later: pull the new code, `npm ci`, `npx prisma migrate deploy` (only if migrations changed), `npm run build`, Restart.
+## Updating the live site (method used since 2026-10-23)
+
+Develop and test locally, push to GitHub, wait for the GitHub Actions run on that commit to pass, then deploy
+**that same commit**. The server has no GitHub token: the commit is sent as an archive.
+
+Limits that shape every step (Hostever, CloudLinux): **120 tasks per account, and every thread counts**; the
+meter is shared with the account's other sites. Check `ps -u bytemart -L | wc -l` before and after each SSH
+batch and do not start a build above about 90. A build briefly peaks near 84 tasks and CPU 148 of 150.
+
+1. **Local:** `git status` clean and `HEAD` = `origin/main`; `gh run list` shows the run for that commit green.
+2. **Archive:** `git archive --format=tar.gz -o priyo-deploy.tgz HEAD` (tracked files only, no `.env`).
+3. **Check the server:** one-shot SSH (key-based, port 1004), print the task count and the `lsnode` instances.
+4. **Upload:** `scp` the archive to the home folder; compare `sha256sum` on both sides.
+5. **Keep a rollback copy:** `cp -a .next .next.prev` (see docs/backup-and-rollback.md).
+6. **Extract** over the app folder (`tar xzf ../priyo-deploy.tgz`; `.env`, `node_modules` and `.next` are not in it).
+7. **Build with the thread limits:**
+   `source /home/bytemart/nodevenv/priyo-shop/22/bin/activate && PRIYO_BUILD_COMMIT=<short sha> NEXT_BUILD_CPUS=1 RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2 npm run build > ~/build-deploy.log 2>&1`
+   then `tail ~/build-deploy.log`. Without `.git` on the host the commit must be given explicitly as above.
+8. **Restart:** `touch /home/bytemart/priyo-shop/tmp/restart.txt`.
+   A new `lsnode` instance starts on the next request; the old one can linger briefly.
+9. **Verify:** `/api/version` shows the new commit; one `lsnode` instance (a stale one is stopped only with the owner's approval,
+   plain `kill <pid>`); task count; HTTP 200 for `/`, `/products`, `/categories`, `/login`; `/admin/...` redirects to login.
+10. **Clean up** the archive and the build log on the server.
+
+`npm ci` and `npx prisma migrate deploy` are only needed when `package-lock.json` or `prisma/` changed.
+`server.js` caps Prisma's worker threads (`TOKIO_WORKER_THREADS`, default 2); do not remove that cap on this host.
+Do not open cPanel's *Setup Node.js App* page (it starts extra processes and has hit the limit before).
 
 ## Before announcing the shop
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/layout/PageHeader";
 import { buildMetadata } from "@/lib/seo";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = buildMetadata({
   title: "গোপনীয়তা নীতি | প্রিয় শপ (Priyo Shop)",
@@ -36,17 +37,18 @@ const sections = [
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { tr, locale } = await getI18n();
   return (
-    <div className="pb-16" lang="bn">
-      <PageHeader title="গোপনীয়তা নীতি" breadcrumb={[{ label: "হোম", href: "/" }, { label: "গোপনীয়তা নীতি" }]} />
+    <div className="pb-16" lang={locale}>
+      <PageHeader title={tr("গোপনীয়তা নীতি")} breadcrumb={[{ label: tr("হোম"), href: "/" }, { label: tr("গোপনীয়তা নীতি") }]} />
 
       <Container className="mt-10">
         <div className="flex max-w-3xl flex-col gap-8">
           {sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="text-lg font-bold text-ink-900">{section.heading}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-600">{section.body}</p>
+              <h2 className="text-lg font-bold text-ink-900">{tr(section.heading)}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-600">{tr(section.body)}</p>
             </section>
           ))}
         </div>

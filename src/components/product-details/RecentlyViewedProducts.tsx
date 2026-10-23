@@ -2,6 +2,7 @@
 
 import ProductCard from "@/components/home/ProductCard";
 import type { Product } from "@/lib/types";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface RecentlyViewedProductsProps {
   products: Product[];
@@ -12,6 +13,7 @@ export default function RecentlyViewedProducts({
   products,
   currentProductId,
 }: RecentlyViewedProductsProps) {
+  const { tr } = useLocale();
   const filtered = products.filter((p) => p.id !== currentProductId);
   if (filtered.length === 0) return null;
 
@@ -20,9 +22,10 @@ export default function RecentlyViewedProducts({
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 id="recently-viewed-heading" className="text-xl font-bold text-ink-900 sm:text-2xl">
-            সম্প্রতি দেখা পণ্য
+            
+            {tr("সম্প্রতি দেখা পণ্য")}
           </h2>
-          <p className="text-xs text-ink-500">আপনি সম্প্রতি যে পণ্যগুলো দেখেছেন</p>
+          <p className="text-xs text-ink-500">{tr("আপনি সম্প্রতি যে পণ্যগুলো দেখেছেন")}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

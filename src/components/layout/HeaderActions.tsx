@@ -6,6 +6,9 @@ import CartHeaderButton from "@/components/layout/CartHeaderButton";
 import AccountMenu from "@/components/auth/AccountMenu";
 import InstallAppHeaderButton from "@/components/pwa/InstallAppHeaderButton";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { formatCount } from "@/lib/i18n/translate";
+import LanguageToggle from "@/components/i18n/LanguageToggle";
 
 interface IconLinkProps {
   href: string;
@@ -15,6 +18,7 @@ interface IconLinkProps {
 }
 
 function IconLink({ href, label, count, icon: Icon }: IconLinkProps) {
+  const { tr, locale } = useLocale();
   return (
     <Link
       href={href}
@@ -29,22 +33,24 @@ function IconLink({ href, label, count, icon: Icon }: IconLinkProps) {
           {count}
         </span>
       </span>
-      <span className="hidden text-[11px] font-medium sm:inline">
+      <span className="hidden whitespace-nowrap text-[11px] font-medium sm:inline">
         {label}
-        <span className="sr-only"> ({count} items)</span>
+        <span className="sr-only"> {tr("({0}টি পণ্য)", { 0: formatCount(locale, count) })}</span>
       </span>
     </Link>
   );
 }
 
 export default function HeaderActions() {
+  const { tr } = useLocale();
   const { count } = useWishlist();
   return (
-    <div className="flex w-full items-center gap-5">
+    <div className="flex w-full items-center gap-4 lg:gap-5">
       <InstallAppHeaderButton />
-      <IconLink href="/wishlist" label="পছন্দের তালিকা" count={count} icon={Heart} />
+      <IconLink href="/wishlist" label={tr("পছন্দের তালিকা")} count={count} icon={Heart} />
       <CartHeaderButton />
-      <div className="ml-auto flex items-center justify-end">
+      <div className="ml-auto flex items-center justify-end gap-2 lg:gap-3">
+        <LanguageToggle />
         <AccountMenu />
       </div>
     </div>

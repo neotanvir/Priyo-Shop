@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { resendVerificationEmailAction } from "@/app/actions/auth/verificationActions";
 import { RESEND_MESSAGES } from "@/lib/auth/resendVerification";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface VerifyEmailProps {
   token?: string;
@@ -15,6 +16,7 @@ interface VerifyEmailProps {
 type VerifyStatus = "pending" | "verifying" | "success" | "error";
 
 export default function VerifyEmail({ token }: VerifyEmailProps) {
+  const { tr } = useLocale();
   const { verifyEmail } = useAuth();
   const [status, setStatus] = useState<VerifyStatus>(token ? "verifying" : "pending");
   const [resend, setResend] = useState<{ state: "idle" | "sending" | "sent" | "error"; message: string }>({
@@ -48,7 +50,7 @@ export default function VerifyEmail({ token }: VerifyEmailProps) {
     return (
       <div className="flex flex-col items-center gap-3 py-6 text-center">
         <Loader2 className="size-8 animate-spin text-primary-600" aria-hidden="true" />
-        <p className="text-sm text-ink-600">আপনার ইমেইল যাচাই করা হচ্ছে…</p>
+        <p className="text-sm text-ink-600">{tr("আপনার ইমেইল যাচাই করা হচ্ছে…")}</p>
       </div>
     );
   }
@@ -60,9 +62,10 @@ export default function VerifyEmail({ token }: VerifyEmailProps) {
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          আপনার ইমেইল যাচাই হয়েছে। অ্যাকাউন্ট নিশ্চিত করার জন্য ধন্যবাদ!
+          
+          {tr("আপনার ইমেইল যাচাই হয়েছে। অ্যাকাউন্ট নিশ্চিত করার জন্য ধন্যবাদ!")}
         </p>
-        <Button href="/">প্রিয় শপে যান</Button>
+        <Button href="/">{tr("প্রিয় শপে যান")}</Button>
       </div>
     );
   }
@@ -74,13 +77,15 @@ export default function VerifyEmail({ token }: VerifyEmailProps) {
           <XCircle className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm text-ink-600">
-          এই লিংকটি যাচাই করা যায়নি। এর মেয়াদ শেষ হয়ে থাকতে পারে।
+          
+          {tr("এই লিংকটি যাচাই করা যায়নি। এর মেয়াদ শেষ হয়ে থাকতে পারে।")}
         </p>
         <Link
           href="/login"
           className="text-sm font-semibold text-primary-600 hover:text-primary-700"
         >
-          লগ ইনে ফিরে যান
+          
+          {tr("লগ ইনে ফিরে যান")}
         </Link>
       </div>
     );
@@ -92,25 +97,27 @@ export default function VerifyEmail({ token }: VerifyEmailProps) {
         <MailCheck className="size-6" aria-hidden="true" />
       </span>
       <p className="text-sm text-ink-600">
-        আপনার ইমেইল যাচাই করতে ইমেইলে পাঠানো লিংকটি খুলুন। ইমেইল না পেলে নিচের বোতামে আবার পাঠানোর অনুরোধ করুন।
+        
+        {tr("আপনার ইমেইল যাচাই করতে ইমেইলে পাঠানো লিংকটি খুলুন। ইমেইল না পেলে নিচের বোতামে আবার পাঠানোর অনুরোধ করুন।")}
       </p>
       {resend.state === "sent" && (
         <p role="status" className="text-sm font-medium text-success-600">
-          {resend.message}
+          {tr(resend.message)}
         </p>
       )}
       {resend.state === "error" && (
         <p role="alert" className="text-sm font-medium text-accent-500">
-          {resend.message}
+          {tr(resend.message)}
         </p>
       )}
       {resend.state !== "sent" && (
         <Button type="button" variant="outline" onClick={handleResend} disabled={resend.state === "sending"}>
-          {resend.state === "sending" ? "পাঠানো হচ্ছে…" : "যাচাইকরণ ইমেইল আবার পাঠান"}
+          {resend.state === "sending" ? tr("পাঠানো হচ্ছে…") : tr("যাচাইকরণ ইমেইল আবার পাঠান")}
         </Button>
       )}
       <Link href="/" className="text-sm font-semibold text-ink-500 hover:text-primary-600">
-        হোমে ফিরে যান
+        
+        {tr("হোমে ফিরে যান")}
       </Link>
     </div>
   );

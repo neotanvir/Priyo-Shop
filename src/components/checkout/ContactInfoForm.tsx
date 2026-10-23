@@ -2,6 +2,7 @@
 
 import TextField from "@/components/ui/TextField";
 import type { ContactInfo, FieldErrors } from "@/lib/checkout";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface ContactInfoFormProps {
   value: ContactInfo;
@@ -10,14 +11,16 @@ interface ContactInfoFormProps {
 }
 
 export default function ContactInfoForm({ value, errors, onChange }: ContactInfoFormProps) {
+  const { tr } = useLocale();
   return (
     <section aria-labelledby="contact-heading" className="flex flex-col gap-4">
       <h2 id="contact-heading" className="text-lg font-bold text-ink-900">
-        যোগাযোগের তথ্য
+        
+        {tr("যোগাযোগের তথ্য")}
       </h2>
 
       <TextField
-        label="পূর্ণ নাম"
+        label={tr("পূর্ণ নাম")}
         value={value.fullName}
         onChange={(fullName) => onChange({ fullName })}
         error={errors.fullName}
@@ -27,7 +30,7 @@ export default function ContactInfoForm({ value, errors, onChange }: ContactInfo
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label="ফোন"
+          label={tr("ফোন")}
           type="tel"
           inputMode="tel"
           value={value.phone}
@@ -38,7 +41,7 @@ export default function ContactInfoForm({ value, errors, onChange }: ContactInfo
           required
         />
         <TextField
-          label="ইমেইল (ঐচ্ছিক)"
+          label={tr("ইমেইল (ঐচ্ছিক)")}
           type="email"
           inputMode="email"
           value={value.email}

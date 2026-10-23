@@ -9,6 +9,16 @@ import { ToastProvider } from "@/components/ui/ToastProvider";
 import { resolveViewerIdentity } from "@/lib/auth/serverAuth";
 import { getSiteFooterContactInfo, getSiteIdentityInfo } from "@/lib/homepage/cmsSettings";
 import { rootMetadata } from "@/lib/seo";
+import { getNavigationCategories } from "@/lib/storefront/categories";
+import { cookies } from "next/headers";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { getLocale, hasChosenLocale } from "@/lib/i18n/server";
+import { getAnnouncementConfig } from "@/lib/homepage/announcementStore";
+import {
+  ANNOUNCEMENT_DISMISS_COOKIE,
+  announcementMessage,
+  announcementSignature,
+} from "@/lib/homepage/announcement";
 import { getSeoAndTrackingConfig } from "@/lib/seo/trackingSettings";
 import { DEFAULT_THEME_CONFIG, getThemeConfig, generateThemeCssVariables } from "@/lib/theme/themeSettings";
 import GlobalTrackingScripts from "@/components/seo/GlobalTrackingScripts";
@@ -74,7 +84,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [viewerIdentity, footerContactInfo, siteIdentity, seoConfig, themeConfig] = await Promise.all([
+  const [viewerIdentity, footerContactInfo, siteIdentity, seoConfig, themeConfig, navCategories, announcement, locale, languageChosen] =
+    await Promise.all([
     // Resolved rather than merely fetched: the AuthProvider needs to know a
     // guest was CONFIRMED (not just "no user returned"), otherwise every
     // logged-out visitor re-asks the server the same question on mount.
@@ -83,10 +94,24 @@ export default async function RootLayout({
     getSiteIdentityInfo(),
     getSeoAndTrackingConfig(),
     getThemeConfig(),
+    // Short-lived cached list: a category the admin adds appears in the menu and footer.
+    getNavigationCategories(),
+    getAnnouncementConfig(),
+    getLocale(),
+    hasChosenLocale(),
   ]);
 
+  // The announcement bar is left out entirely (no flash) when it is off, empty, or the visitor closed this message.
+  const announcementText = announcementMessage(announcement, locale);
+  const announcementSig = announcementSignature(announcement);
+  const dismissedSig = (await cookies()).get(ANNOUNCEMENT_DISMISS_COOKIE)?.value;
+  const announcementProps =
+    announcement.enabled && announcementText && dismissedSig !== announcementSig
+      ? { message: announcementText, linkUrl: announcement.linkUrl || undefined, signature: announcementSig }
+      : null;
+
   return (
-    <html lang="bn">
+    <html lang={locale}>
       <head>
         <style
           id="priyo-theme-variables"
@@ -98,6 +123,7 @@ export default async function RootLayout({
         {/* PWA Phase 3: registers public/sw.js (scope "/") in production.
             Renders nothing; failures are swallowed — see the component. */}
         <ServiceWorkerRegistrar />
+        <LocaleProvider locale={locale}>
         <AuthProvider
           initialUser={viewerIdentity.status === "authenticated" ? viewerIdentity.user : null}
           initialAuthStatus={viewerIdentity.status}
@@ -110,7 +136,13 @@ export default async function RootLayout({
                     device-specific markup on the server (no hydration
                     mismatch); all detection runs client-side post-mount. */}
                 <InstallPromptProvider>
-                  <StorefrontFrame footerContactInfo={footerContactInfo} siteIdentity={siteIdentity}>
+                  <StorefrontFrame
+                    footerContactInfo={footerContactInfo}
+                    siteIdentity={siteIdentity}
+                    categories={navCategories}
+                    announcement={announcementProps}
+                    showLanguagePrompt={!languageChosen}
+                  >
                     {children}
                   </StorefrontFrame>
                 </InstallPromptProvider>
@@ -118,6 +150,7 @@ export default async function RootLayout({
             </CartProvider>
           </ToastProvider>
         </AuthProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

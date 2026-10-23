@@ -1,4 +1,5 @@
 import { formatTaka } from "@/lib/format";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface ProductPricingProps {
   price: number;
@@ -11,6 +12,7 @@ export default function ProductPricing({
   originalPrice,
   discountPercent,
 }: ProductPricingProps) {
+  const { tr } = useLocale();
   const savings = originalPrice > price ? originalPrice - price : 0;
 
   return (
@@ -21,8 +23,7 @@ export default function ProductPricing({
       )}
       {savings > 0 && (
         <span className="rounded-full bg-accent-500/10 px-3 py-1 text-xs font-bold text-accent-500">
-          সাশ্রয় {formatTaka(savings)} ({discountPercent}%)
-        </span>
+           {tr("সাশ্রয় {0} ({1}%)", { 0: formatTaka(savings), 1: discountPercent })} </span>
       )}
     </div>
   );
