@@ -83,6 +83,19 @@ export function selectBackupsToPrune(filenames: readonly string[], keep = BACKUP
   return backups.slice(0, Math.max(0, backups.length - keep));
 }
 
+/**
+ * Why a dump cannot run here, or null when it can. A serverless host has no
+ * dump binary and no persistent disk, so the one-click backup would fail with a
+ * confusing "binary not found" or a read-only-filesystem error. Say so plainly
+ * and point at the place where backups actually belong: the database host.
+ */
+export function backupUnavailableReason(env: Record<string, string | undefined>): string | null {
+  if (env.VERCEL) {
+    return "Backups cannot be created from this hosting (no database tools, no persistent disk). Take them on the database host instead — see docs/backup-and-rollback.md.";
+  }
+  return null;
+}
+
 /** One clean error line from dump output: every secret (password, host, user, db, paths) becomes [redacted]. */
 export function sanitizeBackupError(raw: string, secrets: Iterable<string>): string {
   let text = (raw.split("\n").find((line) => line.trim() !== "") ?? "").trim();

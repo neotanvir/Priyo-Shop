@@ -6,6 +6,7 @@ import { chmod, mkdir, readdir, rename, rm, stat, unlink } from "node:fs/promise
 import path from "node:path";
 import { createGzip } from "node:zlib";
 import {
+  backupUnavailableReason,
   buildBackupFilename,
   buildDumpArgs,
   isValidBackupFilename,
@@ -182,6 +183,8 @@ export interface CreateBackupResult {
 }
 
 export async function createDatabaseBackup(): Promise<CreateBackupResult | { success: false; error: string }> {
+  const unavailable = backupUnavailableReason(process.env);
+  if (unavailable) return { success: false, error: unavailable };
   if (backupRunning) {
     return { success: false, error: "A backup is already running. Try again in a minute." };
   }

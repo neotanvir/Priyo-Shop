@@ -8,6 +8,7 @@ import {
   buildDumpArgs,
   isValidBackupFilename,
   parseDatabaseUrl,
+  backupUnavailableReason,
   sanitizeBackupError,
   selectBackupsToPrune,
 } from "./backupFiles";
@@ -129,5 +130,18 @@ export function runBackupTests() {
     const cron = read("scripts", "ops", "backup-db.mjs");
     assert.ok(cron.includes("MYSQL_PWD") && !/args\.push\(.*password/i.test(cron), "the cron script also keeps the password out of argv");
     console.log("  ✅ PASS: 5. server-only core outside public/, every entry SUPER_ADMIN-guarded, folder ignored");
+  }
+
+  // 6. Serverless hosting: say plainly that a backup cannot run, never fail obscurely.
+  {
+    assert.strictEqual(backupUnavailableReason({}), null, "a normal host can back up");
+    assert.strictEqual(backupUnavailableReason({ VERCEL: "" }), null, "an empty VERCEL value is not Vercel");
+    const reason = backupUnavailableReason({ VERCEL: "1" });
+    assert.ok(reason && /database host/i.test(reason), "Vercel gets an explanation that points at the database host");
+    assert.ok(!/mysql|password|@/.test(reason ?? ""), "the message leaks nothing");
+    const core = readFileSync(path.join(process.cwd(), "src", "lib", "backup", "core.ts"), "utf8");
+    const guard = core.indexOf("backupUnavailableReason(process.env)");
+    assert.ok(guard > -1 && guard < core.indexOf("mkdir(dir"), "the guard runs before anything touches the disk");
+    console.log("  ✅ PASS: 6. creating a backup on a serverless host returns a plain explanation, before touching the disk");
   }
 }
